@@ -1,7 +1,7 @@
 import { SymbolView } from 'expo-symbols';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -18,7 +18,8 @@ import { DisplayText } from '@/components/display-text';
 import { useDeviceClock } from '@/hooks/use-device-clock';
 import { bmi, bmiCategory } from '@/lib/body';
 import type { Home } from '@/lib/fitness-api';
-import { playSound } from '@/lib/sounds';
+import { confirmHaptic, tickHaptic } from '@/lib/haptics';
+import { playDrinkSound, playUndoSound } from '@/lib/sounds';
 import { formatWater, waterPercent } from '@/lib/water';
 import { useLanguage, useT } from '@/providers/language-provider';
 import { useProfile } from '@/providers/profile-provider';
@@ -169,8 +170,14 @@ function AmountWheel({ value, onChange }: { value: number; onChange: (ml: number
   const t = useT();
   const ref = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const start = Math.max(0, AMOUNTS_ML.indexOf(value));
+  // The row last in the band. Kept in a ref because several scroll events can arrive before a re-render.
+  const row = useRef(start);
   const pick = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.min(AMOUNTS_ML.length - 1, Math.max(0, Math.round(e.nativeEvent.contentOffset.y / ROW)));
+    if (i !== row.current) {
+      row.current = i;
+      tickHaptic();
+    }
     if (AMOUNTS_ML[i] !== value) onChange(AMOUNTS_ML[i]);
   };
   return (
@@ -335,16 +342,6 @@ export function BodyHero({
   const water = data?.water ?? null;
   const waterPct = water ? waterPercent(water.totalMl, water.goalMl) : 0;
 
-  // A chime as the water in the body rises. Not on first load, and not when the level goes down (undo).
-  const lastLevel = useRef<number | null>(null);
-  const loaded = !!water;
-  useEffect(() => {
-    if (!loaded) return;
-    const before = lastLevel.current;
-    lastLevel.current = waterPct;
-    // Not cancelled if the screen re-renders: the server's confirmation arrives within this short wait.
-    if (before !== null && waterPct > before) setTimeout(() => playSound('waterFill', 0.7), 320);
-  }, [loaded, waterPct]);
   const [amount, unit] = water ? formatWater(water.totalMl).split(' ') : ['–', undefined];
 
   // Calories are worked out from what the member did today, not from a target.
@@ -402,7 +399,13 @@ export function BodyHero({
             color={WATER}
           />
         }>
-        <UndoPill enabled={!!water?.lastId && !waterBusy} onPress={onUndoWater} />
+        <UndoPill
+          enabled={!!water?.lastId && !waterBusy}
+          onPress={() => {
+            playUndoSound();
+            onUndoWater();
+          }}
+        />
         <AmountWheel value={glass} onChange={setGlass} />
         <AddButton
           color={WATER}
@@ -412,7 +415,8 @@ export function BodyHero({
           busy={waterBusy}
           disabled={!water}
           onPress={() => {
-            playSound('waterAdd');
+            confirmHaptic();
+            if (water) playDrinkSound(glass, water.totalMl, water.goalMl);
             onAddWater(glass);
           }}
         />

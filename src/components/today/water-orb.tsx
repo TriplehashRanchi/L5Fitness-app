@@ -6,7 +6,8 @@ import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from
 
 import { DisplayText } from '@/components/display-text';
 import type { Key } from '@/lib/i18n';
-import { playSound } from '@/lib/sounds';
+import { confirmHaptic } from '@/lib/haptics';
+import { playDrinkSound, playUndoSound } from '@/lib/sounds';
 import { formatWater, waterPercent } from '@/lib/water';
 import { useT } from '@/providers/language-provider';
 
@@ -143,7 +144,8 @@ export function WaterOrb({
   }, [phase, reduced]);
 
   const drink = (ml: number) => {
-    playSound('waterAdd', 0.8);
+    confirmHaptic();
+    playDrinkSound(ml, totalMl, goalMl);
     setSplash((s) => ({ ml, n: (s?.n ?? 0) + 1 }));
     onDrink?.(ml);
   };
@@ -213,7 +215,10 @@ export function WaterOrb({
           ) : null}
           {onUndo && lastDrinkMl ? (
             <Pressable
-              onPress={onUndo}
+              onPress={() => {
+                playUndoSound();
+                onUndo();
+              }}
               disabled={busy}
               hitSlop={8}
               accessibilityRole="button"
