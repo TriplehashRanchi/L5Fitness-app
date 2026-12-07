@@ -69,8 +69,8 @@ function Stepper({
 }: {
   icon: IconName;
   label: string;
-  /** true when the dietitian has set this goal: shown read-only */
-  locked?: boolean;
+  /** Who set this goal, when it is not the member's own: shown read-only */
+  locked?: 'dietitian' | 'coach' | null;
   value: number;
   display: string;
   presets?: { label: string; value: number }[];
@@ -109,7 +109,7 @@ function Stepper({
           <View className="mt-0.5 flex-row items-center gap-1.5 pr-1">
             <SymbolView name={{ ios: 'lock.fill', android: 'lock', web: 'lock' }} tintColor={MUTED} size={10} />
             <Text {...COMPACT_TEXT} className="shrink text-xs text-muted">
-              {t('acc.setByDietitian')}
+              {t(locked === 'coach' ? 'acc.setByCoach' : 'acc.setByDietitian')}
             </Text>
           </View>
         </View>
@@ -257,7 +257,8 @@ export default function SettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { session, signOut } = useAuth();
-  const { settings, prescribed, error, saving, change } = useSettings();
+  const { settings, prescribed, byCoach, error, saving, change } = useSettings();
+  const lockOf = (key: 'steps' | 'waterMl' | 'weeklyWorkouts') => (prescribed[key] ? 'dietitian' : byCoach[key] ? 'coach' : null);
   const push = useNotifications();
 
   const [confirm, setConfirm] = useState<'logout' | 'delete' | null>(null);
@@ -454,7 +455,7 @@ export default function SettingsScreen() {
               <Stepper
                 icon={{ ios: 'figure.walk', android: 'directions_walk', web: 'directions_walk' }}
                 label={t('acc.steps')}
-                locked={prescribed.steps != null}
+                locked={lockOf('steps')}
                 value={settings.stepGoal}
                 display={settings.stepGoal.toLocaleString()}
                 presets={[
@@ -472,7 +473,7 @@ export default function SettingsScreen() {
               <Stepper
                 icon={{ ios: 'drop', android: 'water_drop', web: 'water_drop' }}
                 label={t('acc.water')}
-                locked={prescribed.waterMl != null}
+                locked={lockOf('waterMl')}
                 value={settings.waterGoalMl}
                 display={formatWater(settings.waterGoalMl)}
                 presets={[
@@ -490,7 +491,7 @@ export default function SettingsScreen() {
               <Stepper
                 icon={{ ios: 'dumbbell', android: 'fitness_center', web: 'fitness_center' }}
                 label={t('acc.workouts')}
-                locked={prescribed.weeklyWorkouts != null}
+                locked={lockOf('weeklyWorkouts')}
                 value={settings.weeklyGoal}
                 display={t(settings.weeklyGoal === 1 ? 'acc.daysOne' : 'acc.daysMany', { n: settings.weeklyGoal })}
                 presets={[3, 4, 5, 6].map((n) => ({ label: t('acc.daysMany', { n }), value: n }))}

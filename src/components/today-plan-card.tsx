@@ -4,13 +4,14 @@ import { SymbolView } from 'expo-symbols';
 import { Pressable, Text, View } from 'react-native';
 
 import { DietBlock } from '@/components/today-card/diet-block';
+import { QuestCard } from '@/components/today-card/quest-card';
 import { todayProgress } from '@/components/today-card/plan-progress';
 import { DisplayText } from '@/components/display-text';
 import { COMPACT_TEXT } from '@/components/today-card/ui';
 import { useTodayCard } from '@/components/today-card/use-today-card';
 import { WorkoutBlock } from '@/components/today-card/workout-block';
 import { toDayKey, type CalendarDay } from '@/lib/datetime';
-import { SHOW_WORKOUT } from '@/lib/features';
+import { SHOW_WORKOUT, TICK_WORKOUT } from '@/lib/features';
 import type { Home } from '@/lib/fitness-api';
 import { useLanguage } from '@/providers/language-provider';
 
@@ -61,6 +62,28 @@ export function TodayPlanCard({
   const progress = todayProgress(data, null);
   const dateLabel = dateLabelFor(today, locale);
   const live = SHOW_WORKOUT ? liveWorkout : null;
+  // With the live workout off, the workout shows only when there is one planned to tick.
+  const showWorkout = SHOW_WORKOUT || (TICK_WORKOUT && !!data.plan);
+  const canTickWorkout = !SHOW_WORKOUT && TICK_WORKOUT && !!data.plan;
+
+  // Something to tick today: the day as a small quest (points, a bar, a row per meal and the workout).
+  if (!SHOW_WORKOUT && ((data.diet?.items.length ?? 0) > 0 || canTickWorkout)) {
+    return (
+      <View className="mx-5 mb-5" style={{ paddingTop: 8 }}>
+        <QuestCard
+          dateLabel={dateLabel}
+          items={data.diet?.items ?? []}
+          workout={data.plan}
+          workoutDone={progress.workoutDone}
+          workoutBusy={card.workoutBusy}
+          onToggleWorkout={canTickWorkout ? () => card.toggleWorkout(data.plan!) : undefined}
+          pending={card.pending}
+          error={card.dietError}
+          onToggle={card.toggleItem}
+        />
+      </View>
+    );
+  }
 
   return (
     <View className="mx-5 mb-5" style={{ paddingTop: 8, paddingBottom: 4 }}>
@@ -86,19 +109,21 @@ export function TodayPlanCard({
         </Pressable>
       </View>
       <View className="mt-3">
-        {live ?? (!SHOW_WORKOUT ? null : (
+        {live ?? (!showWorkout ? null : (
           <WorkoutBlock
             plan={data.plan}
             done={progress.workoutDone}
             active={workoutActive}
             dateLabel={dateLabel}
             coaching={data.coaching}
-            onStart={onStartWorkout}
+            onStart={SHOW_WORKOUT ? onStartWorkout : undefined}
             onOpen={() => router.push('/today-plan' as never)}
+            onToggle={TICK_WORKOUT && data.plan ? () => card.toggleWorkout(data.plan!) : undefined}
+            busy={card.workoutBusy}
           />
         ))}
         <DietBlock
-          first={!SHOW_WORKOUT}
+          first={!showWorkout && !live}
           diet={data.diet}
           coaching={data.coaching}
           pending={card.pending}

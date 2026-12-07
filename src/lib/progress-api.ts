@@ -52,13 +52,92 @@ export const removeMeasure = (id: string) => api<{ deleted: boolean }>(`/me/meas
 
 // ── Daily check-in ───────────────────────────────────────────────────────────────────────────
 
-export type Checkin = { day: string; sleepHours: number | null; sleepQuality: number | null; energy: number | null; hunger: number | null; stress: number | null };
+export type AlcoholType = 'beer' | 'wine' | 'spirits';
+/**
+ * Alcohol in the last 24 hours: `alcoholMl` and `alcoholType` as the member answered (0 = none, null = not
+ * answered); `alcoholDrinks` is worked out by the server from them (standard drinks).
+ */
+export type Checkin = {
+  day: string;
+  sleepHours: number | null;
+  sleepQuality: number | null;
+  energy: number | null;
+  hunger: number | null;
+  stress: number | null;
+  alcoholMl?: number | null;
+  alcoholType?: AlcoholType | null;
+  alcoholDrinks: number | null;
+};
 export type CheckinInput = Partial<Omit<Checkin, 'day'>>;
 
 export const getCheckins = (to: string, days = 14) => api<{ checkins: Checkin[] }>(`/me/checkins?to=${to}&days=${days}`);
 /** Saves the check-in. With no signal it is kept on the phone and sent later (a check-in for a day can safely be sent twice). */
 export const saveCheckin = (day: string, input: CheckinInput) =>
   sendOrQueue<{ checkin: Checkin }>({ kind: 'check-in', method: 'PUT', path: `/me/checkins/${day}`, body: input });
+
+// ── How you've been: the check-ins over time and L5 Coach's read ─────────────────────────────
+
+export type WellbeingDay = Omit<Checkin, 'day'> & { day: string; checkedIn: boolean; planPercent: number | null };
+export type WellbeingSummary = {
+  checkins: number; sleepHours: number | null; sleepQuality: number | null; energy: number | null; hunger: number | null; stress: number | null;
+  /** Total drinks in the week (null = never answered), on how many days. */
+  alcoholDrinks: number | null; drinkDays: number;
+};
+/** `a` is the average in the named situation, `b` on the other days (see the API's services/wellbeing.js). */
+export type WellbeingLink = { kind: 'alcoholEnergy' | 'sleepEnergy' | 'sleepHunger' | 'stressPlan'; a: number; b: number; days: number };
+export type WellbeingRead = {
+  headline: string;
+  points: { title: string; text: string; tone: 'good' | 'watch' }[];
+  tryThis: string[];
+  throughDay: string;
+  at: string;
+};
+export type Wellbeing = {
+  today: string;
+  /** The last 30 days, oldest first. */
+  days: WellbeingDay[];
+  thisWeek: WellbeingSummary;
+  lastWeek: WellbeingSummary;
+  links: WellbeingLink[];
+  minCheckins: number;
+  recentCheckins: number;
+  read: WellbeingRead | null;
+  /** A new read is due: ask for it with writeWellbeingRead (one AI call; otherwise the kept read is shown). */
+  readDue: boolean;
+};
+
+export const getWellbeing = (today: string) => api<Wellbeing>(`/me/wellbeing?today=${today}`);
+export const writeWellbeingRead = (today: string) =>
+  api<{ read: WellbeingRead | null; written: boolean }>('/me/wellbeing/read', { method: 'POST', body: { today } });
+
+// ── The month ────────────────────────────────────────────────────────────────────────────────
+
+export type MonthAdvice = { topic: 'steps' | 'water' | 'food' | 'training' | 'sleep' | 'health'; text: string };
+export type MonthMeal = { id: string; mealSlot: 'breakfast' | 'lunch' | 'snack' | 'dinner' | 'supplement'; title: string; details: string | null; calories: number | null; done: boolean };
+export type MonthWorkout = { id: string; title: string; durationMin: number | null; kcal: number | null; instructions: string | null; coach: string | null; done: boolean };
+export type MonthDay = { day: string; meals: MonthMeal[]; workout: MonthWorkout | null; kcal: number };
+type Who = { waterMl?: boolean; steps?: boolean; weeklyWorkouts?: boolean };
+export type MonthTargets = {
+  steps: number | null;
+  waterMl: number | null;
+  calories: number | null;
+  proteinG: number | null;
+  weeklyWorkouts: number | null;
+  sleepHours: number | null;
+  /** Set by the dietitian / by L5 Coach. */
+  prescribed: Who;
+  byCoach: Who;
+};
+export type MonthPlan = {
+  today: string;
+  coaching: { status: 'not_shared' | 'pending' | 'accepted'; aiPlans?: boolean };
+  /** L5 Coach's month, when there is one. */
+  month: { startsOn: string; endsOn: string; summary: string | null; advice: MonthAdvice[] } | null;
+  targets: MonthTargets;
+  days: MonthDay[];
+};
+
+export const getMonthPlan = (today: string) => api<MonthPlan>(`/me/month?today=${today}`);
 
 // ── The week ─────────────────────────────────────────────────────────────────────────────────
 

@@ -6,16 +6,7 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useMemo, useState, type ReactNode } from 'react';
-import {
-  ActivityIndicator,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
@@ -782,6 +773,8 @@ export default function ProfileScreen() {
 
       {/* Log weight: nudge the number with − and +, or tap it to type. */}
       <Modal visible={sheet} transparent animationType="fade" onRequestClose={() => setSheet(false)}>
+        {/* The card moves up when the keyboard opens, so the box and Save stay in sight. */}
+        <KeyboardAvoidingView behavior="padding" className="flex-1">
         <View className="flex-1 items-center justify-center px-6" style={{ backgroundColor: 'rgba(0,0,0,0.75)' }}>
           <View accessibilityViewIsModal className="w-full rounded-3xl border border-white/10 bg-card" style={{ maxWidth: 420, padding: 20 }}>
             <View className="flex-row items-center justify-between">
@@ -879,6 +872,7 @@ export default function ProfileScreen() {
             </Pressable>
           </View>
         </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

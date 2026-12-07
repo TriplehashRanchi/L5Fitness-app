@@ -6,7 +6,7 @@ import { GreenBackground } from '@/components/green-background';
 import { StatusBar } from 'expo-status-bar';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
@@ -14,6 +14,7 @@ import { ConfirmSheet } from '@/components/confirm-sheet';
 import { PauseSheet } from '@/components/pause-sheet';
 import { WeekStrip } from '@/components/week-strip';
 import { WeightChart } from '@/components/weight-chart';
+import { KeyboardScroll } from '@/components/keyboard-scroll';
 import { useDeviceClock } from '@/hooks/use-device-clock';
 import {
   ACTIVITY_KEY,
@@ -212,8 +213,8 @@ export default function ClientScreen() {
     <View className="flex-1 bg-ink">
       <GreenBackground />
       <StatusBar style="light" />
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 40, width: '100%', maxWidth: 840, alignSelf: 'center' }}>
+      <KeyboardAvoidingView className="flex-1" behavior="padding">
+        <KeyboardScroll avoid={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 40, width: '100%', maxWidth: 840, alignSelf: 'center' }}>
           <View className="flex-row items-center gap-3 px-5">
             <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-10 w-10 items-center justify-center rounded-full bg-card active:opacity-70">
               <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor="white" size={16} />
@@ -468,7 +469,7 @@ export default function ClientScreen() {
               <ClientTrainingEditor key={`${id}:${day}`} memberId={id} day={day} />
             </>
           ) : null}
-        </ScrollView>
+        </KeyboardScroll>
       </KeyboardAvoidingView>
 
       <ConfirmSheet

@@ -3,7 +3,7 @@ import { useCallback, useState, type Dispatch, type SetStateAction } from 'react
 import { putSteps, type DayItem, type Home } from '@/lib/fitness-api';
 import { messageFrom } from '@/lib/http';
 import { tr } from '@/lib/i18n';
-import { SLOT_ORDER, tickItem, untickItem } from '@/lib/wellness-api';
+import { SLOT_ORDER, tickItem, tickTraining, untickItem, untickTraining } from '@/lib/wellness-api';
 
 export const MAX_STEPS = 200_000;
 
@@ -48,6 +48,27 @@ export function useTodayCard(setData: Dispatch<SetStateAction<Home | null>>, tod
     [setItem]
   );
 
+  /** Ticks today's planned workout as done (or takes the tick back). */
+  const [workoutBusy, setWorkoutBusy] = useState(false);
+  const toggleWorkout = useCallback(
+    async (plan: NonNullable<Home['plan']>) => {
+      const next = !plan.done;
+      const setPlanDone = (done: boolean) => setData((prev) => (prev?.plan ? { ...prev, plan: { ...prev.plan, done } } : prev));
+      setDietError(null);
+      setWorkoutBusy(true);
+      setPlanDone(next);
+      try {
+        await (next ? tickTraining(plan.id) : untickTraining(plan.id));
+      } catch (e) {
+        setPlanDone(!!plan.done);
+        setDietError(tr('hm.saveItemFailed', { title: plan.title, reason: messageFrom(e) }));
+      } finally {
+        setWorkoutBusy(false);
+      }
+    },
+    [setData]
+  );
+
   /** Returns true when saved. `text` is what the member typed. */
   const saveSteps = useCallback(
     async (text: string) => {
@@ -72,5 +93,5 @@ export function useTodayCard(setData: Dispatch<SetStateAction<Home | null>>, tod
     [setData, todayKey]
   );
 
-  return { pending, dietError, toggleItem, savingSteps, stepsError, saveSteps, clearStepsError: () => setStepsError(null) };
+  return { pending, dietError, toggleItem, workoutBusy, toggleWorkout, savingSteps, stepsError, saveSteps, clearStepsError: () => setStepsError(null) };
 }

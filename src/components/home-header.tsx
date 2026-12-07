@@ -180,6 +180,7 @@ export function HomeHeader({
   onNotifications,
   onCoach,
   hero,
+  afterHero,
 }: {
   userName: string;
   unread: number;
@@ -193,6 +194,8 @@ export function HomeHeader({
   onCoach: () => void;
   /** Shown under the greeting, above the calendar. */
   hero?: ReactNode;
+  /** Right under the hero, before the month row (the Add meal button). */
+  afterHero?: ReactNode;
 }) {
   const { t, language } = useLanguage();
   const indic = language !== 'en';
@@ -217,6 +220,7 @@ export function HomeHeader({
       </View>
 
       {hero}
+      {afterHero}
 
       <View className="mt-5 flex-row items-center justify-between">
         <DisplayText {...COMPACT_TEXT} className={`text-xl tracking-tight text-white ${indic ? 'mr-3 flex-1' : ''}`} numberOfLines={1} adjustsFontSizeToFit={indic}>

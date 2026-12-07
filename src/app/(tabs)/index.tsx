@@ -1,3 +1,4 @@
+import { SymbolView } from 'expo-symbols';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -23,6 +24,7 @@ import { StoryRow } from '@/components/story-row';
 import { todayProgress } from '@/components/today-card/plan-progress';
 import { ActiveWorkoutCard } from '@/components/active-workout/active-workout-card';
 import { SHOW_WORKOUT, TodayCardSkeleton, TodayPlanCard } from '@/components/today-plan-card';
+import { AddMealBar } from '@/components/today/add-meal-bar';
 import { BottomTabInset } from '@/constants/theme';
 import { useDeviceClock } from '@/hooks/use-device-clock';
 import { useHome } from '@/hooks/use-home';
@@ -271,6 +273,8 @@ export default function HomeScreen() {
           onOffsetChange={setWeekOffset}
           onNotifications={() => openInbox(true)}
           onCoach={openCoach}
+          // Under the body and before the month: a clear way to log a meal (photo, or pick from the list).
+          afterHero={<AddMealBar diet={data?.diet} />}
           hero={
             <BodyHero
               data={data}
@@ -332,6 +336,25 @@ export default function HomeScreen() {
               <Text className="text-muted" style={{ fontSize: 12 }}>{t('home.checkinSub')}</Text>
             </View>
             <Text className="font-bold" style={{ color: BRAND, fontSize: 14 }}>{t('home.start')}</Text>
+          </Pressable>
+        ) : null}
+
+        {/* Checked in today: the way to their check-ins over time and L5 Coach's read of them. */}
+        {data && data.checkedInToday && !data.pause ? (
+          <Pressable
+            onPress={() => router.push('/wellbeing' as never)}
+            accessibilityRole="button"
+            accessibilityLabel={`${t('wb.title')}. ${t('wb.homeSub')}`}
+            className="mx-5 mb-4 flex-row items-center rounded-2xl border border-white/10 px-4 active:opacity-80"
+            style={{ gap: 12, minHeight: 60, backgroundColor: 'rgba(255,255,255,0.05)' }}>
+            <View className="items-center justify-center rounded-full" style={{ width: 36, height: 36, backgroundColor: 'rgba(61,220,104,0.15)' }}>
+              <SymbolView name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }} tintColor={BRAND} size={16} />
+            </View>
+            <View className="flex-1">
+              <Text className="font-bold text-white" style={{ fontSize: 15 }}>{t('wb.title')}</Text>
+              <Text className="text-muted" style={{ fontSize: 12 }}>{t('wb.homeSub')}</Text>
+            </View>
+            <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor={BRAND} size={13} />
           </Pressable>
         ) : null}
 

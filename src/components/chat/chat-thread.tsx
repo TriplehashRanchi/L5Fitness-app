@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { ActivityIndicator, AppState, FlatList, Keyboard, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
+import { ConfirmSheet } from '@/components/confirm-sheet';
 import { EmergencySheet } from '@/components/emergency-sheet';
 import { useDeviceClock } from '@/hooks/use-device-clock';
 import { useForegroundReload } from '@/hooks/use-foreground-reload';
@@ -42,7 +43,8 @@ export type ChatStatus = {
   typing: boolean;
 };
 
-type LiveMessage = { threadId: string; message: Omit<ChatMessage, 'mine'> & { from: 'member' | 'dietitian' | 'admin' } };
+/** `mine` comes only from a group chat, where the server marks the sender's own copy. */
+type LiveMessage = { threadId: string; message: Omit<ChatMessage, 'mine' | 'from'> & { from: 'member' | 'dietitian' | 'admin'; mine?: boolean } };
 type Presence = { id: string; online: boolean; lastSeenAt: string | null };
 /** A message of mine that the server does not have yet. */
 type Pending = { clientId: string; body: string; createdAt: string; state: 'sending' | 'waiting' | 'failed'; reason?: unknown };
@@ -86,6 +88,12 @@ export function ChatThread({
   emptyTitle,
   emptyText,
   watchUrgent = false,
+  group = false,
+  note,
+  canDelete,
+  onDelete,
+  readOnlyNote,
+  readOnlyAction,
 }: {
   /** Stays at the top, above the messages. It is told whether the other person is online or writing. */
   header: (status: ChatStatus) => ReactNode;
@@ -100,6 +108,17 @@ export function ChatThread({
   emptyText: string;
   /** A member writing to their dietitian: urgent words open the emergency box, because nobody may read it in time. */
   watchUrgent?: boolean;
+  /** A community group: many people, each message shows who wrote it; no "seen" and no "typing". */
+  group?: boolean;
+  /** A short line under the header (the group's house rule). */
+  note?: string;
+  /** Which messages the person holding the phone may remove (by holding them). */
+  canDelete?: (m: ChatMessage) => boolean;
+  onDelete?: (m: ChatMessage) => Promise<void>;
+  /** Writing is not possible here (announcements only, muted, no chat): this note takes the place of the box. */
+  readOnlyNote?: string | null;
+  /** A button under that note (for example: open the community's page). */
+  readOnlyAction?: { label: string; onPress: () => void } | null;
 }) {
   const { now, format } = useDeviceClock();
   const { t, language } = useLanguage();
@@ -121,6 +140,8 @@ export function ChatThread({
   const [lost, setLost] = useState(false);
   const [presence, setPresence] = useState<Presence | null>(null);
   const [theyType, setTheyType] = useState(false);
+  const [removing, setRemoving] = useState<ChatMessage | null>(null);
+  const [removeBusy, setRemoveBusy] = useState(false);
 
   const newest = useRef<string | undefined>(undefined);
   const busy = useRef(false);
@@ -267,9 +288,9 @@ export function ChatThread({
     };
     const onMessage = (p: LiveMessage) => {
       if (!here(p)) return;
-      const { from, ...rest } = p.message;
-      const mine = from === role;
-      merge([{ ...rest, mine }]);
+      const { from, mine: marked, ...rest } = p.message;
+      const mine = typeof marked === 'boolean' ? marked : from === role;
+      merge([{ ...rest, from, mine }]);
       if (!mine) {
         setTheyType(false);
         // The chat is open in front of me, so it has been seen.
@@ -285,6 +306,10 @@ export function ChatThread({
       if (typingClear) clearTimeout(typingClear);
       // In case the "stopped" signal never arrives.
       if (p.typing) typingClear = setTimeout(() => setTheyType(false), 6000);
+    };
+    // Someone removed a message from a group chat.
+    const onDeleted = (p: { threadId: string; messageId: string }) => {
+      if (here(p)) setMessages((prev) => (prev ? prev.filter((m) => m.id !== p.messageId) : prev));
     };
     const onPresence = (p: Presence) => setPresence((prev) => (prev && p?.id === prev.id ? p : prev));
     // The server emptied the room (my dietitian changed, sharing was switched off): ask again.
@@ -302,6 +327,7 @@ export function ChatThread({
     socket.on('chat:typing', onTyping);
     socket.on('chat:presence', onPresence);
     socket.on('chat:reset', onReset);
+    socket.on('chat:deleted', onDeleted);
     if (socket.connected) onConnect();
     return () => {
       if (typingClear) clearTimeout(typingClear);
@@ -313,6 +339,7 @@ export function ChatThread({
       socket.off('chat:typing', onTyping);
       socket.off('chat:presence', onPresence);
       socket.off('chat:reset', onReset);
+      socket.off('chat:deleted', onDeleted);
       if (socket.connected && threadRef.current) socket.emit('chat:leave', threadRef.current);
       emit.current = () => {};
       joinRef.current = () => {};
@@ -337,6 +364,8 @@ export function ChatThread({
   /** Tells the other side I am writing: at most every 2.5 s, and "stopped" after a pause. */
   const typing = (value: string) => {
     setText(value);
+    // A group shows nobody as "typing".
+    if (group) return;
     const id = threadRef.current;
     if (typingStop.current) clearTimeout(typingStop.current);
     if (!id) return;
@@ -382,6 +411,29 @@ export function ChatThread({
     void deliver(item);
   };
 
+  const remove = async () => {
+    const m = removing;
+    if (!m || !onDelete) return;
+    setRemoveBusy(true);
+    try {
+      await onDelete(m);
+      if (mounted.current) setMessages((prev) => (prev ? prev.filter((x) => x.id !== m.id) : prev));
+    } catch (e) {
+      if (mounted.current) setError(messageFrom(e));
+    } finally {
+      if (mounted.current) {
+        setRemoveBusy(false);
+        setRemoving(null);
+      }
+    }
+  };
+
+  /** In a group: who wrote it, as shown above their messages. */
+  const senderName = (m: ChatMessage) =>
+    m.from === 'admin' ? t('ch.staffTeam') : m.from === 'dietitian' ? `${m.name ?? t('ch.staffDietitian')} · ${t('ch.staffDietitian')}` : (m.name ?? t('ch.formerMember'));
+  /** Messages in a row from the same person sit together. */
+  const sender = (m: ChatMessage) => (m.mine ? 'me' : group ? `${m.from}:${m.name ?? ''}` : 'them');
+
   const retry = (clientId: string) => {
     const item = pendingRef.current.find((p) => p.clientId === clientId);
     if (!item) return;
@@ -418,8 +470,14 @@ export function ChatThread({
   const status: ChatStatus = { live, online: !!presence?.online, lastSeenAt: presence?.lastSeenAt ?? null, typing: theyType };
 
   return (
-    <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView className="flex-1" behavior="padding">
       {header(status)}
+
+      {note ? (
+        <Text {...COMPACT_TEXT} className="px-5 py-2 text-center text-xs text-muted" style={{ borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.07)' }}>
+          {note}
+        </Text>
+      ) : null}
 
       {lost && messages !== null ? (
         <Text {...COMPACT_TEXT} accessibilityLiveRegion="polite" className="px-5 py-2 text-center text-xs font-semibold" style={{ color: WARN, backgroundColor: 'rgba(255,200,87,0.1)' }}>
@@ -446,7 +504,7 @@ export function ChatThread({
         </View>
       ) : rows.length === 0 ? (
         <Pressable className="flex-1 items-center justify-center px-10" onPress={Keyboard.dismiss} accessible={false}>
-          {peer ? (
+          {peer && !group ? (
             <Avatar name={peer.name} image={peer.image} size={88} />
           ) : (
             <View className="items-center justify-center" style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: 'rgba(61,220,104,0.12)' }}>
@@ -491,7 +549,10 @@ export function ChatThread({
             const day = dayOf(item.createdAt);
             const startsDay = !older || dayOf(older.createdAt) !== day;
             // Messages from the same side sit closer together; the time shows on the last of a run.
-            const endsRun = !newer || newer.mine !== item.mine || dayOf(newer.createdAt) !== day || !!newer.state !== !!item.state;
+            const endsRun = !newer || sender(newer) !== sender(item) || dayOf(newer.createdAt) !== day || !!newer.state !== !!item.state;
+            // In a group, the name sits over the first message of each run from someone else.
+            const startsRun = !older || sender(older) !== sender(item) || startsDay;
+            const deletable = !item.state && !!onDelete && !!canDelete?.(item);
             const seen = item.mine && !item.state && !!seenAt && seenAt >= item.createdAt;
             const refused = item.state === 'failed' && !passing(item.reason);
             return (
@@ -503,13 +564,25 @@ export function ChatThread({
                 ) : null}
                 <View className="flex-row items-end" style={{ gap: 8, marginBottom: endsRun ? 10 : 3 }}>
                   {/* Their picture, beside the last message of each run; the same room is kept on the others so the bubbles line up. */}
-                  {!item.mine && peer ? (
+                  {!item.mine && group ? (
+                    <View style={{ width: PEER_AVATAR, marginBottom: endsRun ? 18 : 0 }}>{endsRun ? <Avatar name={senderName(item)} size={PEER_AVATAR} /> : null}</View>
+                  ) : !item.mine && peer ? (
                     <View style={{ width: PEER_AVATAR, marginBottom: endsRun ? 18 : 0 }}>{endsRun ? <Avatar name={peer.name} image={peer.image} size={PEER_AVATAR} /> : null}</View>
                   ) : null}
                   <View className={`flex-1 ${item.mine ? 'items-end' : 'items-start'}`}>
-                    <View
+                    {group && !item.mine && startsRun ? (
+                      <Text {...COMPACT_TEXT} numberOfLines={1} className="mb-1 text-xs font-bold" style={{ marginHorizontal: 6, color: item.from === 'member' ? MUTED : BRAND }}>
+                        {senderName(item)}
+                      </Text>
+                    ) : null}
+                    <Pressable
+                      disabled={!deletable}
+                      onLongPress={deletable ? () => setRemoving(item) : undefined}
+                      delayLongPress={350}
                       accessible
-                      accessibilityLabel={t(item.mine ? 'care.chatYouWrote' : 'care.chatTheyWrote', { text: item.body })}
+                      accessibilityLabel={group && !item.mine ? t('ch.wrote', { name: senderName(item), text: item.body }) : t(item.mine ? 'care.chatYouWrote' : 'care.chatTheyWrote', { text: item.body })}
+                      accessibilityActions={deletable ? [{ name: 'delete', label: t('ch.delete') }] : undefined}
+                      onAccessibilityAction={deletable ? () => setRemoving(item) : undefined}
                       style={{
                         maxWidth: '82%',
                         paddingHorizontal: 14,
@@ -523,7 +596,7 @@ export function ChatThread({
                       <Text selectable {...COMPACT_TEXT} style={{ fontSize: 16, lineHeight: 22, color: item.mine ? INK : '#ffffff' }}>
                         {item.body}
                       </Text>
-                    </View>
+                    </Pressable>
                     {item.state === 'failed' ? (
                       <Pressable onPress={() => retry(item.id)} accessibilityRole="button" accessibilityLabel={t('care.chatNotSentA11y')} className="min-h-8 justify-center active:opacity-60">
                         <Text {...COMPACT_TEXT} className="text-xs font-bold" style={{ color: BAD }}>
@@ -533,7 +606,7 @@ export function ChatThread({
                     ) : endsRun ? (
                       <Text {...COMPACT_TEXT} className="mt-1 text-[11px] text-muted" style={{ marginHorizontal: 6 }}>
                         {item.state === 'waiting' ? t('care.chatWaiting') : item.state === 'sending' ? t('care.chatSending') : formatTime(new Date(item.createdAt), format)}
-                        {item.mine && !item.state ? <Text style={{ color: seen ? BRAND : MUTED, fontWeight: seen ? '700' : '400' }}>{` · ${seen ? t('care.chatSeen') : t('care.chatSent')}`}</Text> : null}
+                        {item.mine && !item.state && !group ? <Text style={{ color: seen ? BRAND : MUTED, fontWeight: seen ? '700' : '400' }}>{` · ${seen ? t('care.chatSeen') : t('care.chatSent')}`}</Text> : null}
                       </Text>
                     ) : null}
                   </View>
@@ -550,6 +623,20 @@ export function ChatThread({
         </Text>
       ) : null}
 
+      {readOnlyNote ? (
+        <View className="items-center px-6" style={{ paddingTop: 12, paddingBottom: bottomInset + 14, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)' }}>
+          <Text {...COMPACT_TEXT} accessibilityLiveRegion="polite" className="text-center text-sm text-muted">
+            {readOnlyNote}
+          </Text>
+          {readOnlyAction ? (
+            <Pressable onPress={readOnlyAction.onPress} accessibilityRole="button" className="mt-2 min-h-11 justify-center rounded-full bg-white px-5 active:opacity-80">
+              <Text {...COMPACT_TEXT} className="text-sm font-bold text-ink">
+                {readOnlyAction.label}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : (
       <View style={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: keyboardOpen ? 8 : bottomInset + 8, width: '100%', maxWidth: 840, alignSelf: 'center' }}>
         <View className="flex-row items-end" style={{ gap: 8 }}>
           <View className="flex-1 justify-center" style={{ minHeight: 48, borderRadius: 24, paddingHorizontal: 16, backgroundColor: 'rgba(255,255,255,0.08)' }}>
@@ -579,7 +666,18 @@ export function ChatThread({
           </Pressable>
         </View>
       </View>
+      )}
       <EmergencySheet kind={urgent} onClose={() => setUrgent(null)} />
+      <ConfirmSheet
+        visible={!!removing}
+        title={t('ch.deleteQ')}
+        message={t('ch.deleteMsg')}
+        confirmLabel={t('ch.delete')}
+        destructive
+        busy={removeBusy}
+        onConfirm={() => void remove()}
+        onCancel={() => setRemoving(null)}
+      />
     </KeyboardAvoidingView>
   );
 }

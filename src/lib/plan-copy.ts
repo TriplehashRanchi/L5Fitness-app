@@ -3,6 +3,7 @@ import type { Translate } from '@/lib/i18n';
 
 /** The text shown when there is no workout: still loading, not shared, waiting for a dietitian, or nothing planned. */
 export function emptyPlanCopy(coaching: CoachingStatus | undefined, loading: boolean, t: Translate) {
+  if (!loading && coaching?.aiPlans) return { title: t('hm.planPersonal'), line: t('hm.aiPlanSoon') };
   const title = loading ? t('hm.planLoading') : coaching?.status === 'pending' ? t('hm.planNextChapter') : t('hm.planPersonal');
   const line = loading
     ? ' '

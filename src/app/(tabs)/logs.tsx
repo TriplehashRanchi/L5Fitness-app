@@ -1,10 +1,9 @@
+import { ActivityDay, MonthPlanCard } from '@/components/activity/day-cards';
 import { HistoryDayCard, HistoryFilterBar, HistoryStats, type HistoryFilter } from '@/components/activity/history';
 import { MonthSection } from '@/components/activity/month';
 import { DaySkeleton } from '@/components/day-plan/day-skeleton';
 import { WeekPicker } from '@/components/day-plan/week-picker';
 import { DisplayText } from '@/components/display-text';
-import { Checklist } from '@/components/today/checklist';
-import { DaySummary } from '@/components/today/summary';
 import { useMyDay } from '@/hooks/use-my-day';
 import { useSteps } from '@/hooks/use-steps';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -21,7 +20,7 @@ import { dayCounts } from '@/lib/day-plan';
 import { messageFrom } from '@/lib/http';
 import { DAILY_STEP_GOAL } from '@/lib/steps/summary';
 import { withDeviceSteps } from '@/lib/today-tasks';
-import { SHOW_WORKOUT } from '@/lib/features';
+import { SHOW_WORKOUT, TICK_WORKOUT } from '@/lib/features';
 import { getActivity, type ActivityRange } from '@/lib/fitness-api';
 import { getHistory, type HistoryDay } from '@/lib/wellness-api';
 import type { Key } from '@/lib/i18n';
@@ -241,13 +240,12 @@ export default function LogsScreen() {
         <DaySkeleton />
       ) : shown ? (
         <>
-          <DaySummary
+          <ActivityDay
+            // a fresh view for each day, so one day's state does not carry over to the next
+            key={selectedKey}
             day={shown}
             percent={percent}
             locale={format.locale}
-            slim
-            hideWorkout={!SHOW_WORKOUT}
-            plain
             title={dayLabel(selectedKey, todayKey, format.locale)}
             action={
               isToday ? null : (
@@ -257,26 +255,20 @@ export default function LogsScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={t('act.backToToday')}
                   className="items-center justify-center rounded-full active:opacity-70"
-                  style={{ minHeight: 36, paddingHorizontal: 14, backgroundColor: 'rgba(61,220,104,0.15)' }}>
-                  <Text {...COMPACT_TEXT} className="font-bold text-brand" style={{ fontSize: 13 }}>
+                  style={{ minHeight: 30, paddingHorizontal: 12, backgroundColor: INK }}>
+                  <Text {...COMPACT_TEXT} className="font-bold text-brand" style={{ fontSize: 12 }}>
                     {t('common.today')}
                   </Text>
                 </Pressable>
               )
             }
-          />
-          <Checklist
-            // a fresh checklist for each day, so one day's folded cards do not carry over to the next
-            key={selectedKey}
-            day={shown}
-            locale={format.locale}
             pending={day.pending}
             onToggle={day.toggleItem}
             canTick={selectedKey <= todayKey}
-            hideWorkout={!SHOW_WORKOUT}
-            plain
+            showWorkout={SHOW_WORKOUT || TICK_WORKOUT}
             // Only today can be acted on from here; every other day is just shown.
-            onStart={isToday ? () => router.navigate({ pathname: '/', params: { start: '1' } } as never) : undefined}
+            onStart={isToday && SHOW_WORKOUT ? () => router.navigate({ pathname: '/', params: { start: '1' } } as never) : undefined}
+            onToggleWorkout={TICK_WORKOUT ? day.toggleWorkout : undefined}
             onDrink={isToday ? day.drink : undefined}
             onUndoDrink={isToday ? day.undoDrink : undefined}
             waterBusy={day.waterBusy}
@@ -284,13 +276,14 @@ export default function LogsScreen() {
             onOpenSteps={isToday ? () => router.push('/steps') : undefined}
             onAddPhoto={isToday ? (type) => router.push({ pathname: '/add-meal', params: { type } }) : undefined}
           />
+          {/* Below the day: a card to the whole month (targets, L5 Coach's suggestions, every day). */}
+          {shown.coaching.aiPlans || shown.coaching.status === 'accepted' ? <MonthPlanCard onPress={() => router.push('/month' as never)} /> : null}
         </>
       ) : null}
 
         </>
       ) : (
-        <>
-          <View style={{ height: 16 }} />
+        <View style={{ marginTop: 16 }}>
           {month ? (
             <MonthSection data={month} today={today} locale={format.locale} onOpenDay={openDay} />
           ) : monthError ? (
@@ -313,7 +306,7 @@ export default function LogsScreen() {
               <HistoryFilterBar value={filter} onChange={setFilter} />
             </>
           ) : null}
-        </>
+        </View>
       )}
 
       {error && mode === 'history' && SHOW_WORKOUT ? (

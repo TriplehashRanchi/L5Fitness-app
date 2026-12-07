@@ -1,22 +1,31 @@
+import type { CommunityGroup } from '@/lib/chat-api';
 import { api } from '@/lib/http';
 import type { Key, Translate } from '@/lib/i18n';
 
 // ── Community ────────────────────────────────────────────────────────────────────────────────
+// The admin makes communities and decides who sees them; a member may be in several, under ONE community name.
+// Each community holds groups, each with its own chat.
 
-export type Region = 'kerala' | 'gulf' | 'tamil_nadu' | 'karnataka' | 'andhra_telangana' | 'general';
-export const REGION_LABEL_KEY: Record<Region, Key> = {
-  kerala: 'care.regionKerala',
-  gulf: 'care.regionGulf',
-  tamil_nadu: 'care.regionTamilNadu',
-  karnataka: 'care.regionKarnataka',
-  andhra_telangana: 'care.regionAndhra',
-  general: 'care.regionGeneral',
+export type JoinMode = 'open' | 'request' | 'invite';
+/** A community as a member sees it. */
+export type Community = {
+  id: string;
+  name: string;
+  description: string | null;
+  rules: string | null;
+  members: number;
+  joinMode: JoinMode;
+  /** How many groups it holds. */
+  groupCount: number;
+  full: boolean;
 };
-
-export type Cohort = { id: string; name: string; region: Region; description: string | null; members: number };
+export type CommunityLast = { body: string; createdAt: string; mine: boolean; name: string | null; from?: 'member' | 'dietitian' | 'admin'; group?: string };
+export type MyCommunity = Community & { unread: number; last: CommunityLast | null; mutedUntil: string | null };
 export type BoardRow = { rank: number; name: string; value: number; you: boolean; reached: boolean };
 export type Mission = {
   id: string;
+  cohortId?: string | null;
+  cohortName?: string | null;
   title: string;
   description: string | null;
   metric: string;
@@ -32,9 +41,31 @@ export type Mission = {
   board: { top: BoardRow[]; participants: number; reached: number; total: number; onBreak: number; mine: { value: number; onBreak: boolean } | null } | null;
 };
 
-export type CommunityState =
-  | { joined: false; suggestedName: string; cohorts: Cohort[] }
-  | { joined: true; consentGranted: boolean; cohort: Cohort; displayName: string; missions: Mission[] };
+/** Everything the Community screen shows. */
+export type CommunityHub = {
+  profile: { displayName: string } | null;
+  suggestedName: string;
+  consentGranted: boolean;
+  communities: MyCommunity[];
+  invitations: (Community & { invitedBy: string | null })[];
+  requested: Community[];
+  discover: Community[];
+  /** Missions open to every community member (a community's own missions are on its page). */
+  missions: Mission[];
+};
+
+/** One community the member is in (or was invited to). */
+export type CommunityDetail = {
+  community: Community & { hosts: { name: string; image: string | null }[] };
+  status: 'active' | 'requested' | 'invited';
+  mutedUntil: string | null;
+  /** Its groups in order; for someone not in yet, names only. */
+  groups: CommunityGroup[];
+  missions: Mission[];
+};
+
+/** The name and agreement, sent along the first time someone joins. */
+export type JoinAs = { displayName?: string; agree?: boolean };
 
 /** What each mission metric counts, by the server's code. */
 const MISSION_METRIC_KEY: Record<string, { label: Key; unit: Key }> = {
@@ -51,12 +82,28 @@ export function missionWords(m: Pick<Mission, 'metric' | 'metricLabel' | 'unit'>
   return keys ? { label: t(keys.label), unit: t(keys.unit) } : { label: m.metricLabel, unit: m.unit };
 }
 
-export const getCommunity = () => api<CommunityState>('/me/community');
-export const joinCommunity = (cohortId: string, displayName: string) =>
-  api<CommunityState>('/me/community/join', { method: 'POST', body: { cohortId, displayName, agree: true } });
-export const leaveCommunity = () => api<{ joined: false }>('/me/community/leave', { method: 'POST' });
-export const joinMission = (id: string) => api<CommunityState>(`/me/missions/${id}/join`, { method: 'POST' });
-export const leaveMission = (id: string) => api<CommunityState>(`/me/missions/${id}/join`, { method: 'DELETE' });
+const path = (id: string) => `/me/communities/${encodeURIComponent(id)}`;
+export const getCommunity = () => api<CommunityHub>('/me/community');
+export const setCommunityName = (displayName: string, agree: boolean) =>
+  api<{ profile: { displayName: string } }>('/me/community/profile', { method: 'PUT', body: { displayName, agree } });
+export const joinCommunity = (id: string, as: JoinAs = {}) => api<CommunityHub>(`${path(id)}/join`, { method: 'POST', body: as });
+export const acceptCommunity = (id: string, as: JoinAs = {}) => api<CommunityHub>(`${path(id)}/accept`, { method: 'POST', body: as });
+export const declineCommunity = (id: string) => api<CommunityHub>(`${path(id)}/decline`, { method: 'POST' });
+export const leaveOneCommunity = (id: string) => api<CommunityHub>(`${path(id)}/leave`, { method: 'POST' });
+export const getCommunityDetail = (id: string) => api<CommunityDetail>(path(id));
+/** Out of every community and mission, and the agreement taken back. */
+export const leaveAllCommunities = () => api<{ left: number }>('/me/community/leave', { method: 'POST' });
+/** From the Community screen (answers with the hub) or from a community's page (answers with that community). */
+export function joinMission(id: string, from: 'community'): Promise<CommunityDetail>;
+export function joinMission(id: string): Promise<CommunityHub>;
+export function joinMission(id: string, from?: 'community') {
+  return api<CommunityHub | CommunityDetail>(`/me/missions/${id}/join${from ? '?from=community' : ''}`, { method: 'POST' });
+}
+export function leaveMission(id: string, from: 'community'): Promise<CommunityDetail>;
+export function leaveMission(id: string): Promise<CommunityHub>;
+export function leaveMission(id: string, from?: 'community') {
+  return api<CommunityHub | CommunityDetail>(`/me/missions/${id}/join${from ? '?from=community' : ''}`, { method: 'DELETE' });
+}
 
 // ── Milestones ───────────────────────────────────────────────────────────────────────────────
 

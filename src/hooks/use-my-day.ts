@@ -5,7 +5,7 @@ import { useForegroundReload } from '@/hooks/use-foreground-reload';
 import { addWater, getMyDay, undoWater, type DayItem, type MyDay } from '@/lib/fitness-api';
 import { dayCounts } from '@/lib/day-plan';
 import { messageFrom } from '@/lib/http';
-import { tickItem, untickItem } from '@/lib/wellness-api';
+import { tickItem, tickTraining, untickItem, untickTraining } from '@/lib/wellness-api';
 
 /**
  * Loads one calendar day (the plan and what is done). Reloads when the screen comes into view or the day changes,
@@ -84,6 +84,35 @@ export function useMyDay(day: string) {
     }
   };
 
+  /** The day's planned workout, ticked as done or not. Uses the 'workout' key in `pending` while it saves. */
+  const setTrainingDone = (done: boolean) =>
+    setStored((prev) => {
+      if (prev.day !== day || !prev.data?.training) return prev;
+      const next = { ...prev.data, training: { ...prev.data.training, done } };
+      return { ...prev, data: { ...next, percent: dayCounts(next).percent } };
+    });
+
+  const toggleWorkout = async () => {
+    const training = data?.training;
+    if (!training || pending.has('workout')) return;
+    const nextDone = !training.done;
+    patch({ notice: null });
+    setPending((p) => new Set(p).add('workout'));
+    setTrainingDone(nextDone);
+    try {
+      await (nextDone ? tickTraining(training.id) : untickTraining(training.id));
+    } catch (e) {
+      setTrainingDone(training.done);
+      patch({ notice: messageFrom(e) });
+    } finally {
+      setPending((p) => {
+        const n = new Set(p);
+        n.delete('workout');
+        return n;
+      });
+    }
+  };
+
   // Water: the total moves at once and snaps back if the server says no. `lastWater` is the drink that "Undo" removes.
   const [lastWater, setLastWater] = useState<{ id: string; ml: number; day: string } | null>(null);
   const [waterBusy, setWaterBusy] = useState(false);
@@ -142,6 +171,7 @@ export function useMyDay(day: string) {
     refresh,
     reload: load,
     toggleItem,
+    toggleWorkout,
     pending,
     drink,
     undoDrink,

@@ -69,6 +69,14 @@
         }
       ],
       [
+        "expo-camera",
+        {
+          "cameraPermission": "L5 Fitness uses your camera so you can take pictures of your meals.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "L5 Fitness uses your photos so you can add pictures of your meals.",

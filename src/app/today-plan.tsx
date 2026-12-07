@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DisplayText } from '@/components/display-text';
 import { Checklist } from '@/components/today/checklist';
+import { SHOW_WORKOUT, TICK_WORKOUT } from '@/lib/features';
 import { DaySummary } from '@/components/today/summary';
 import { useDeviceClock } from '@/hooks/use-device-clock';
 import { useMyDay } from '@/hooks/use-my-day';
@@ -49,7 +50,7 @@ export default function TodayPlanScreen() {
   const { now, format } = useDeviceClock();
   const parts = getZonedParts(now, format.timeZone);
   const todayKey = toDayKey(parts);
-  const { data, error, notice, loading, refreshing, refresh, reload, toggleItem, pending, drink, undoDrink, waterBusy, lastDrinkMl } = useMyDay(todayKey);
+  const { data, error, notice, loading, refreshing, refresh, reload, toggleItem, toggleWorkout, pending, drink, undoDrink, waterBusy, lastDrinkMl } = useMyDay(todayKey);
   const { todaySteps } = useSteps(now, [parts], parts, data?.steps.goal || DAILY_STEP_GOAL);
 
   // The day with the larger of the server's and the phone's step count.
@@ -87,6 +88,18 @@ export default function TodayPlanScreen() {
               {dietitian ? t('hm.dateSetBy', { date: formatLongDate(now, format), name: dietitian }) : formatLongDate(now, format)}
             </Text>
           </View>
+          {/* The whole month: targets, L5 Coach's suggestions and every day. */}
+          {data?.coaching.aiPlans || data?.coaching.status === 'accepted' ? (
+            <Pressable
+              onPress={() => router.push('/month' as never)}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel={t('mo.title')}
+              className="items-center justify-center rounded-full bg-card active:opacity-70"
+              style={{ width: BAR, height: BAR }}>
+              <SymbolView name={{ ios: 'calendar', android: 'calendar_month', web: 'calendar_month' }} tintColor={BRAND} size={17} />
+            </Pressable>
+          ) : null}
         </View>
 
         {message ? (
@@ -121,7 +134,8 @@ export default function TodayPlanScreen() {
               locale={format.locale}
               pending={pending}
               onToggle={toggleItem}
-              onStart={start}
+              onStart={SHOW_WORKOUT ? start : undefined}
+              onToggleWorkout={TICK_WORKOUT ? toggleWorkout : undefined}
               onDrink={drink}
               onUndoDrink={undoDrink}
               waterBusy={waterBusy}

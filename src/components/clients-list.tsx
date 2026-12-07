@@ -158,6 +158,27 @@ export function ClientsList() {
               <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor="#8fa396" size={14} />
             </Pressable>
           ) : null}
+          {/* Every community group's chat: staff read along, cheer members on and remove what should not be there. */}
+          {!query ? (
+            <Pressable
+              onPress={() => router.push('/chat/groups')}
+              accessibilityRole="button"
+              accessibilityLabel={t('ch.groups')}
+              className="flex-row items-center gap-4 rounded-3xl border border-white/5 bg-card p-4 active:opacity-80">
+              <View className="items-center justify-center" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(61,220,104,0.15)' }}>
+                <SymbolView name={{ ios: 'person.3.fill', android: 'groups', web: 'groups' }} tintColor={BRAND} size={24} />
+              </View>
+              <View className="flex-1">
+                <Text {...COMPACT_TEXT} numberOfLines={1} className="text-base font-bold text-white">
+                  {t('ch.groups')}
+                </Text>
+                <Text {...COMPACT_TEXT} numberOfLines={language === 'en' ? 1 : 2} className="text-xs text-muted">
+                  {t('ch.groupsSub')}
+                </Text>
+              </View>
+              <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor="#8fa396" size={14} />
+            </Pressable>
+          ) : null}
           {clients === null && !error ? (
             <View className="items-center py-12">
               <ActivityIndicator color={BRAND} />

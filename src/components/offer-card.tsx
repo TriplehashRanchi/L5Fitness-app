@@ -460,7 +460,7 @@ export function OfferCard({ refreshKey }: { refreshKey?: string }) {
       setStarting(false);
     }
   };
-  const toChat = () => router.navigate('/diet');
+  const toChat = () => router.navigate('/chat/dietitian');
 
   const { rules, totals, entry, paused } = state;
   const reached = !!entry?.reached;

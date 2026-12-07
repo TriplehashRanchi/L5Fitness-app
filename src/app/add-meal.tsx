@@ -10,7 +10,6 @@ import {
   Linking,
   Platform,
   Pressable,
-  ScrollView,
   Text,
   TextInput,
   View,
@@ -18,6 +17,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FoodPicker } from '@/components/food-picker';
+import { loadCamera, MealCamera } from '@/components/meal-camera';
+import { KeyboardScroll } from '@/components/keyboard-scroll';
 import { useDeviceClock } from '@/hooks/use-device-clock';
 import { useFoods } from '@/hooks/use-foods';
 import { getZonedParts, toDayKey } from '@/lib/datetime';
@@ -100,6 +101,8 @@ export default function AddMealScreen() {
   const [needsSettings, setNeedsSettings] = useState(false);
   /** The photo on screen was brought back after the phone had closed the app behind the camera. */
   const [restored, setRestored] = useState(false);
+  /** The in-app camera is open. */
+  const [shooting, setShooting] = useState(false);
   /** The photo already uploaded, so a retry after a failed save does not upload it again. */
   const uploaded = useRef<{ uri: string; id: string } | null>(null);
 
@@ -108,6 +111,23 @@ export default function AddMealScreen() {
   const pick = async (source: 'camera' | 'library') => {
     setError(null);
     setNeedsSettings(false);
+    // The camera inside the app, when this build has it: the app never leaves, so Android cannot close it
+    // behind the phone's camera (which threw the member out and lost the photo).
+    const inApp = source === 'camera' ? loadCamera() : null;
+    if (inApp) {
+      try {
+        const permission = await inApp.Camera.requestCameraPermissionsAsync();
+        if (!permission.granted) {
+          setError(t('acc.cameraOff'));
+          setNeedsSettings(permission.canAskAgain === false);
+          return;
+        }
+        setShooting(true);
+      } catch {
+        setError(t('acc.cameraFailed'));
+      }
+      return;
+    }
     const ImagePicker = loadPicker();
     if (!ImagePicker) {
       setError(t('acc.photoNewBuild'));
@@ -243,8 +263,8 @@ export default function AddMealScreen() {
     // A plain black page like Steps and Today's plan: no green haze, no green cards.
     <View className="flex-1" style={{ backgroundColor: '#000000' }}>
       <StatusBar style="light" />
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
+      <KeyboardAvoidingView className="flex-1" behavior="padding">
+        <KeyboardScroll avoid={false}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: 24, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
@@ -392,7 +412,7 @@ export default function AddMealScreen() {
               ) : null}
             </View>
           ) : null}
-        </ScrollView>
+        </KeyboardScroll>
 
         {/* Save stays at the bottom of the screen, above the keyboard. */}
         <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: insets.bottom + 14, borderTopWidth: 1, borderTopColor: HAIRLINE, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
@@ -418,6 +438,15 @@ export default function AddMealScreen() {
           </Pressable>
         </View>
       </KeyboardAvoidingView>
+      <MealCamera
+        visible={shooting}
+        onClose={() => setShooting(false)}
+        onTaken={(shot) => {
+          setShooting(false);
+          setRestored(false);
+          setPhoto(shot);
+        }}
+      />
     </View>
   );
 }

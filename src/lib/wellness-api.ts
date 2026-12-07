@@ -29,6 +29,10 @@ export type BodyProfile = {
   /** How they eat: a fasting pattern, and whether they work night shifts. null = not answered. */
   fasting: Fasting | null;
   shiftWork: boolean | null;
+  /** Where they live, and whether they go to a gym (false: home workouts). null = not answered. */
+  city: string | null;
+  state: string | null;
+  goesToGym: boolean | null;
   /** Why a dietitian has to look at the answers before prescribing; empty when nothing needs a look. Set by the server. */
   reviewReasons: string[];
 };
@@ -106,6 +110,9 @@ export type DietDay = {
 export const getDiet = (day: string, weekStart: string) => api<DietDay>(`/diet?day=${day}&weekStart=${weekStart}`);
 export const tickItem = (id: string) => api(`/diet/items/${id}/done`, { method: 'PUT' });
 export const untickItem = (id: string) => api(`/diet/items/${id}/done`, { method: 'DELETE' });
+/** The day's planned workout, ticked as done or not. */
+export const tickTraining = (id: string) => api(`/me/training/${id}/done`, { method: 'PUT' });
+export const untickTraining = (id: string) => api(`/me/training/${id}/done`, { method: 'DELETE' });
 
 // ── Dietitian tools ──────────────────────────────────────────────────────────────────────────
 

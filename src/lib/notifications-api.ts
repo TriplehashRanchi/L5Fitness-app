@@ -3,11 +3,15 @@ import { api } from '@/lib/http';
 
 export type Screen = 'inbox' | 'home' | 'diet' | 'logs';
 
+/** What it is about (set by the server since migration 036; older servers leave it out). */
+export type NotificationKind = 'general' | 'message' | 'meals' | 'workout' | 'plan' | 'session' | 'checkin' | 'care';
+
 export type AppNotification = {
   id: string;
   title: string;
   body: string;
   screen: Screen;
+  kind?: NotificationKind;
   /** who sent it, e.g. "Admin" or the dietitian's name */
   from: string;
   fromRole: 'admin' | 'dietitian';

@@ -13,6 +13,7 @@ export function useSettings() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [prescribed, setPrescribed] = useState<Prescribed>({});
+  const [byCoach, setByCoach] = useState<Prescribed>({});
   const [saving, setSaving] = useState(false);
   const pending = useRef<Partial<Settings>>({});
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -26,6 +27,7 @@ export function useSettings() {
         saved.current = r.settings;
         setSettings(r.settings);
         setPrescribed(r.prescribed ?? {});
+        setByCoach(r.byCoach ?? {});
       })
       .catch((e) => {
         if (!cancelled) setError(messageFrom(e));
@@ -48,14 +50,15 @@ export function useSettings() {
       setSettings((current) => (current ? { ...next, ...pending.current } : next));
       setError(null);
     } catch (e) {
-      if (e instanceof ApiError && e.code === 'TARGET_SET_BY_DIETITIAN') {
-        setError(tr('acc.goalLocked'));
+      if (e instanceof ApiError && (e.code === 'TARGET_SET_BY_DIETITIAN' || e.code === 'TARGET_SET_BY_COACH')) {
+        setError(tr(e.code === 'TARGET_SET_BY_COACH' ? 'acc.goalByCoach' : 'acc.goalLocked'));
         // Re-read, so the screen shows the dietitian's values as read-only.
         getSettings()
           .then((r) => {
             saved.current = r.settings;
             setSettings(r.settings);
             setPrescribed(r.prescribed ?? {});
+            setByCoach(r.byCoach ?? {});
           })
           .catch(() => {});
       } else {
@@ -77,5 +80,5 @@ export function useSettings() {
     [flush]
   );
 
-  return { settings, prescribed, error, saving, change };
+  return { settings, prescribed, byCoach, error, saving, change };
 }

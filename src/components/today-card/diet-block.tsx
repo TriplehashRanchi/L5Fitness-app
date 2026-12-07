@@ -34,7 +34,7 @@ export function DietBlock({
     [diet?.items]
   );
   if (!diet || items.length === 0) {
-    const text = coaching?.status === 'accepted' ? t('hm.noDietToday') : coaching?.status === 'not_shared' ? t(DIET_AFTER_PROFILE_KEY) : emptyPlanCopy(coaching, false, t).line;
+    const text = coaching?.status === 'accepted' ? t('hm.noDietToday') : coaching?.aiPlans ? t('hm.aiPlanSoon') : coaching?.status === 'not_shared' ? t(DIET_AFTER_PROFILE_KEY) : emptyPlanCopy(coaching, false, t).line;
     return (
       <Section first={first} icon={FORK} title={t('tabs.diet')}>
         <Text {...COMPACT_TEXT} className="text-sm leading-5 text-muted">

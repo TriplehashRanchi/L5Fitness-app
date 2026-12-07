@@ -87,37 +87,44 @@ function RootNavigator() {
               everyone, so someone who is logged out can get stuck on it (scripts/check-routes.mjs checks this). */}
           {/* Logged out: intro → login. */}
           <Stack.Protected guard={!loggedIn && !hasOnboarded}>
-            <Stack.Screen name="onboarding" options={{ animation: 'fade' }} /> {/* i18n-ignore: a route name */}
+            <Stack.Screen name="onboarding" options={{ animation: 'fade' }} /* i18n-ignore: a route name */ />
           </Stack.Protected>
           <Stack.Protected guard={!loggedIn && hasOnboarded}>
-            <Stack.Screen name="login" options={{ animation: 'fade' }} /> {/* i18n-ignore: a route name */}
+            <Stack.Screen name="login" options={{ animation: 'fade' }} /* i18n-ignore: a route name */ />
           </Stack.Protected>
           {/* Logged in, first time: the setup questions. */}
           <Stack.Protected guard={loggedIn && status === 'needed'}>
-            <Stack.Screen name="setup" options={{ animation: 'fade' }} /> {/* i18n-ignore: a route name */}
+            <Stack.Screen name="setup" options={{ animation: 'fade' }} /* i18n-ignore: a route name */ />
           </Stack.Protected>
           {/* Logged in and set up: the app. */}
           <Stack.Protected guard={loggedIn && status === 'ready'}>
-            <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} /> {/* i18n-ignore: a route name */}
-            <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} /> {/* i18n-ignore: a route name */}
-            <Stack.Screen name="today-plan" options={{ animation: 'slide_from_right' }} /> {/* i18n-ignore: a route name */}
-            <Stack.Screen name="steps" options={{ animation: 'slide_from_right' }} /> {/* i18n-ignore: a route name */}
-            <Stack.Screen name="explore" options={{ animation: 'slide_from_right' }} /> {/* i18n-ignore: a route name */}
-            <Stack.Screen name="edit-profile" options={{ animation: 'slide_from_right' }} /> {/* i18n-ignore: a route name */}
-            <Stack.Screen name="complete-profile" options={{ animation: 'slide_from_bottom' }} /> {/* i18n-ignore: a route name */}
-            <Stack.Screen name="client/[id]" options={{ animation: 'slide_from_right' }} /> {/* i18n-ignore: a route name */}
-            <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right' }} /> {/* i18n-ignore: a route name */}
-            <Stack.Screen name="chat/admin" options={{ animation: 'slide_from_right' }} /> {/* i18n-ignore: a route name */}
-            <Stack.Screen name="ai" options={{ animation: 'slide_from_bottom' }} /> {/* i18n-ignore: a route name */}
-            <Stack.Screen name="add-meal" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} /> {/* i18n-ignore: a route name */}
-            <Stack.Screen name="week" options={{ animation: 'slide_from_right' }} /> {/* i18n-ignore: a route name */}
-            <Stack.Screen name="report/[days]" options={{ animation: 'slide_from_right' }} /> {/* i18n-ignore: a route name */}
-            <Stack.Screen name="calls" options={{ animation: 'slide_from_right' }} /> {/* i18n-ignore: a route name */}
-            <Stack.Screen name="check-in" options={{ animation: 'slide_from_right' }} /> {/* i18n-ignore: a route name */}
-            <Stack.Screen name="community" options={{ animation: 'slide_from_right' }} /> {/* i18n-ignore: a route name */}
-            <Stack.Screen name="family" options={{ animation: 'slide_from_right' }} /> {/* i18n-ignore: a route name */}
-            <Stack.Screen name="measures" options={{ animation: 'slide_from_right' }} /> {/* i18n-ignore: a route name */}
-            <Stack.Screen name="milestones" options={{ animation: 'slide_from_right' }} /> {/* i18n-ignore: a route name */}
+            <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="today-plan" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="steps" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="explore" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="edit-profile" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="complete-profile" options={{ animation: 'slide_from_bottom' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="client/[id]" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="chat/admin" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="chat/dietitian" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="chat/community" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="chat/groups" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="ai" options={{ animation: 'slide_from_bottom' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="add-meal" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="week" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="report/[days]" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="calls" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="check-in" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="wellbeing" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="month" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="community" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="community/[id]" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="community/manage/[id]" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="family" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="measures" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="milestones" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
           </Stack.Protected>
         </Stack>
       )}

@@ -1,6 +1,5 @@
 import { SymbolView } from 'expo-symbols';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useRouter } from 'expo-router';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -326,7 +325,6 @@ export function BodyHero({
   onAddWater: (ml: number) => void;
   onUndoWater: () => void;
 }) {
-  const router = useRouter();
   const { profile } = useProfile();
   const t = useT();
   const { locale } = useDeviceClock().format;
@@ -426,6 +424,7 @@ export function BodyHero({
       <Column
         side="right"
         top={
+          // Adding a meal is the bar under the body (Home's AddMealBar), so there is no small button here.
           <View className="gap-2.5">
             <Stat
               side="right"
@@ -436,14 +435,6 @@ export function BodyHero({
               note={t('act.kcalBurned', { n: fmt(burned) })}
               percent={0}
               color={CAL}
-            />
-            <AddButton
-              color={CAL}
-              icon="camera"
-              label={t('act.meal')}
-              a11y={t('act.addMealA11y')}
-              // Opens the Add meal page, where the member picks: take a photo, or choose one.
-              onPress={() => router.push('/add-meal')}
             />
           </View>
         }>

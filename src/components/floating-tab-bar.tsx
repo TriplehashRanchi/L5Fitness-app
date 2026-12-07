@@ -80,7 +80,7 @@ export function FloatingTabBar({ state, emitter, navigateToTab, insets }: Bottom
               onPress={onPress}
               onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
               accessibilityRole="tab"
-              accessibilityLabel={route.name === 'diet' ? (chatTab ? t('tabs.chat') : t('tabs.clients')) : t(LABEL_KEYS[route.name as keyof typeof LABEL_KEYS])}
+              accessibilityLabel={route.name === 'diet' ? (chatTab ? t('ch.title') : t('tabs.clients')) : t(LABEL_KEYS[route.name as keyof typeof LABEL_KEYS])}
               accessibilityState={{ selected: focused }}
               style={({ pressed }) => ({
                 position: 'absolute',

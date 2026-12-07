@@ -11,7 +11,7 @@ export function bestSteps(device: number | null, server: number | null | undefin
 export function todayProgress(data: Home, deviceSteps: number | null) {
   const stepGoal = data.steps?.goal ?? data.settings.stepGoal;
   const steps = bestSteps(deviceSteps, data.steps?.value);
-  const workoutDone = data.stats.workouts > 0;
+  const workoutDone = data.plan?.done ?? data.stats.workouts > 0;
   const counts = dayCounts({
     water: { totalMl: data.water.totalMl, goalMl: data.water.goalMl },
     steps: { value: steps, goal: stepGoal },

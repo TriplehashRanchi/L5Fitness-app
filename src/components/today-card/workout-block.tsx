@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 
 import { CompleteProfileButton } from '@/components/complete-profile-button';
-import { BRAND, COMPACT_TEXT, PillButton, Section, TextLink } from '@/components/today-card/ui';
+import { BRAND, CheckDot, COMPACT_TEXT, PillButton, Section, TextLink } from '@/components/today-card/ui';
 import type { CoachingStatus, Workout } from '@/lib/fitness-api';
 import { emptyPlanCopy } from '@/lib/plan-copy';
 import { useT } from '@/providers/language-provider';
@@ -33,6 +33,27 @@ function Lines({ text }: { text: string }) {
   );
 }
 
+/** The workout's tick: "Mark as done", or "Done" (tap again to take it back). */
+export function WorkoutTick({ done, busy, title, onPress }: { done: boolean; busy?: boolean; title: string; onPress: () => void }) {
+  const t = useT();
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={busy}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: done, busy }}
+      accessibilityLabel={t(done ? 'hm.itemDone' : 'hm.itemNotDone', { slot: t('hm.workout'), title })}
+      accessibilityHint={done ? t('hm.tapNotDone') : t('hm.tapDone')}
+      className="mt-3 flex-row items-center gap-3 rounded-2xl active:opacity-70"
+      style={{ minHeight: 50, paddingHorizontal: 12, backgroundColor: done ? 'rgba(61,220,104,0.12)' : 'rgba(255,255,255,0.06)', opacity: busy ? 0.6 : 1 }}>
+      <CheckDot done={done} />
+      <Text {...COMPACT_TEXT} className={`flex-1 text-base font-bold ${done ? 'text-brand' : 'text-white'}`} numberOfLines={1}>
+        {done ? t('hm.done') : t('hm.markWorkoutDone')}
+      </Text>
+    </Pressable>
+  );
+}
+
 export function WorkoutBlock({
   plan,
   done,
@@ -41,6 +62,8 @@ export function WorkoutBlock({
   coaching,
   onStart,
   onOpen,
+  onToggle,
+  busy,
 }: {
   plan: Workout | null;
   done: boolean;
@@ -48,14 +71,18 @@ export function WorkoutBlock({
   active: boolean;
   dateLabel: string;
   coaching: CoachingStatus | undefined;
-  onStart: () => void;
+  /** Starts the live workout; left out while the live workout is switched off (SHOW_WORKOUT). */
+  onStart?: () => void;
   /** Opens the full plan, where the workout is laid out in full. */
   onOpen: () => void;
+  /** Ticks the workout as done (or takes it back). */
+  onToggle?: () => void;
+  busy?: boolean;
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   if (!plan) {
-    const line = coaching?.status === 'accepted' || !coaching ? null : emptyPlanCopy(coaching, false, t).line;
+    const line = coaching?.status === 'accepted' || coaching?.aiPlans || !coaching ? null : emptyPlanCopy(coaching, false, t).line;
     return (
       <Section first icon={DUMBBELL} title={t('hm.workout')}>
         <Text {...COMPACT_TEXT} className="text-sm leading-5 text-muted">
@@ -78,7 +105,7 @@ export function WorkoutBlock({
             {t('hm.minKcal', { min: plan.durationMin, kcal: plan.kcal })}
           </Text>
         </View>
-        {!done && !active ? (
+        {!done && !active && onStart ? (
           <PillButton primary label={t('home.start')} accessibilityLabel={t('hm.startWorkout')} onPress={onStart} icon={{ ios: 'play.fill', android: 'play_arrow', web: 'play_arrow' }} />
         ) : null}
       </View>
@@ -103,9 +130,10 @@ export function WorkoutBlock({
           <View />
         )}
         {/* The way to the full workout, only while it is still to be done. */}
-        {!done && !active ? <TextLink label={t('hm.goToWorkout')} accessibilityLabel={t('hm.goToWorkoutA11y')} onPress={onOpen} /> : null}
+        {!done && !active && onStart ? <TextLink label={t('hm.goToWorkout')} accessibilityLabel={t('hm.goToWorkoutA11y')} onPress={onOpen} /> : null}
       </View>
       {open && plan.instructions?.trim() ? <Lines text={plan.instructions} /> : null}
+      {onToggle && !active ? <WorkoutTick done={done} busy={busy} title={plan.title} onPress={onToggle} /> : null}
     </Section>
   );
 }

@@ -33,7 +33,11 @@ const ROUTES: Record<Exclude<Screen, 'inbox'>, Href> = {
 
 export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();
-  const { status: profileStatus } = useProfile();
+  const { status: profileStatus, role } = useProfile();
+  const roleRef = useRef(role);
+  useEffect(() => {
+    roleRef.current = role;
+  }, [role]);
   const signedIn = !!session && profileStatus === 'ready';
 
   const [unread, setUnread] = useState(0);
@@ -83,13 +87,15 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
 
     const open = (response: import('expo-notifications').NotificationResponse | null) => {
       if (!response) return;
-      const data = response.notification.request.content.data as { notificationId?: string; screen?: Screen } | undefined;
+      const data = response.notification.request.content.data as { notificationId?: string; screen?: Screen; kind?: string } | undefined;
       const key = response.notification.request.identifier;
       if (handled.current === key) return;
       handled.current = key;
       if (data?.notificationId) markRead([data.notificationId]).then(refresh).catch(() => {});
       const screen = data?.screen;
-      if (screen && screen !== 'inbox' && screen in ROUTES) router.navigate(ROUTES[screen]);
+      // A message from their dietitian opens that chat straight away (the Chat tab is now a list of chats).
+      if (screen === 'diet' && data?.kind === 'message' && roleRef.current === 'member') router.navigate('/chat/dietitian');
+      else if (screen && screen !== 'inbox' && screen in ROUTES) router.navigate(ROUTES[screen]);
       else openInbox();
       N.clearLastNotificationResponseAsync().catch(() => {});
     };

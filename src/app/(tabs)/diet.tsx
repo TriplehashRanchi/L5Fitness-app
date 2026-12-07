@@ -1,113 +1,163 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { SymbolView } from 'expo-symbols';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, Text, View } from 'react-native';
+import { Platform, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
-import { ChatThread, statusLine } from '@/components/chat/chat-thread';
+import { ChatRow, SymbolPicture } from '@/components/chat/chat-row';
 import { ClientsList } from '@/components/clients-list';
-import { CompleteProfileButton } from '@/components/complete-profile-button';
+import { CoachLogo } from '@/components/coach-logo';
 import { DisplayText } from '@/components/display-text';
 import { BottomTabInset } from '@/constants/theme';
-import { getMyChat, sendMyMessage, type ChatWindow, type MyChat } from '@/lib/chat-api';
+import { getMyChats, type LastMessage, type MyChats } from '@/lib/chat-api';
 import { messageFrom } from '@/lib/http';
+import { useAuth } from '@/providers/auth-provider';
 import { useLanguage } from '@/providers/language-provider';
 import { useProfile } from '@/providers/profile-provider';
 
 const BRAND = '#3ddc68';
 const WEB_TOP_BAR = 72;
+const PICTURE = 52;
+/** How often the open list asks again, so a new message shows without pulling. */
+const REFRESH_MS = 20_000;
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 export default function DietScreen() {
   const { role } = useProfile();
-  // A member chats with their dietitian here. Dietitians and the admin get their client list.
-  return role === 'member' ? <DietitianChat /> : <ClientsList />;
+  // A member picks a chat here: their dietitian, their community group, or the AI coach.
+  // Dietitians and the admin get their client list.
+  return role === 'member' ? <ChatsList /> : <ClientsList />;
 }
 
-/**
- * The member's chat with their dietitian. (Their meals are on Home and in Activity.)
- * Until a dietitian is assigned there is nobody to write to, so the screen says what is missing instead.
- */
-function DietitianChat() {
+/** The AI coach's conversation is kept on the phone (see app/ai.tsx): its last line, for the list. */
+async function lastCoachLine(userId: string) {
+  try {
+    const saved = JSON.parse((await AsyncStorage.getItem(`l5-coach-chat:${userId}`)) ?? '[]') as { role: string; content: string }[];
+    const last = [...saved].reverse().find((m) => m.content?.trim());
+    return last ? { mine: last.role === 'user', body: last.content.trim().replace(/\s+/g, ' ') } : null;
+  } catch {
+    return null;
+  }
+}
+
+function ChatsList() {
   const { t, language } = useLanguage();
-  // The other languages run longer and taller than English.
   const indic = language !== 'en';
   const insets = useSafeAreaInsets();
-  const isWeb = Platform.OS === 'web';
-  const [info, setInfo] = useState<Pick<MyChat, 'coaching' | 'dietitian'> | null>(null);
+  const router = useRouter();
+  const { session } = useAuth();
+  const userId = session?.user.id ?? 'nobody';
+  const [chats, setChats] = useState<MyChats | null>(null);
+  const [coach, setCoach] = useState<{ mine: boolean; body: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async (window?: ChatWindow) => {
+  const refresh = useCallback(async () => {
+    void lastCoachLine(userId).then(setCoach);
     try {
-      const page = await getMyChat(window);
-      setInfo({ coaching: page.coaching, dietitian: page.dietitian });
+      setChats(await getMyChats());
       setError(null);
-      return page;
     } catch (e) {
       setError(messageFrom(e));
-      throw e;
     }
-  }, []);
+  }, [userId]);
 
-  const name = info?.dietitian?.name ?? t('hm.yourDietitian');
-  const waiting = info && !info.dietitian;
-  const top = insets.top + (isWeb ? WEB_TOP_BAR : 8);
-  const bottom = isWeb ? insets.bottom : insets.bottom + BottomTabInset;
+  useFocusEffect(
+    useCallback(() => {
+      void refresh();
+      const id = setInterval(refresh, REFRESH_MS);
+      return () => clearInterval(id);
+    }, [refresh])
+  );
+
+  const preview = (last: LastMessage | null, fallback: string) => {
+    if (!last) return fallback;
+    if (last.mine) return t('ch.you', { text: last.body });
+    if (last.name || last.from) {
+      const who = last.from === 'admin' ? t('ch.staffTeam') : (last.name ?? t('ch.formerMember'));
+      return t('ch.someone', { name: who, text: last.body });
+    }
+    return last.body;
+  };
+
+  const d = chats?.dietitian ?? null;
+  const g = chats?.community ?? null;
+  const dietitianName = d?.name ?? t('ch.dietitian');
+  const dietitianSub = !chats ? (error ?? ' ') : d ? preview(d.last, t('ch.dietitianHello', { name: d.name })) : t('ch.dietitianNone');
+  // The newest message across the member's communities (with where it was said), else invitations, else what to do.
+  const groupSub = !g
+    ? ' '
+    : g.last
+      ? g.lastIn
+        ? t('ch.inGroup', { group: g.lastIn, text: preview(g.last, '') })
+        : preview(g.last, '')
+      : g.invitations
+        ? t(g.invitations === 1 ? 'ch.invitationsOne' : 'ch.invitationsMany', { n: g.invitations })
+        : g.count
+          ? g.count === 1
+            ? t('ch.communityHello')
+            : t('ch.communitiesCount', { n: g.count })
+          : t('ch.communityJoin');
+  const groupTitle = t('ch.community');
+  const groupBadge = (g?.unread ?? 0) + (g?.invitations ?? 0);
+  const coachSub = coach ? (coach.mine ? t('ch.you', { text: coach.body }) : coach.body) : t('ch.aiSub');
+  const isWeb = Platform.OS === 'web';
 
   return (
     <View className="flex-1" style={{ backgroundColor: '#000000' }}>
       <StatusBar style="light" />
-      {waiting ? (
-        <View className="flex-1 items-center justify-center px-8" style={{ paddingTop: top, paddingBottom: bottom }}>
-          <View className="items-center justify-center" style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: 'rgba(61,220,104,0.12)' }}>
-            <SymbolView name={{ ios: 'bubble.left.and.bubble.right.fill', android: 'forum', web: 'forum' }} tintColor={BRAND} size={34} />
-          </View>
-          <DisplayText {...COMPACT_TEXT} className="mt-5 text-center text-[26px] leading-8 tracking-tight text-white" style={indic ? { lineHeight: 38 } : undefined}>
-            {t('tabs.chat')}
-          </DisplayText>
-          <Text {...COMPACT_TEXT} className="mt-2 text-center text-[15px] leading-6 text-muted">
-            {info.coaching.status === 'not_shared' ? t('hm.chatNotShared') : t('hm.chatSoon')}
-          </Text>
-          <CompleteProfileButton coaching={info.coaching} />
-          <Pressable onPress={() => void load().catch(() => {})} accessibilityRole="button" className="mt-3 min-h-11 justify-center active:opacity-60">
-            <Text {...COMPACT_TEXT} className="text-sm font-bold text-brand">
-              {t('hm.checkAgain')}
-            </Text>
-          </Pressable>
-        </View>
-      ) : (
-        <ChatThread
-          role="member"
-          watchUrgent
-          peer={info?.dietitian ?? null}
-          load={load}
-          send={sendMyMessage}
-          bottomInset={bottom}
-          emptyTitle={t('hm.sayHello', { name })}
-          emptyText={t('hm.chatEmpty')}
-          header={(status) => (
-            <View className="flex-row items-center px-5" style={{ gap: 12, paddingTop: top, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.07)' }}>
-              {info ? (
-                <View>
-                  <Avatar name={name} image={info.dietitian?.image ?? null} size={44} />
-                  {status.online ? <View style={{ position: 'absolute', right: 0, bottom: 0, width: 13, height: 13, borderRadius: 7, backgroundColor: BRAND, borderWidth: 2, borderColor: '#000000' }} /> : null}
-                </View>
-              ) : (
-                <ActivityIndicator color={BRAND} />
-              )}
-              <View className="flex-1">
-                <DisplayText {...COMPACT_TEXT} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit={indic} className="text-[22px] leading-7 tracking-tight text-white" style={indic ? { lineHeight: 32 } : undefined}>
-                  {name}
-                </DisplayText>
-                <Text {...COMPACT_TEXT} numberOfLines={indic ? 2 : 1} accessibilityLiveRegion="polite" className={`text-xs ${status.online || status.typing ? 'font-bold text-brand' : 'text-muted'}`}>
-                  {error && !info ? error : statusLine(status, t('hm.yourDietitian'), t)}
-                </Text>
+      <ScrollView
+        contentContainerStyle={{ paddingTop: insets.top + (isWeb ? WEB_TOP_BAR : 16), paddingBottom: insets.bottom + BottomTabInset + 24, paddingHorizontal: 20, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
+        <DisplayText {...COMPACT_TEXT} accessibilityRole="header" className="text-[34px] leading-10 tracking-tight text-white" style={indic ? { lineHeight: 48 } : undefined}>
+          {t('ch.title')}
+        </DisplayText>
+
+        <View style={{ marginTop: 12 }}>
+          <ChatRow
+            first
+            title={dietitianName}
+            subtitle={dietitianSub}
+            at={d?.last?.createdAt}
+            unread={d?.unread ?? 0}
+            label={`${t('ch.dietitian')}, ${dietitianName}. ${dietitianSub}${d?.unread ? `. ${t('ch.unread', { n: d.unread })}` : ''}`}
+            onPress={() => router.push('/chat/dietitian')}
+            picture={
+              <View>
+                <Avatar name={dietitianName} image={d?.image ?? null} size={PICTURE} />
+                {d?.online ? <View style={{ position: 'absolute', right: 1, bottom: 1, width: 14, height: 14, borderRadius: 7, backgroundColor: BRAND, borderWidth: 2, borderColor: '#000000' }} /> : null}
               </View>
-            </View>
-          )}
-        />
-      )}
+            }
+          />
+          <ChatRow
+            title={groupTitle}
+            subtitle={groupSub}
+            at={g?.last?.createdAt}
+            unread={groupBadge}
+            label={`${groupTitle}. ${groupSub}${groupBadge ? `. ${t('ch.unread', { n: groupBadge })}` : ''}`}
+            // Always the Community screen: the member's communities (each holds its groups), invitations, and others to join.
+            onPress={() => router.push('/community')}
+            picture={<SymbolPicture name={{ ios: 'person.3.fill', android: 'groups', web: 'groups' }} size={PICTURE} />}
+          />
+          <ChatRow
+            title={t('ch.ai')}
+            subtitle={coachSub}
+            label={`${t('ch.ai')}. ${coachSub}`}
+            onPress={() => router.push('/ai')}
+            picture={
+              <View className="items-center justify-center" style={{ width: PICTURE, height: PICTURE, borderRadius: PICTURE / 2, backgroundColor: 'rgba(255,255,255,0.08)' }}>
+                <CoachLogo size={30} />
+              </View>
+            }
+          />
+        </View>
+
+        {error && chats ? (
+          <Text {...COMPACT_TEXT} className="mt-3 text-center text-xs text-muted">
+            {error}
+          </Text>
+        ) : null}
+      </ScrollView>
     </View>
   );
 }

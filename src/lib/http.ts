@@ -56,6 +56,8 @@ type Options = {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
   token?: string | null;
   body?: unknown;
+  /** A file sent as it is (a voice note), with its type, in place of a JSON body. */
+  raw?: { data: Blob; type: string };
   /** How long to wait for an answer. Only the AI coach needs more than the usual 15 seconds. */
   timeoutMs?: number;
   /** Extra headers, for example the Idempotency-Key that makes a retry safe. */
@@ -82,9 +84,10 @@ export async function send<T>(
         'Accept-Language': currentLanguage(), // i18n-ignore
         ...(options.headers ?? {}),
         ...(options.body ? { 'Content-Type': 'application/json' } : {}), // i18n-ignore
+        ...(options.raw ? { 'Content-Type': options.raw.type } : {}), // i18n-ignore
         ...(options.token ? { Authorization: `Bearer ${options.token}` } : {}), // i18n-ignore
       },
-      body: options.body ? JSON.stringify(options.body) : undefined,
+      body: options.raw ? options.raw.data : options.body ? JSON.stringify(options.body) : undefined,
       signal: controller.signal,
     });
     const text = await res.text();

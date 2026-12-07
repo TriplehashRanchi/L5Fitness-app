@@ -4,7 +4,8 @@ import { api, NetworkError } from '@/lib/http';
 import { tr, type Key } from '@/lib/i18n';
 import type { MealSlot } from '@/lib/wellness-api';
 
-export type CoachingStatus = { status: 'not_shared' | 'pending' | 'accepted'; sharing: boolean; dietitianName: string | null; dietitianId: string | null };
+/** `aiPlans`: L5 Coach writes this member's daily meals and workout (the admin's AI planner). */
+export type CoachingStatus = { status: 'not_shared' | 'pending' | 'accepted'; sharing: boolean; dietitianName: string | null; dietitianId: string | null; aiPlans?: boolean };
 
 export type Level = 'beginner' | 'intermediate' | 'advanced' | 'all';
 
@@ -50,7 +51,7 @@ export type GymClass = {
 export type Settings = { weeklyGoal: number; stepGoal: number; waterGoalMl: number };
 
 /** Which goals the dietitian has fixed: true means the member cannot change it. */
-export type Prescribed = { weeklyWorkouts?: number | null; steps?: number | null; waterMl?: number | null };
+export type Prescribed = { weeklyWorkouts?: boolean; steps?: boolean; waterMl?: boolean };
 
 export type Targets = {
   waterMl: number | null;
@@ -97,7 +98,8 @@ export type Home = {
   pause: import('@/lib/wellness-api').Pause | null;
   coaching: CoachingStatus;
   today: string;
-  plan: Workout | null;
+  /** Today's planned workout; `done` once ticked or finished. */
+  plan: (Workout & { done?: boolean }) | null;
   /** today's totals; avgHeartRate is null without a heart-rate device */
   stats: { calories: number; minutes: number; avgHeartRate: number | null; workouts: number };
   week: {
@@ -159,7 +161,8 @@ export async function cancelBooking(id: string, date: string) {
 // ── Settings ─────────────────────────────────────────────────────────────────────────────────
 
 export async function getSettings() {
-  return await api<{ settings: Settings; prescribed?: Prescribed }>('/me/settings');
+  // byCoach: goals L5 Coach set with the member's month plan; also read-only here.
+  return await api<{ settings: Settings; prescribed?: Prescribed; byCoach?: Prescribed }>('/me/settings');
 }
 
 /** Send only the goals that changed. */

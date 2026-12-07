@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,9 +11,10 @@ import { CoachLogo } from '@/components/coach-logo';
 import { DisplayText } from '@/components/display-text';
 import { EmergencySheet } from '@/components/emergency-sheet';
 import { useDeviceClock } from '@/hooks/use-device-clock';
-import { askCoach, getAiStatus, type AiTurn } from '@/lib/ai-api';
+import { askCoach, getAiStatus, undoAction, type AiTurn, type CoachAction } from '@/lib/ai-api';
 import { newMessageId } from '@/lib/chat-api';
 import { getZonedParts, toDayKey } from '@/lib/datetime';
+import { MEAL_LABEL_KEY, uploadPhoto } from '@/lib/fitness-api';
 import { urgencyOf, type Urgency } from '@/lib/emergency';
 import { ApiError, messageFrom } from '@/lib/http';
 import type { Key, Translate } from '@/lib/i18n';
@@ -30,8 +31,37 @@ const MAX_LENGTH = 2000;
 /** How much of the conversation is kept on the phone and sent along with a new question. */
 const KEEP = 40;
 
-/** One message on screen. `state` is set on the coach's answer while it is on its way, or when it failed. */
-type Message = { id: string; role: 'user' | 'assistant'; content: string; state?: 'writing' | 'failed' };
+/** Something the coach did, as shown under its answer; `undone` once the member took it back. */
+type Done = CoachAction & { undone?: boolean };
+
+/**
+ * One message on screen. `state` is set on the coach's answer while it is on its way, or when it failed.
+ * A question may carry a photo (shown from the phone, sent by its upload id); an answer, what the coach did.
+ */
+type Message = {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  state?: 'writing' | 'failed';
+  photo?: { uri: string; uploadId: string };
+  actions?: Done[];
+};
+
+type ImagePickerModule = typeof import('expo-image-picker');
+
+let picker: ImagePickerModule | null | undefined;
+/** The photo picker is native code: a build without it gets a message instead of a crash (as in add-meal). */
+function loadPicker(): ImagePickerModule | null {
+  if (picker !== undefined) return picker;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    picker = require('expo-image-picker') as ImagePickerModule;
+  } catch {
+    picker = null;
+  }
+  return picker;
+}
+
 
 /** The coach's mark (see CoachLogo) with a soft green glow behind it that breathes, faster while it is thinking. */
 function Orb({ size, busy = false }: { size: number; busy?: boolean }) {
@@ -76,21 +106,92 @@ function Thinking() {
   );
 }
 
-/** **bold** inside a line. */
+/** **bold** and [a source](https://…) inside a line. A link opens in the browser. */
 function Inline({ text }: { text: string }) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g);
   return (
     <>
-      {parts.map((p, i) =>
-        p.startsWith('**') && p.endsWith('**') && p.length > 4 ? (
-          <Text key={i} style={{ fontWeight: '700', color: '#ffffff' }}>
-            {p.slice(2, -2)}
-          </Text>
-        ) : (
-          p
-        )
-      )}
+      {parts.map((p, i) => {
+        if (p.startsWith('**') && p.endsWith('**') && p.length > 4) {
+          return (
+            <Text key={i} style={{ fontWeight: '700', color: '#ffffff' }}>
+              {p.slice(2, -2)}
+            </Text>
+          );
+        }
+        const link = /^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/.exec(p);
+        if (link) {
+          return (
+            <Text key={i} accessibilityRole="link" onPress={() => void Linking.openURL(link[2]).catch(() => {})} style={{ color: BRAND, textDecorationLine: 'underline' }}>
+              {link[1]}
+            </Text>
+          );
+        }
+        return p;
+      })}
     </>
+  );
+}
+
+const ACTION_ICON: Record<CoachAction['kind'], SymbolViewProps['name']> = {
+  water: { ios: 'drop.fill', android: 'water_drop', web: 'water_drop' },
+  weight: { ios: 'scalemass.fill', android: 'monitor_weight', web: 'monitor_weight' },
+  meal: { ios: 'fork.knife', android: 'restaurant', web: 'restaurant' },
+  plan: { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' },
+  replan: { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' },
+};
+const ACTION_COLOR: Record<CoachAction['kind'], string> = { water: '#38bdf8', weight: '#a78bfa', meal: '#fb923c', plan: BRAND, replan: '#fbbf24' };
+
+/** What the coach did, in words. */
+function describeAction(a: CoachAction, t: Translate) {
+  switch (a.kind) {
+    case 'water':
+      return t('care.aiDidWater', { ml: a.amountMl });
+    case 'weight':
+      return t('care.aiDidWeight', { kg: a.weightKg });
+    case 'meal':
+      return t('care.aiDidMeal', { meal: t(MEAL_LABEL_KEY[a.mealType]), name: a.name, kcal: a.kcal });
+    case 'plan':
+      return t(a.done ? 'care.aiDidTick' : 'care.aiDidUntick', { title: a.title });
+    case 'replan':
+      return t('care.aiDidReplan', { summary: a.summary });
+  }
+}
+
+/** One thing the coach did, with an undo (a weigh-in or a new plan has none: a new one replaces it). */
+function ActionCard({ action, onUndone }: { action: Done; onUndone: () => void }) {
+  const t = useT();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const undo = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await undoAction(action);
+      onUndone();
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const canUndo = action.kind !== 'weight' && action.kind !== 'replan' && !action.undone;
+  return (
+    <View className="flex-row items-center" style={{ gap: 10, marginTop: 8, paddingLeft: 12, paddingRight: 6, minHeight: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.06)', opacity: action.undone ? 0.55 : 1 }}>
+      <SymbolView name={ACTION_ICON[action.kind]} tintColor={ACTION_COLOR[action.kind]} size={16} />
+      <Text {...COMPACT_TEXT} className="flex-1 text-[14px] font-semibold" style={{ color: '#e9efea', textDecorationLine: action.undone ? 'line-through' : 'none', paddingVertical: 8 }}>
+        {failed ? t('care.aiUndoFailed') : describeAction(action, t)}
+      </Text>
+      {action.undone ? (
+        <Text {...COMPACT_TEXT} className="text-[12px] font-semibold text-muted" style={{ paddingHorizontal: 10 }}>
+          {t('care.aiUndone')}
+        </Text>
+      ) : canUndo ? (
+        <Pressable onPress={undo} disabled={busy} accessibilityRole="button" accessibilityLabel={`${t('care.aiUndo')}: ${describeAction(action, t)}`} className="justify-center active:opacity-60" style={{ minHeight: 36, paddingHorizontal: 12 }}>
+          {busy ? <ActivityIndicator size="small" color={BRAND} /> : <Text {...COMPACT_TEXT} className="text-[13px] font-bold" style={{ color: BRAND }}>{t('care.aiUndo')}</Text>}
+        </Pressable>
+      ) : null}
+    </View>
   );
 }
 
@@ -150,6 +251,13 @@ function ideasFor(hour: number, t: Translate): Idea[] {
   ];
 }
 
+/** Things the coach can do in the app, one tap each, on the empty screen. Without `ask` it opens the camera. */
+const QUICK: { key: string; label: Key; ask?: Key; icon: SymbolViewProps['name']; color: string }[] = [
+  { key: 'snap', label: 'care.aiSnapMeal', icon: { ios: 'camera.fill', android: 'photo_camera', web: 'photo_camera' }, color: '#fb923c' },
+  { key: 'water', label: 'care.aiLogWater', ask: 'care.aiLogWaterAsk', icon: { ios: 'drop.fill', android: 'water_drop', web: 'water_drop' }, color: '#38bdf8' },
+  { key: 'week', label: 'care.aiMyWeek', ask: 'care.aiMyWeekAsk', icon: { ios: 'calendar', android: 'calendar_month', web: 'calendar_month' }, color: '#a78bfa' },
+];
+
 /** Short things to say next, offered under the coach's latest answer. */
 const FOLLOW_UPS: Key[] = ['care.aiShorter', 'care.aiAnother', 'care.aiWhy'];
 
@@ -186,6 +294,11 @@ export default function CoachScreen() {
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   /** Set when what they wrote sounds urgent: the emergency box opens at once, before any answer. */
   const [urgent, setUrgent] = useState<Urgency | null>(null);
+  /** A photo chosen for the next question, shown above the box until it is sent. */
+  const [photo, setPhoto] = useState<{ uri: string; mimeType?: string | null } | null>(null);
+  const [attachOpen, setAttachOpen] = useState(false);
+  /** A short note above the box (the microphone is off, a photo could not be read…). */
+  const [notice, setNotice] = useState<string | null>(null);
   const current = useRef<string | null>(null);
   const mounted = useRef(true);
 
@@ -256,12 +369,12 @@ export default function CoachScreen() {
     setBusy(true);
     setError(null);
     setMessages([...history, { id: requestId, role: 'assistant', content: '', state: 'writing' }]);
-    const turns: AiTurn[] = history.slice(-KEEP).map((m) => ({ role: m.role, content: m.content }));
+    const turns: AiTurn[] = history.slice(-KEEP).map((m) => ({ role: m.role, content: m.content, ...(m.photo ? { uploadId: m.photo.uploadId } : {}) }));
     try {
-      const { reply } = await askCoach(turns, requestId, toDayKey(getZonedParts(new Date(), format.timeZone)));
+      const { reply, actions } = await askCoach(turns, requestId, toDayKey(getZonedParts(new Date(), format.timeZone)));
       if (!mounted.current) return;
       // The full answer replaces whatever pieces arrived (all of them, or none if the live connection was down).
-      setMessages((list) => list?.map((m) => (m.id === requestId ? { id: requestId, role: 'assistant', content: reply } : m)) ?? list);
+      setMessages((list) => list?.map((m) => (m.id === requestId ? { id: requestId, role: 'assistant', content: reply, ...(actions?.length ? { actions } : {}) } : m)) ?? list);
     } catch (e) {
       if (!mounted.current) return;
       if (e instanceof ApiError && e.code === 'AI_NOT_CONFIGURED') setEnabled(false);
@@ -274,14 +387,65 @@ export default function CoachScreen() {
     }
   };
 
-  const submit = (value?: string) => {
+  const submit = async (value?: string) => {
     const body = (value ?? text).trim();
-    if (!body || busy || !messages) return;
-    setText('');
+    const withPhoto = value === undefined ? photo : null;
+    if ((!body && !withPhoto) || busy || !messages) return;
+    setNotice(null);
+    setAttachOpen(false);
     setUrgent(urgencyOf(body));
-    const history = [...messages.filter((m) => !m.state), { id: newMessageId(), role: 'user' as const, content: body }];
+    let sent: Message['photo'];
+    if (withPhoto) {
+      // The photo goes to storage first; the question then carries its id.
+      setBusy(true);
+      try {
+        sent = { uri: withPhoto.uri, uploadId: await uploadPhoto(withPhoto.uri, withPhoto.mimeType) };
+      } catch (e) {
+        if (mounted.current) {
+          setNotice(messageFrom(e));
+          setBusy(false);
+        }
+        return;
+      }
+      if (!mounted.current) return;
+      setPhoto(null);
+    }
+    setText('');
+    const history = [...messages.filter((m) => !m.state), { id: newMessageId(), role: 'user' as const, content: body, ...(sent ? { photo: sent } : {}) }];
     void ask(history);
   };
+
+  /** Opens the camera or the gallery; the chosen photo waits above the box. */
+  const pickPhoto = async (source: 'camera' | 'library') => {
+    setAttachOpen(false);
+    setNotice(null);
+    const ImagePicker = loadPicker();
+    if (!ImagePicker) {
+      setNotice(t('acc.photoNewBuild'));
+      return;
+    }
+    try {
+      if (source === 'camera') {
+        const permission = await ImagePicker.requestCameraPermissionsAsync();
+        if (!permission.granted) {
+          setNotice(t('acc.cameraOff'));
+          return;
+        }
+      }
+      // The same settings as add-meal: a camera photo is copied as taken (shrinking it made Android close the app).
+      const options: import('expo-image-picker').ImagePickerOptions = { mediaTypes: ['images'], quality: source === 'camera' ? 1 : 0.7, exif: false };
+      const result = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
+      if (result.canceled || !mounted.current) return;
+      const asset = result.assets[0];
+      setPhoto({ uri: asset.uri, mimeType: asset.mimeType });
+    } catch {
+      setNotice(t(source === 'camera' ? 'acc.cameraFailed' : 'acc.libraryFailed'));
+    }
+  };
+
+  /** Marks one of the coach's actions as taken back. */
+  const markUndone = (messageId: string, index: number) =>
+    setMessages((list) => list?.map((m) => (m.id === messageId && m.actions ? { ...m, actions: m.actions.map((a, i) => (i === index ? { ...a, undone: true } : a)) } : m)) ?? list);
 
   const retry = () => {
     if (busy || !messages) return;
@@ -303,6 +467,7 @@ export default function CoachScreen() {
   const startOver = () => {
     if (busy) return;
     setError(null);
+    setNotice(null);
     setMessages([]);
   };
 
@@ -310,7 +475,7 @@ export default function CoachScreen() {
   const rows = useMemo(() => [...(messages ?? [])].reverse(), [messages]);
   const hour = new Date().getHours();
   const ideas = useMemo(() => ideasFor(hour, t), [hour, t]);
-  const canSend = text.trim().length > 0 && !busy;
+  const canSend = (text.trim().length > 0 || !!photo) && !busy;
   const off = enabled === false;
   /** The newest message is a finished answer: offer what to do with it. */
   const answered = !busy && rows[0]?.role === 'assistant' && !rows[0].state;
@@ -324,7 +489,7 @@ export default function CoachScreen() {
   return (
     <View className="flex-1" style={{ backgroundColor: '#000000' }}>
       <StatusBar style="light" />
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView className="flex-1" behavior="padding">
         {/* Top bar: close on the left, who you are talking to in the middle, a new chat on the right. */}
         <View className="flex-row items-center px-4" style={{ paddingTop: insets.top + 8, paddingBottom: 10 }}>
           {roundButton(t('common.close'), { ios: 'chevron.down', android: 'keyboard_arrow_down', web: 'keyboard_arrow_down' }, () => router.back())}
@@ -382,7 +547,7 @@ export default function CoachScreen() {
               {ideas.map((idea) => (
                 <Pressable
                   key={idea.title}
-                  onPress={() => submit(idea.ask)}
+                  onPress={() => void submit(idea.ask)}
                   disabled={messages === null}
                   accessibilityRole="button"
                   accessibilityLabel={t('care.aiAskIdea', { text: idea.ask })}
@@ -397,8 +562,19 @@ export default function CoachScreen() {
                 </Pressable>
               ))}
             </View>
+            {/* What the coach can do in the app: one tap each. */}
+            <View className="flex-row flex-wrap justify-center" style={{ marginTop: 14, gap: 8 }}>
+              {QUICK.map((c) => (
+                <Pressable key={c.key} onPress={() => (c.ask ? void submit(t(c.ask)) : void pickPhoto('camera'))} disabled={messages === null} accessibilityRole="button" className="flex-row items-center rounded-full active:opacity-60" style={{ minHeight: 38, gap: 7, paddingHorizontal: 13, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' }}>
+                  <SymbolView name={c.icon} tintColor={c.color} size={14} />
+                  <Text {...COMPACT_TEXT} className="text-[13px] font-semibold text-white">
+                    {t(c.label)}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
             <Text {...COMPACT_TEXT} className="mt-5 text-center text-[13px] leading-5 text-muted">
-              {t('care.aiOrAsk')}
+              {t('care.aiCanDo')} {t('care.aiOrAsk')}
             </Text>
           </ScrollView>
         ) : (
@@ -415,7 +591,7 @@ export default function CoachScreen() {
               answered ? (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ marginTop: 14, marginLeft: 38 }} contentContainerStyle={{ gap: 8, paddingRight: 8 }}>
                   {FOLLOW_UPS.map((key) => (
-                    <Pressable key={key} onPress={() => submit(t(key))} accessibilityRole="button" accessibilityLabel={t('care.aiSayIdea', { text: t(key) })} className="justify-center rounded-full active:opacity-60" style={{ minHeight: 36, paddingHorizontal: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' }}>
+                    <Pressable key={key} onPress={() => void submit(t(key))} accessibilityRole="button" accessibilityLabel={t('care.aiSayIdea', { text: t(key) })} className="justify-center rounded-full active:opacity-60" style={{ minHeight: 36, paddingHorizontal: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' }}>
                       <Text {...COMPACT_TEXT} className="text-[13px] font-semibold text-white">
                         {t(key)}
                       </Text>
@@ -427,12 +603,17 @@ export default function CoachScreen() {
             renderItem={({ item, index }) =>
               item.role === 'user' ? (
                 // What the member asked: a quiet grey bubble on the right.
-                <View className="items-end" style={{ marginTop: 26, marginBottom: 18 }}>
-                  <View style={{ maxWidth: '86%', paddingHorizontal: 16, paddingVertical: 11, borderRadius: 22, borderBottomRightRadius: 7, backgroundColor: 'rgba(255,255,255,0.11)' }}>
-                    <Text {...COMPACT_TEXT} selectable style={{ fontSize: 16, lineHeight: 23, color: '#ffffff' }}>
-                      {item.content}
-                    </Text>
-                  </View>
+                <View className="items-end" style={{ marginTop: 26, marginBottom: 18, gap: 6 }}>
+                  {item.photo ? (
+                    <Image source={{ uri: item.photo.uri }} accessibilityLabel={t('care.aiPhotoA11y')} resizeMode="cover" style={{ width: 200, height: 200, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.08)' }} />
+                  ) : null}
+                  {item.content ? (
+                    <View style={{ maxWidth: '86%', paddingHorizontal: 16, paddingVertical: 11, borderRadius: 22, borderBottomRightRadius: 7, backgroundColor: 'rgba(255,255,255,0.11)' }}>
+                      <Text {...COMPACT_TEXT} selectable style={{ fontSize: 16, lineHeight: 23, color: '#ffffff' }}>
+                        {item.content}
+                      </Text>
+                    </View>
+                  ) : null}
                 </View>
               ) : (
                 // The coach's answer is not in a bubble: it reads like a page, under the coach's name.
@@ -452,6 +633,7 @@ export default function CoachScreen() {
                       <>
                         {/* A caret at the end while the answer is still being written. */}
                         <Answer text={item.state === 'writing' ? `${item.content} ▍` : item.content} />
+                        {item.actions?.map((a, i) => <ActionCard key={`${a.kind}:${a.id}:${i}`} action={a} onUndone={() => markUndone(item.id, i)} />)}
                         {!item.state ? (
                           <View className="flex-row" style={{ gap: 4, marginTop: 8, marginLeft: -8 }}>
                             <Pressable onPress={() => share(item.content)} hitSlop={4} accessibilityRole="button" accessibilityLabel={t('care.aiShare')} className="h-9 w-9 items-center justify-center rounded-full active:opacity-50">
@@ -477,15 +659,54 @@ export default function CoachScreen() {
 
         {off ? null : (
           <View style={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: keyboardOpen ? 8 : insets.bottom + 8, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
-            {/* One rounded box: the words on the left, send inside it on the right. */}
-            <View className="flex-row items-end" style={{ minHeight: 54, borderRadius: 27, paddingLeft: 18, paddingRight: 7, paddingVertical: 7, backgroundColor: 'rgba(255,255,255,0.09)', borderWidth: 1, borderColor: text ? 'rgba(61,220,104,0.35)' : 'rgba(255,255,255,0.06)' }}>
+            {notice ? (
+              <Text {...COMPACT_TEXT} accessibilityLiveRegion="polite" className="mb-2 px-2 text-[13px] leading-5" style={{ color: '#ff8a8a' }}>
+                {notice}
+              </Text>
+            ) : null}
+            {photo ? (
+              // The chosen photo, waiting to go with the next question.
+              <View className="mb-2 flex-row items-center" style={{ gap: 10, paddingLeft: 6 }}>
+                <Image source={{ uri: photo.uri }} accessibilityLabel={t('care.aiPhotoA11y')} style={{ width: 56, height: 56, borderRadius: 14, backgroundColor: SOFT }} />
+                <Pressable onPress={() => setPhoto(null)} disabled={busy} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('care.aiRemovePhoto')} className="h-9 w-9 items-center justify-center rounded-full active:opacity-60" style={{ backgroundColor: SOFT }}>
+                  <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} tintColor="white" size={14} />
+                </Pressable>
+              </View>
+            ) : null}
+            {attachOpen ? (
+              <View className="mb-2 flex-row" style={{ gap: 8, paddingLeft: 6 }}>
+                {[
+                  { key: 'camera' as const, label: t('care.aiTakePhoto'), icon: { ios: 'camera.fill', android: 'photo_camera', web: 'photo_camera' } as SymbolViewProps['name'] },
+                  { key: 'library' as const, label: t('care.aiChoosePhoto'), icon: { ios: 'photo.on.rectangle', android: 'photo_library', web: 'photo_library' } as SymbolViewProps['name'] },
+                ].map((o) => (
+                  <Pressable key={o.key} onPress={() => void pickPhoto(o.key)} accessibilityRole="button" className="flex-row items-center rounded-full active:opacity-60" style={{ minHeight: 40, gap: 7, paddingHorizontal: 14, backgroundColor: SOFT }}>
+                    <SymbolView name={o.icon} tintColor={BRAND} size={15} />
+                    <Text {...COMPACT_TEXT} className="text-[14px] font-semibold text-white">
+                      {o.label}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
+            {/* One rounded box: add a photo on the left, the words, then send on the right. */}
+            <View className="flex-row items-end" style={{ minHeight: 54, borderRadius: 27, paddingLeft: 7, paddingRight: 7, paddingVertical: 7, backgroundColor: 'rgba(255,255,255,0.09)', borderWidth: 1, borderColor: text || photo ? 'rgba(61,220,104,0.35)' : 'rgba(255,255,255,0.06)' }}>
+              <Pressable
+                onPress={() => setAttachOpen((o) => !o)}
+                disabled={busy}
+                accessibilityRole="button"
+                accessibilityLabel={t('care.aiAddPhoto')}
+                accessibilityState={{ expanded: attachOpen }}
+                className="items-center justify-center active:opacity-70"
+                style={{ width: 40, height: 40, borderRadius: 20, marginRight: 6, backgroundColor: attachOpen ? 'rgba(61,220,104,0.18)' : 'transparent', opacity: busy ? 0.4 : 1 }}>
+                <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} tintColor={attachOpen ? BRAND : 'white'} size={19} />
+              </Pressable>
               <TextInput
                 value={text}
                 onChangeText={setText}
                 multiline
                 maxLength={MAX_LENGTH}
                 accessibilityLabel={t('care.aiAskCoach')}
-                placeholder={busy ? t('care.aiAnswering') : t('care.aiAskAnything')}
+                placeholder={busy ? t('care.aiAnswering') : photo ? t('care.aiPhotoOptional') : t('care.aiAskAnything')}
                 placeholderTextColor={MUTED}
                 selectionColor={BRAND}
                 cursorColor={BRAND}
@@ -493,16 +714,16 @@ export default function CoachScreen() {
                 className="flex-1"
                 style={{ color: '#ffffff', fontSize: 16, lineHeight: 22, maxHeight: 120, paddingTop: Platform.OS === 'ios' ? 9 : 6, paddingBottom: Platform.OS === 'ios' ? 9 : 6 }}
               />
-              <Pressable
-                onPress={() => submit()}
-                disabled={!canSend}
-                accessibilityRole="button"
-                accessibilityLabel={t('care.send')}
-                accessibilityState={{ disabled: !canSend }}
-                className="items-center justify-center active:opacity-80"
-                style={{ width: 40, height: 40, borderRadius: 20, marginLeft: 8, backgroundColor: canSend ? BRAND : 'rgba(255,255,255,0.08)' }}>
-                <SymbolView name={{ ios: 'arrow.up', android: 'arrow_upward', web: 'arrow_upward' }} tintColor={canSend ? INK : MUTED} size={18} />
-              </Pressable>
+                <Pressable
+                  onPress={() => void submit()}
+                  disabled={!canSend}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('care.send')}
+                  accessibilityState={{ disabled: !canSend }}
+                  className="items-center justify-center active:opacity-80"
+                  style={{ width: 40, height: 40, borderRadius: 20, marginLeft: 8, backgroundColor: canSend ? BRAND : 'rgba(255,255,255,0.08)' }}>
+                  {busy && photo ? <ActivityIndicator size="small" color={INK} /> : <SymbolView name={{ ios: 'arrow.up', android: 'arrow_upward', web: 'arrow_upward' }} tintColor={canSend ? INK : MUTED} size={18} />}
+                </Pressable>
             </View>
             {keyboardOpen ? null : (
               <Text {...COMPACT_TEXT} className="mt-2 text-center text-[11px] text-muted">

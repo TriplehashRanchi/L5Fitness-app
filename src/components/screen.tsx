@@ -2,10 +2,11 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SymbolView } from 'expo-symbols';
 import type { ReactNode } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Pressable, RefreshControl, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DisplayText } from '@/components/display-text';
+import { KeyboardScroll } from '@/components/keyboard-scroll';
 import { goBack } from '@/lib/navigation';
 import { useLanguage, useT } from '@/providers/language-provider';
 
@@ -39,7 +40,7 @@ export function Screen({
   return (
     <View className="flex-1" style={{ backgroundColor: '#000000' }}>
       <StatusBar style="light" />
-      <ScrollView
+      <KeyboardScroll
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={BRAND} colors={[BRAND]} /> : undefined}
@@ -66,7 +67,7 @@ export function Screen({
           </View>
         ) : null}
         {children}
-      </ScrollView>
+      </KeyboardScroll>
       {footer ? (
         <View className="absolute bottom-0 left-0 right-0 px-5" style={{ paddingBottom: insets.bottom + 16, paddingTop: 12, backgroundColor: 'rgba(0,0,0,0.92)' }}>
           {footer}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Pressable, Text, TextInput, View } from 'react-native';
 
 import { PAUSE_REASON_KEY, type PauseReason } from '@/lib/wellness-api';
 import { useT } from '@/providers/language-provider';
@@ -37,7 +37,7 @@ export function PauseSheet({
   const [note, setNote] = useState('');
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
+      <KeyboardAvoidingView behavior="padding" className="flex-1">
         <View className="flex-1 items-center justify-center bg-black/75 px-6">
           <View accessibilityViewIsModal className="w-full max-w-[420px] rounded-3xl border border-white/10 bg-card" style={{ padding: 20 }}>
             <Text {...COMPACT_TEXT} accessibilityRole="header" className="font-black text-white" style={{ fontSize: 20 }}>

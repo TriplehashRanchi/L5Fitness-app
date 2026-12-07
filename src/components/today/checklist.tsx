@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
 import { CompleteProfileButton, DIET_AFTER_PROFILE_KEY } from '@/components/complete-profile-button';
+import { WorkoutTick } from '@/components/today-card/workout-block';
 import { WaterOrb } from '@/components/today/water-orb';
 import { dayCounts } from '@/lib/day-plan';
 import { MEAL_LABEL_KEY, type DayItem, type MealType, type MyDay } from '@/lib/fitness-api';
@@ -120,7 +121,7 @@ function Tick({ done }: { done: boolean }) {
   );
 }
 
-function WorkoutSection({ day, onStart }: { day: MyDay; onStart?: () => void }) {
+function WorkoutSection({ day, onStart, onToggle, busy }: { day: MyDay; onStart?: () => void; onToggle?: () => void; busy?: boolean }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const training = day.training;
@@ -129,7 +130,7 @@ function WorkoutSection({ day, onStart }: { day: MyDay; onStart?: () => void }) 
     return (
       <Section part="workout" first icon={icon} color={BRAND} title={t('hm.workout')}>
         <Text {...COMPACT_TEXT} className="text-muted" style={{ fontSize: 14, lineHeight: 21 }}>
-          {day.coaching.status === 'accepted' ? t('hm.noWorkoutDay') : emptyPlanCopy(day.coaching, false, t).line}
+          {day.coaching.status === 'accepted' || day.coaching.aiPlans ? t('hm.noWorkoutDay') : emptyPlanCopy(day.coaching, false, t).line}
         </Text>
         <CompleteProfileButton coaching={day.coaching} />
       </Section>
@@ -189,6 +190,7 @@ function WorkoutSection({ day, onStart }: { day: MyDay; onStart?: () => void }) 
           </Text>
         </Pressable>
       ) : null}
+      {onToggle ? <WorkoutTick done={training.done} busy={busy} title={training.title} onPress={onToggle} /> : null}
     </Section>
   );
 }
@@ -220,7 +222,9 @@ function MealsSection({
         <Text {...COMPACT_TEXT} className="text-muted" style={{ fontSize: 14, lineHeight: 21 }}>
           {day.coaching.status === 'accepted'
             ? t('hm.noDietToday')
-            : day.coaching.status === 'not_shared'
+            : day.coaching.aiPlans
+              ? t('hm.aiPlanSoon')
+              : day.coaching.status === 'not_shared'
               ? t(DIET_AFTER_PROFILE_KEY)
               : emptyPlanCopy(day.coaching, false, t).line}
         </Text>
@@ -446,6 +450,8 @@ export type ChecklistProps = {
   canTick?: boolean;
   // Each of these is optional: leave one out and that card only shows the day (used for past days in Activity).
   onStart?: () => void;
+  /** Ticks the day's planned workout as done (or takes it back). Left out = no tick. */
+  onToggleWorkout?: () => void;
   onDrink?: (ml: number) => void;
   onUndoDrink?: () => void;
   waterBusy?: boolean;
@@ -464,7 +470,7 @@ const PART_OF = { workout: 'workout', meal: 'meals', water: 'water', steps: 'ste
  * The day as one list: workout, meals, meal photos, water, steps. Each is a row that opens in place.
  * The first thing still to do starts open; when everything is done, all rows start closed.
  */
-export function Checklist({ day, locale, pending, onToggle, canTick = true, onStart, onDrink, onUndoDrink, waterBusy = false, lastDrinkMl = null, onOpenSteps, onAddPhoto, hideWorkout = false, plain = false }: ChecklistProps) {
+export function Checklist({ day, locale, pending, onToggle, canTick = true, onStart, onToggleWorkout, onDrink, onUndoDrink, waterBusy = false, lastDrinkMl = null, onOpenSteps, onAddPhoto, hideWorkout = false, plain = false }: ChecklistProps) {
   const [open, setOpen] = useState<Part | null>(() => {
     const next = nextTask(day);
     return next && !(hideWorkout && next.kind === 'workout') ? PART_OF[next.kind] : null;
@@ -476,7 +482,7 @@ export function Checklist({ day, locale, pending, onToggle, canTick = true, onSt
         className={plain ? 'mb-4' : 'mx-5 mb-4 overflow-hidden rounded-3xl border border-white/5 bg-card'}
         // the rows carry 16 of their own side padding, so 4 more lines them up with the page's 20
         style={plain ? { marginHorizontal: 4, borderTopWidth: 1, borderTopColor: HAIRLINE } : undefined}>
-        {hideWorkout ? null : <WorkoutSection day={day} onStart={onStart} />}
+        {hideWorkout ? null : <WorkoutSection day={day} onStart={onStart} onToggle={canTick ? onToggleWorkout : undefined} busy={pending.has('workout')} />}
         <MealsSection first={hideWorkout} day={day} locale={locale} pending={pending} canTick={canTick} onToggle={onToggle} />
         <PhotosSection day={day} onAdd={onAddPhoto} />
         <WaterSection day={day} busy={waterBusy} lastDrinkMl={lastDrinkMl} onDrink={onDrink} onUndo={onUndoDrink} />

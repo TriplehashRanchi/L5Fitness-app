@@ -4,22 +4,25 @@ import { ml as coreMl } from './ml';
 import { account } from './parts/account';
 import { activity } from './parts/activity';
 import { care } from './parts/care';
+import { chats } from './parts/chats';
 import { home } from './parts/home';
+import { month } from './parts/month';
 import { profile } from './parts/profile';
+import { wellbeing } from './parts/wellbeing';
 import { ta as coreTa } from './ta';
 import { te as coreTe } from './te';
 
 export type Language = 'en' | 'ml' | 'ta' | 'kn' | 'te';
 
 // The words are the core files plus one file per area in ./parts.
-const en = { ...coreEn, ...account.en, ...profile.en, ...home.en, ...activity.en, ...care.en };
+const en = { ...coreEn, ...account.en, ...profile.en, ...home.en, ...activity.en, ...care.en, ...chats.en, ...wellbeing.en, ...month.en };
 export type Key = keyof typeof en;
 export type Translate = (key: Key, vars?: Record<string, string | number>) => string;
 type Table = Partial<Record<Key, string>>;
-const ml: Table = { ...coreMl, ...account.ml, ...profile.ml, ...home.ml, ...activity.ml, ...care.ml };
-const ta: Table = { ...coreTa, ...account.ta, ...profile.ta, ...home.ta, ...activity.ta, ...care.ta };
-const kn: Table = { ...coreKn, ...account.kn, ...profile.kn, ...home.kn, ...activity.kn, ...care.kn };
-const te: Table = { ...coreTe, ...account.te, ...profile.te, ...home.te, ...activity.te, ...care.te };
+const ml: Table = { ...coreMl, ...account.ml, ...profile.ml, ...home.ml, ...activity.ml, ...care.ml, ...chats.ml, ...wellbeing.ml, ...month.ml };
+const ta: Table = { ...coreTa, ...account.ta, ...profile.ta, ...home.ta, ...activity.ta, ...care.ta, ...chats.ta, ...wellbeing.ta, ...month.ta };
+const kn: Table = { ...coreKn, ...account.kn, ...profile.kn, ...home.kn, ...activity.kn, ...care.kn, ...chats.kn, ...wellbeing.kn, ...month.kn };
+const te: Table = { ...coreTe, ...account.te, ...profile.te, ...home.te, ...activity.te, ...care.te, ...chats.te, ...wellbeing.te, ...month.te };
 
 /** The languages the app speaks. `native` is the language's name written in itself, so a reader can find theirs. */
 export const LANGUAGES: { code: Language; name: string; native: string }[] = [

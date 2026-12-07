@@ -10,7 +10,6 @@ import {
   PanResponder,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Switch,
   TurboModuleRegistry,
@@ -58,6 +57,7 @@ import type { BodyProfile, Fasting, PregnancyStatus } from '@/lib/wellness-api';
 import { DisplayText } from '@/components/display-text';
 import { LanguagePicker } from '@/components/language-picker';
 import { Rich } from '@/components/rich';
+import { KeyboardScroll } from '@/components/keyboard-scroll';
 import { useLanguage, useT } from '@/providers/language-provider';
 import { useProfile } from '@/providers/profile-provider';
 
@@ -90,6 +90,10 @@ type Form = {
   medication: boolean | null;
   fasting: Fasting | null;
   shiftWork: boolean | null;
+  city: string;
+  state: string;
+  /** Goes to a gym: false = works out at home. null = not answered. */
+  gym: boolean | null;
   pregnancy: PregnancyStatus | null;
   injury: boolean | null;
   injuryNotes: string;
@@ -101,12 +105,12 @@ type Form = {
 const STEPS: readonly Key[] = ['prof.form.yourGoal', 'profile.about', 'prof.form.yourWeight', 'prof.form.lifestyle', 'prof.form.healthShort'];
 
 /** Setup asks one thing per screen: "About you" is split into sex, date of birth and height, "Lifestyle" into activity and diet, and the health check comes last. */
-const SETUP_STEPS = ['goal', 'sex', 'birth', 'height', 'weight', 'activity', 'diet', 'screening'] as const;
+const SETUP_STEPS = ['goal', 'sex', 'birth', 'place', 'height', 'weight', 'activity', 'gym', 'diet', 'screening'] as const;
 
 /** `birthWheelYear`: setup only. The date-of-birth wheels start on 1 January of this year, so they always hold a valid date. */
 function initialForm(p: BodyProfile | null, birthWheelYear?: number): Form {
   if (!p) {
-    return { goal: null, sex: null, day: birthWheelYear ? '1' : '', month: birthWheelYear ? '1' : '', year: birthWheelYear ? String(birthWheelYear) : '', height: birthWheelYear ? '170' : '', weight: birthWheelYear ? '70' : '', target: birthWheelYear ? '70' : '', activity: null, diet: null, allergies: '', medical: '', share: true, fasting: null, shiftWork: null, medication: null, pregnancy: null, injury: null, injuryNotes: '', restriction: null, restrictionNotes: '' };
+    return { goal: null, sex: null, day: birthWheelYear ? '1' : '', month: birthWheelYear ? '1' : '', year: birthWheelYear ? String(birthWheelYear) : '', height: birthWheelYear ? '170' : '', weight: birthWheelYear ? '70' : '', target: birthWheelYear ? '70' : '', activity: null, diet: null, allergies: '', medical: '', share: true, fasting: null, shiftWork: null, city: '', state: '', gym: null, medication: null, pregnancy: null, injury: null, injuryNotes: '', restriction: null, restrictionNotes: '' };
   }
   const [year, month, day] = p.birthDate.split('-');
   return {
@@ -125,6 +129,9 @@ function initialForm(p: BodyProfile | null, birthWheelYear?: number): Form {
     share: p.shareWithDietitian,
     fasting: p.fasting ?? null,
     shiftWork: p.shiftWork ?? null,
+    city: p.city ?? '',
+    state: p.state ?? '',
+    gym: p.goesToGym ?? null,
     medication: p.takesMedication,
     pregnancy: p.pregnancyStatus,
     injury: p.hasInjury,
@@ -1118,9 +1125,10 @@ export function ProfileForm({
 
   /** The setup screen to show for a problem found in section `section` of the edit page. */
   const setupStepFor = (section: number): number => {
-    if (section === 1) return sexProblem() ? 1 : birthProblem() ? 2 : 3;
-    if (section === 3) return form.activity ? 6 : 5;
-    return [0, 1, 4, 5, 6, 8][section];
+    const at = (name: string) => Math.max(0, steps.indexOf(name));
+    if (section === 1) return at(sexProblem() ? 'sex' : birthProblem() ? 'birth' : 'height');
+    if (section === 3) return at(form.activity ? 'diet' : 'activity');
+    return at((['goal', 'sex', 'weight', 'activity', 'screening'] as const)[section] ?? 'goal');
   };
 
   /** The problem with the answer on setup screen `index`, or null. */
@@ -1133,6 +1141,8 @@ export function ProfileForm({
       case 'weight': return problemIn(2);
       case 'activity': return form.activity ? null : 'prof.err.activity';
       case 'diet': return form.diet ? null : 'prof.err.diet';
+      case 'place': return form.city.trim() && form.state.trim() ? null : 'prof.err.place';
+      case 'gym': return form.gym == null ? 'prof.err.gym' : null;
       default: return null;
     }
   };
@@ -1164,6 +1174,9 @@ export function ProfileForm({
         shareWithDietitian: form.share,
         fasting: form.fasting,
         shiftWork: form.shiftWork,
+        city: form.city.trim() || null,
+        state: form.state.trim() || null,
+        goesToGym: form.gym,
         takesMedication: form.medication,
         pregnancyStatus: form.sex === 'female' ? form.pregnancy : null,
         hasInjury: form.injury,
@@ -1232,6 +1245,10 @@ export function ProfileForm({
         </View>
       </View>
       <Field label={t('prof.form.height')} value={form.height} onChangeText={(v) => set('height', v)} placeholder={t('prof.form.eg', { value: 172 })} keyboardType="decimal-pad" suffix="cm" />
+      <View className="flex-row gap-3">
+        <Field flex label={t('prof.form.city')} value={form.city} onChangeText={(v) => set('city', v)} placeholder={t('prof.form.cityEg')} maxLength={80} />
+        <Field flex label={t('prof.form.state')} value={form.state} onChangeText={(v) => set('state', v)} placeholder={t('prof.form.stateEg')} maxLength={80} />
+      </View>
     </View>,
     // 2 weight
     <View key="weight" className="gap-5">
@@ -1271,6 +1288,7 @@ export function ProfileForm({
           );
         })}
       </View>
+      <YesNo question={t('prof.gym.q')} yes={t('common.yes')} no={t('common.no')} value={form.gym} onChange={(v) => set('gym', v)} />
       <View>
         <Text {...COMPACT_TEXT} className="mb-2 text-sm font-semibold text-white">{t('prof.form.eatQ')}</Text>
         <View className="flex-row flex-wrap gap-2">
@@ -1368,6 +1386,16 @@ export function ProfileForm({
         </View>
       )}
     </View>,
+    <View key="place">
+      <Title roomy hint={t('prof.place.hint')}>
+        <Rich text={t('prof.place.title')} />
+      </Title>
+      {/* City and state on one line. */}
+      <View className="flex-row gap-3">
+        <Field flex label={t('prof.form.city')} value={form.city} onChangeText={(v) => set('city', v)} placeholder={t('prof.form.cityEg')} maxLength={80} />
+        <Field flex label={t('prof.form.state')} value={form.state} onChangeText={(v) => set('state', v)} placeholder={t('prof.form.stateEg')} maxLength={80} />
+      </View>
+    </View>,
     <View key="height">
       <Title roomy>
         <Rich text={t('setup.heightTitle')} />
@@ -1399,6 +1427,15 @@ export function ProfileForm({
             onPress={() => set('activity', a)}
           />
         ))}
+      </View>
+    </View>,
+    <View key="gym">
+      <Title roomy hint={t('prof.gym.hint')}>
+        <Rich text={t('prof.gym.title')} />
+      </Title>
+      <View className="gap-2.5">
+        <ActivityCard title={t('prof.gym.yes')} hint={t('prof.gym.yesHint')} icon={{ ios: 'dumbbell.fill', android: 'fitness_center', web: 'fitness_center' }} selected={form.gym === true} onPress={() => set('gym', true)} />
+        <ActivityCard title={t('prof.gym.no')} hint={t('prof.gym.noHint')} icon={{ ios: 'house.fill', android: 'home', web: 'home' }} selected={form.gym === false} onPress={() => set('gym', false)} />
       </View>
     </View>,
     <View key="diet">
@@ -1442,7 +1479,7 @@ export function ProfileForm({
     // Setup draws on the green background its screen provides; edit has to bring its own.
     <View className="flex-1" style={mode === 'setup' ? undefined : { backgroundColor: GREEN_BG }}>
       {mode === 'setup' ? null : <GreenBackground />}
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView className="flex-1" behavior="padding">
         {/* Setup top row: back arrow on the left (from step 2), Skip on the right */}
         {mode === 'setup' ? (
           <View className="w-full max-w-[840px] self-center px-5">
@@ -1511,7 +1548,7 @@ export function ProfileForm({
             ) : null}
           </View>
         ) : null}
-        <ScrollView
+        <KeyboardScroll avoid={false}
           // The height and weight screens hold a scrolling ruler: the page itself must not scroll there, or it fights the ruler for your finger.
           scrollEnabled={!(mode === 'setup' && (steps[step] === 'height' || steps[step] === 'weight'))}
           keyboardShouldPersistTaps="handled"
@@ -1588,7 +1625,7 @@ export function ProfileForm({
               <Text className="text-sm text-white">{'key' in error ? t(error.key) : error.text}</Text>
             </View>
           ) : null}
-        </ScrollView>
+        </KeyboardScroll>
 
         <View className="w-full max-w-[840px] self-center flex-row gap-3 px-5" style={{ paddingBottom: insets.bottom + 16, paddingTop: 8 }}>
           {/* Deep green gradient pill, same as the other main buttons */}
