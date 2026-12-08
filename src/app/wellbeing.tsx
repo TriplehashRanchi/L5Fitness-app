@@ -11,6 +11,8 @@ import { getZonedParts, toDayKey } from '@/lib/datetime';
 import type { Key } from '@/lib/i18n';
 import { goBack } from '@/lib/navigation';
 import { getWellbeing, writeWellbeingRead, type Wellbeing, type WellbeingDay, type WellbeingLink, type WellbeingRead, type WellbeingSummary } from '@/lib/progress-api';
+import { saveWellbeingSeen } from '@/lib/storage';
+import { useAuth } from '@/providers/auth-provider';
 import { useLanguage } from '@/providers/language-provider';
 
 const BRAND = '#3ddc68';
@@ -62,6 +64,13 @@ export default function WellbeingScreen() {
   const [reading, setReading] = useState(false);
   const [readFailed, setReadFailed] = useState(false);
   const asked = useRef(false);
+  const userId = useAuth().session?.user.id;
+  const loaded = !!data;
+
+  // Seen, once it is really on screen: Home takes its row away for a week.
+  useEffect(() => {
+    if (userId && loaded) void saveWellbeingSeen(userId, today);
+  }, [userId, loaded, today]);
 
   /** Shows what came back, then asks for a new read once per visit when one is due (the server only writes it then). */
   const accept = useCallback(

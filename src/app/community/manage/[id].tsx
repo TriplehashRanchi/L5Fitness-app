@@ -157,6 +157,12 @@ export default function ManageCommunityScreen() {
             </Text>
           </View>
 
+          {data.chat ? (
+            <View className="px-5" style={{ marginTop: 14 }}>
+              <GroupRow g={data.chat} first onPress={() => router.push({ pathname: '/chat/community', params: { id: data.chat!.id } })} />
+            </View>
+          ) : null}
+
           <Block title={t('ch.groupsTitle')} status={data.groups.length ? String(data.groups.length) : null}>
             {data.groups.length === 0 ? (
               <Text {...COMPACT_TEXT} className="text-sm text-muted">

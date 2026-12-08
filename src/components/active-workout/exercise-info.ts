@@ -38,8 +38,10 @@ const AMOUNT = /(\d+\s*(?:x|×)\s*\d+\s*[a-z]*|\d+\s*(?:-\s*\d+\s*)?(?:sets?|rep
 /** Splits a workout's instruction text into one entry per exercise line. */
 export function parseExercises(text: string | undefined | null, t: Translate): Exercise[] {
   if (!text) return [];
-  return text
-    .split(/\r?\n/)
+  const lines = text.split(/\r?\n/);
+  // With bulleted lines, the others are headings and notes, not exercises.
+  const bullet = /^\s*(?:[-•*]|\d+[.)])/;
+  return (lines.some((l) => bullet.test(l)) ? lines.filter((l) => bullet.test(l)) : lines)
     .map((l) => l.replace(/^\s*(?:[-•*]|\d+[.)])\s*/, '').trim())
     .filter(Boolean)
     .map((line, i) => {

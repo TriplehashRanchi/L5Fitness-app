@@ -9,7 +9,7 @@ const TALK_ICON = { ios: 'bubble.left.and.bubble.right.fill', android: 'forum', 
  * One group inside a community, in a list: a megaphone for a group only the team writes in, speech bubbles
  * for the others; the last thing said (or what the group is for) and how much is new. Opens its chat.
  */
-export function GroupRow({ g, first, onPress }: { g: CommunityGroup; first?: boolean; onPress: () => void }) {
+export function GroupRow({ g, first, size = 48, onPress }: { g: CommunityGroup; first?: boolean; size?: number; onPress: () => void }) {
   const { t } = useLanguage();
   const last = g.last;
   const who = !last || last.mine ? null : last.from === 'admin' ? t('ch.staffTeam') : (last.name ?? t('ch.formerMember'));
@@ -27,7 +27,7 @@ export function GroupRow({ g, first, onPress }: { g: CommunityGroup; first?: boo
       unread={g.unread}
       label={`${g.name}. ${sub}${g.unread ? `. ${t('ch.unread', { n: g.unread })}` : ''}`}
       onPress={onPress}
-      picture={<SymbolPicture name={g.chatMode === 'staff' ? ANNOUNCE_ICON : TALK_ICON} size={48} />}
+      picture={<SymbolPicture name={g.chatMode === 'staff' ? ANNOUNCE_ICON : TALK_ICON} size={size} />}
     />
   );
 }

@@ -1,8 +1,10 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
-import { ChatRow, SymbolPicture } from '@/components/chat/chat-row';
+import { ChatRow } from '@/components/chat/chat-row';
+import { CommunityPicture } from '@/components/community/community-picture';
+import { GroupRow } from '@/components/community/group-row';
 import { MissionBlock } from '@/components/community/mission-block';
 import { Pill } from '@/components/community/pill';
 import { NameSheet } from '@/components/community/name-sheet';
@@ -16,7 +18,6 @@ import {
   joinCommunity,
   joinMission,
   leaveMission,
-  setCommunityName,
   type CommunityHub,
   type CommunityLast,
   type MyCommunity,
@@ -25,7 +26,8 @@ import { useLanguage } from '@/providers/language-provider';
 
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const HAIRLINE = 'rgba(255,255,255,0.07)';
-const GROUP_ICON = { ios: 'person.3.fill', android: 'groups', web: 'groups' } as const;
+/** How many communities to join show before "See all". */
+const FIND_SHOWN = 3;
 
 /** "General · You: …", "Recipes · Anu: …": the last thing said in a community, and in which of its groups. */
 function lastLine(last: CommunityLast, t: Translate) {
@@ -35,12 +37,12 @@ function lastLine(last: CommunityLast, t: Translate) {
 }
 
 /** One line of a list: name, a few words under it, and actions on the right. Plain, with a hairline above. */
-function Line({ title, lines, children, first }: { title: string; lines: (string | null | undefined)[]; children?: React.ReactNode; first?: boolean }) {
+function Line({ title, lines, children, first, image, imageKey }: { title: string; lines: (string | null | undefined)[]; children?: React.ReactNode; first?: boolean; image?: string | null; imageKey?: string | null }) {
   const { language } = useLanguage();
   const shown = lines.filter(Boolean) as string[];
   return (
     <View className="flex-row items-center" style={{ gap: 12, paddingVertical: 14, borderTopWidth: first ? 0 : 1, borderTopColor: HAIRLINE }}>
-      <SymbolPicture name={GROUP_ICON} size={44} />
+      <CommunityPicture image={image} imageKey={imageKey} size={44} />
       <View className="flex-1">
         <Text {...COMPACT_TEXT} numberOfLines={2} className="text-base font-bold text-white">
           {title}
@@ -56,12 +58,45 @@ function Line({ title, lines, children, first }: { title: string; lines: (string
   );
 }
 
+/**
+ * One community the member is in, as WhatsApp shows it: its picture and name with the last message of its own
+ * chat (a tap opens that chat), then any groups added to it, each its own chat.
+ */
+function CommunityBlock({ c, first, facts, onOpen, onChat }: { c: MyCommunity; first: boolean; facts: string; onOpen: () => void; onChat: (gid: string) => void }) {
+  const { t } = useLanguage();
+  const last = c.chat?.last;
+  const sub = last ? lastLine({ ...last, name: last.name ?? null }, t) : facts;
+  const unread = c.chat?.unread ?? 0;
+  return (
+    <View style={{ borderTopWidth: first ? 0 : 1, borderTopColor: HAIRLINE }}>
+      <ChatRow
+        first
+        title={c.name}
+        subtitle={sub}
+        at={last?.createdAt}
+        unread={unread}
+        label={`${c.name}. ${sub}${unread ? `. ${t('ch.unread', { n: unread })}` : ''}`}
+        // Without its chat (an older server), the community's page.
+        onPress={c.chat ? () => onChat(c.chat!.id) : onOpen}
+        picture={<CommunityPicture image={c.image} imageKey={c.imageKey} size={52} />}
+      />
+      {c.groups?.length ? (
+        <View style={{ paddingLeft: 24 }}>
+          {c.groups.map((g) => (
+            <GroupRow key={g.id} g={g} size={40} onPress={() => onChat(g.id)} />
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 type Pending = { kind: 'join' | 'accept'; id: string };
 
 /**
- * Community: the communities this member is in (each opens its page with its groups), invitations, requests waiting for a host,
- * the communities they could join (the admin decides who sees which), their community name, and the
- * missions open to everyone. Only that name and counts of actions are ever shown to others.
+ * Community, kept spare: invitations, the communities this member is in (with their groups), requests waiting
+ * for a host, a few they could join (the admin decides who sees which), and the missions open to everyone.
+ * Their community name is changed from Profile.
  */
 export default function CommunityScreen() {
   const { t } = useLanguage();
@@ -72,7 +107,7 @@ export default function CommunityScreen() {
   const [busy, setBusy] = useState<string | null>(null);
   /** Joining or accepting that first needs a name (and the agreement). */
   const [asking, setAsking] = useState<Pending | null>(null);
-  const [editingName, setEditingName] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const [sheetError, setSheetError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -113,20 +148,15 @@ export default function CommunityScreen() {
     void run(p.id, () => (p.kind === 'join' ? joinCommunity(p.id) : acceptCommunity(p.id)));
   };
 
-  /** The name sheet: joining for the first time, or changing the name. */
+  /** The name sheet, when joining for the first time (changing it later is in Profile). */
   const submitName = async (name: string) => {
+    if (!asking) return;
     setBusy('name');
     setSheetError(null);
     try {
-      if (asking) {
-        const as = { displayName: name, agree: true };
-        setHub(await (asking.kind === 'join' ? joinCommunity(asking.id, as) : acceptCommunity(asking.id, as)));
-        setAsking(null);
-      } else {
-        await setCommunityName(name, true);
-        setEditingName(false);
-        await load();
-      }
+      const as = { displayName: name, agree: true };
+      setHub(await (asking.kind === 'join' ? joinCommunity(asking.id, as) : acceptCommunity(asking.id, as)));
+      setAsking(null);
     } catch (e) {
       setSheetError(messageFrom(e));
     } finally {
@@ -138,12 +168,10 @@ export default function CommunityScreen() {
   const openCommunity = (c: MyCommunity) => router.push({ pathname: '/community/[id]', params: { id: c.id } });
 
   const membersOf = (n: number) => t(n === 1 ? 'care.peopleOne' : 'care.peopleMany', { n });
-  const groupsOf = (c: { groupCount: number }) => (c.groupCount ? t(c.groupCount === 1 ? 'ch.groupCountOne' : 'ch.groupCountMany', { n: c.groupCount }) : null);
 
   return (
     <Screen
       title={t('profile.community')}
-      intro={t('ch.hubIntro')}
       error={error}
       refreshing={refreshing}
       onRefresh={async () => {
@@ -158,7 +186,7 @@ export default function CommunityScreen() {
           {hub.invitations.length ? (
             <Block title={t('ch.invitations')}>
               {hub.invitations.map((c, i) => (
-                <Line key={c.id} first={i === 0} title={c.name} lines={[c.invitedBy ? t('ch.invitedBy', { name: c.invitedBy }) : t('ch.invitedYou'), c.description, [membersOf(c.members), groupsOf(c)].filter(Boolean).join(' · ')]}>
+                <Line key={c.id} first={i === 0} image={c.image} imageKey={c.imageKey} title={c.name} lines={[c.invitedBy ? t('ch.invitedBy', { name: c.invitedBy }) : t('ch.invitedYou'), membersOf(c.members)]}>
                   <Pill label={t('ch.accept')} busy={busy === c.id} disabled={c.full} onPress={() => go({ kind: 'accept', id: c.id })} />
                   <Pill quiet label={t('ch.decline')} busy={busy === `d:${c.id}`} onPress={() => void run(`d:${c.id}`, () => declineCommunity(c.id))} />
                 </Line>
@@ -166,83 +194,53 @@ export default function CommunityScreen() {
             </Block>
           ) : null}
 
-          <Block title={t('ch.yours')}>
+          <Block>
             {hub.communities.length === 0 ? (
               <Text {...COMPACT_TEXT} className="text-sm leading-5 text-muted">
                 {t('ch.yoursNone')}
               </Text>
             ) : (
-              hub.communities.map((c, i) => {
-                const sub = c.last ? lastLine(c.last, t) : [membersOf(c.members), groupsOf(c)].filter(Boolean).join(' · ');
-                return (
-                  <ChatRow
-                    key={c.id}
-                    first={i === 0}
-                    title={c.name}
-                    subtitle={sub}
-                    at={c.last?.createdAt}
-                    unread={c.unread}
-                    label={`${c.name}. ${sub}${c.unread ? `. ${t('ch.unread', { n: c.unread })}` : ''}`}
-                    onPress={() => openCommunity(c)}
-                    picture={<SymbolPicture name={GROUP_ICON} />}
-                  />
-                );
-              })
+              hub.communities.map((c, i) => (
+                <CommunityBlock
+                  key={c.id}
+                  c={c}
+                  first={i === 0}
+                  facts={membersOf(c.members)}
+                  onOpen={() => openCommunity(c)}
+                  onChat={(gid) => router.push({ pathname: '/chat/community', params: { id: gid } })}
+                />
+              ))
             )}
           </Block>
 
           {hub.requested.length ? (
             <Block title={t('ch.waiting')}>
               {hub.requested.map((c, i) => (
-                <Line key={c.id} first={i === 0} title={c.name} lines={[t('ch.waitingNote')]}>
+                <Line key={c.id} first={i === 0} image={c.image} imageKey={c.imageKey} title={c.name} lines={[t('ch.waitingNote')]}>
                   <Pill quiet label={t('ch.cancelRequest')} busy={busy === `d:${c.id}`} onPress={() => void run(`d:${c.id}`, () => declineCommunity(c.id))} />
                 </Line>
               ))}
             </Block>
           ) : null}
 
-          <Block title={t('ch.find')}>
-            {hub.discover.length === 0 ? (
-              <Text {...COMPACT_TEXT} className="text-sm leading-5 text-muted">
-                {t('ch.findNone')}
-              </Text>
-            ) : (
-              hub.discover.map((c, i) => (
-                <Line
-                  key={c.id}
-                  first={i === 0}
-                  title={c.name}
-                  lines={[c.description, [membersOf(c.members), groupsOf(c)].filter(Boolean).join(' · '), c.joinMode === 'request' ? t('ch.needsApproval') : null]}>
+          {hub.discover.length ? (
+            <Block title={t('ch.find')}>
+              {(showAll ? hub.discover : hub.discover.slice(0, FIND_SHOWN)).map((c, i) => (
+                <Line key={c.id} first={i === 0} image={c.image} imageKey={c.imageKey} title={c.name} lines={[membersOf(c.members)]}>
                   {c.full && c.joinMode === 'open' ? (
                     <Pill label={t('ch.full')} disabled onPress={() => {}} />
                   ) : (
                     <Pill label={c.joinMode === 'request' ? t('ch.askToJoin') : t('ch.join')} busy={busy === c.id} onPress={() => go({ kind: 'join', id: c.id })} />
                   )}
                 </Line>
-              ))
-            )}
-          </Block>
-
-          {hub.profile ? (
-            <Block title={t('ch.yourName')}>
-              <View className="flex-row items-center" style={{ gap: 12 }}>
-                <View className="flex-1">
-                  <Text {...COMPACT_TEXT} className="text-lg font-bold text-white">
-                    {hub.profile.displayName}
+              ))}
+              {!showAll && hub.discover.length > FIND_SHOWN ? (
+                <Pressable onPress={() => setShowAll(true)} accessibilityRole="button" className="min-h-11 items-center justify-center active:opacity-70">
+                  <Text {...COMPACT_TEXT} className="text-sm font-bold text-brand">
+                    {t('ch.showAll', { n: hub.discover.length })}
                   </Text>
-                  <Text {...COMPACT_TEXT} className="mt-0.5 text-[13px] leading-5 text-muted">
-                    {t('ch.yourNameNote')}
-                  </Text>
-                </View>
-                <Pill
-                  quiet
-                  label={t('ch.edit')}
-                  onPress={() => {
-                    setSheetError(null);
-                    setEditingName(true);
-                  }}
-                />
-              </View>
+                </Pressable>
+              ) : null}
             </Block>
           ) : null}
 
@@ -260,19 +258,16 @@ export default function CommunityScreen() {
       )}
 
       <NameSheet
-        key={asking ? `${asking.kind}:${asking.id}` : editingName ? 'edit' : 'closed'}
-        visible={!!asking || editingName}
+        key={asking ? `${asking.kind}:${asking.id}` : 'closed'}
+        visible={!!asking}
         initial={hub?.profile?.displayName ?? hub?.suggestedName ?? ''}
-        title={asking ? t('ch.nameTitle') : t('ch.yourName')}
-        confirmLabel={asking ? t('care.communityAgree') : t('ch.save')}
+        title={t('ch.nameTitle')}
+        confirmLabel={t('care.communityAgree')}
         needAgree={!!asking && !hub?.consentGranted}
         busy={busy === 'name'}
         error={sheetError}
         onSubmit={(name) => void submitName(name)}
-        onCancel={() => {
-          setAsking(null);
-          setEditingName(false);
-        }}
+        onCancel={() => setAsking(null)}
       />
     </Screen>
   );

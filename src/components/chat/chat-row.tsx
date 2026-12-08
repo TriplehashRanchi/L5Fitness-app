@@ -79,9 +79,9 @@ export function ChatRow({
 }
 
 /** A round picture made of a symbol, for chats that are not with one person. */
-export function SymbolPicture({ name, size = 52 }: { name: React.ComponentProps<typeof SymbolView>['name']; size?: number }) {
+export function SymbolPicture({ name, size = 52, radius }: { name: React.ComponentProps<typeof SymbolView>['name']; size?: number; radius?: number }) {
   return (
-    <View className="items-center justify-center" style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: 'rgba(255,255,255,0.08)' }}>
+    <View className="items-center justify-center" style={{ width: size, height: size, borderRadius: radius ?? size / 2, backgroundColor: 'rgba(255,255,255,0.08)' }}>
       <SymbolView name={name} tintColor="#ffffff" size={size * 0.44} />
     </View>
   );

@@ -67,6 +67,10 @@ export type GroupInfo = {
   communityName: string;
   members: number;
   active?: boolean;
+  communityImage?: string | null;
+  communityImageKey?: string | null;
+  /** The community's own chat, not one of its groups. */
+  main?: boolean;
 };
 /** Why the person holding the phone may not write here now: announcements only, or muted. */
 export type CannotWrite = 'staff' | 'muted' | null;
@@ -119,7 +123,7 @@ export type GroupPerson = {
   /** Whether the community's rules still fit them (a profile can change after joining). */
   fits: boolean;
 };
-export type StaffGroupDetail = { community: StaffGroup; groups: CommunityGroup[]; people: GroupPerson[]; canEdit: boolean };
+export type StaffGroupDetail = { community: StaffGroup; chat?: CommunityGroup | null; groups: CommunityGroup[]; people: GroupPerson[]; canEdit: boolean };
 export const getStaffGroup = (id: string) => api<StaffGroupDetail>(staffPath(id));
 /** Groups inside a community: hosts and the admin add, change, move and remove them. */
 export type GroupInput = { name: string; description?: string | null; chatMode: GroupChatMode };

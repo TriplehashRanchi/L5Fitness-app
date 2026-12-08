@@ -42,3 +42,23 @@ export function saveActiveWorkout(workout: ActiveWorkout) {
 export function clearActiveWorkout() {
   return secure.remove(ACTIVE_WORKOUT_KEY);
 }
+
+// ── "How you've been" ────────────────────────────────────────────────────────────────────────
+// Once the member has opened it, its row leaves Home for a week.
+
+const WELLBEING_SEEN_KEY = 'l5.wellbeingSeen';
+
+/** The day (YYYY-MM-DD) this member last opened it, or null. */
+export async function loadWellbeingSeen(userId: string): Promise<string | null> {
+  try {
+    const raw = await secure.get(WELLBEING_SEEN_KEY);
+    const saved = raw ? (JSON.parse(raw) as { userId: string; day: string }) : null;
+    return saved?.userId === userId ? saved.day : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveWellbeingSeen(userId: string, day: string) {
+  return secure.set(WELLBEING_SEEN_KEY, JSON.stringify({ userId, day }));
+}

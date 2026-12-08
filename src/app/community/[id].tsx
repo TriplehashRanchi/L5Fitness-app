@@ -2,6 +2,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
+import { CommunityPicture } from '@/components/community/community-picture';
 import { ConfirmSheet } from '@/components/confirm-sheet';
 import { GroupRow } from '@/components/community/group-row';
 import { MissionBlock } from '@/components/community/mission-block';
@@ -81,47 +82,54 @@ export default function CommunityPage() {
         error ? null : <ActivityIndicator color="#3ddc68" style={{ marginTop: 40 }} />
       ) : (
         <>
-          <View className="px-5" style={{ marginTop: 4 }}>
-            <Text {...COMPACT_TEXT} className="text-sm text-muted">
-              {facts}
-            </Text>
-            {c!.hosts.length ? (
-              <Text {...COMPACT_TEXT} className="mt-1 text-sm text-muted">
-                {t('ch.hostedBy', { names: c!.hosts.map((h) => h.name).filter(Boolean).join(', ') })}
+          <View className="flex-row items-center px-5" style={{ marginTop: 4, gap: 14 }}>
+            <CommunityPicture image={c!.image} imageKey={c!.imageKey} size={72} />
+            <View className="flex-1">
+              <Text {...COMPACT_TEXT} className="text-sm text-muted">
+                {facts}
               </Text>
-            ) : null}
+              {c!.hosts.length ? (
+                <Text {...COMPACT_TEXT} className="mt-1 text-sm text-muted">
+                  {t('ch.hostedBy', { names: c!.hosts.map((h) => h.name).filter(Boolean).join(', ') })}
+                </Text>
+              ) : null}
+            </View>
           </View>
 
-          <Block title={t('ch.groupsTitle')}>
-            {data.groups.length === 0 ? (
-              <Text {...COMPACT_TEXT} className="text-sm leading-5 text-muted">
-                {t('ch.groupsEmpty')}
-              </Text>
-            ) : active ? (
-              <>
-                {muted ? (
-                  <Text {...COMPACT_TEXT} className="mb-2 text-[13px] leading-5" style={{ color: '#ffc857' }}>
-                    {t('ch.mutedNote')}
+          {data.chat ? (
+            <View className="px-5" style={{ marginTop: 14 }}>
+              <GroupRow g={data.chat} first onPress={() => router.push({ pathname: '/chat/community', params: { id: data.chat!.id } })} />
+            </View>
+          ) : null}
+
+          {data.groups.length ? (
+            <Block title={t('ch.groupsTitle')}>
+              {active ? (
+                <>
+                  {muted ? (
+                    <Text {...COMPACT_TEXT} className="mb-2 text-[13px] leading-5" style={{ color: '#ffc857' }}>
+                      {t('ch.mutedNote')}
+                    </Text>
+                  ) : null}
+                  {data.groups.map((g, i) => (
+                    <GroupRow key={g.id} g={g} first={i === 0} onPress={() => router.push({ pathname: '/chat/community', params: { id: g.id } })} />
+                  ))}
+                </>
+              ) : (
+                // Not in yet: the names, so they know what is inside.
+                <>
+                  {data.groups.map((g) => (
+                    <Text key={g.id} {...COMPACT_TEXT} className="py-1 text-[15px] font-semibold text-white">
+                      {g.name}
+                    </Text>
+                  ))}
+                  <Text {...COMPACT_TEXT} className="mt-2 text-[13px] leading-5 text-muted">
+                    {t('ch.joinToOpen')}
                   </Text>
-                ) : null}
-                {data.groups.map((g, i) => (
-                  <GroupRow key={g.id} g={g} first={i === 0} onPress={() => router.push({ pathname: '/chat/community', params: { id: g.id } })} />
-                ))}
-              </>
-            ) : (
-              // Not in yet: the names, so they know what is inside.
-              <>
-                {data.groups.map((g) => (
-                  <Text key={g.id} {...COMPACT_TEXT} className="py-1 text-[15px] font-semibold text-white">
-                    {g.name}
-                  </Text>
-                ))}
-                <Text {...COMPACT_TEXT} className="mt-2 text-[13px] leading-5 text-muted">
-                  {t('ch.joinToOpen')}
-                </Text>
-              </>
-            )}
-          </Block>
+                </>
+              )}
+            </Block>
+          ) : null}
 
           {c!.description ? (
             <Block title={t('ch.about')}>

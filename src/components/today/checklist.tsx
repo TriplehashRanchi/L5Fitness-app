@@ -6,6 +6,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSeque
 
 import { CompleteProfileButton, DIET_AFTER_PROFILE_KEY } from '@/components/complete-profile-button';
 import { WorkoutTick } from '@/components/today-card/workout-block';
+import { parseSteps, WorkoutSteps } from '@/components/today-card/workout-steps';
 import { WaterOrb } from '@/components/today/water-orb';
 import { dayCounts } from '@/lib/day-plan';
 import { MEAL_LABEL_KEY, type DayItem, type MealType, type MyDay } from '@/lib/fitness-api';
@@ -136,10 +137,7 @@ function WorkoutSection({ day, onStart, onToggle, busy }: { day: MyDay; onStart?
       </Section>
     );
   }
-  const lines = (training.instructions ?? '')
-    .split(/\r?\n/)
-    .map((l) => l.trim().replace(/^[-•*]\s*/, ''))
-    .filter(Boolean);
+  const lines = parseSteps(training.instructions).filter((s) => s.kind === 'move');
   return (
     <Section part="workout" first icon={icon} color={BRAND} title={t('hm.workout')} status={t('hm.titleMin', { title: training.title, min: training.durationMin })} done={training.done}>
       <Text {...COMPACT_TEXT} className={`font-bold ${training.done ? 'text-muted' : 'text-white'}`} style={{ fontSize: 20, lineHeight: 26 }}>
@@ -164,18 +162,7 @@ function WorkoutSection({ day, onStart, onToggle, busy }: { day: MyDay; onStart?
           <SymbolView name={open ? { ios: 'chevron.up', android: 'expand_less', web: 'expand_less' } : { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }} tintColor={BRAND} size={11} />
         </Pressable>
       ) : null}
-      {open
-        ? lines.map((l, i) => (
-            <View key={i} className="flex-row" style={{ gap: 10, paddingVertical: 5 }}>
-              <Text {...COMPACT_TEXT} className="font-bold text-muted" style={{ fontSize: 13, width: 18, lineHeight: 21 }}>
-                {i + 1}
-              </Text>
-              <Text selectable {...COMPACT_TEXT} className="flex-1 text-white" style={{ fontSize: 14, lineHeight: 21 }}>
-                {l}
-              </Text>
-            </View>
-          ))
-        : null}
+      {open && training.instructions ? <WorkoutSteps instructions={training.instructions} /> : null}
 
       {!training.done && onStart ? (
         <Pressable

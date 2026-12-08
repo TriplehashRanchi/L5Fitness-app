@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChatThread } from '@/components/chat/chat-thread';
+import { CommunityPicture } from '@/components/community/community-picture';
 import { DisplayText } from '@/components/display-text';
 import { useDeviceClock } from '@/hooks/use-device-clock';
 import {
@@ -145,7 +146,8 @@ export default function CommunityChatScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={group ? (staff ? `${t('ch.manage')}: ${group.communityName}` : t('ch.aboutA11y', { name: group.communityName })) : undefined}
                 className="flex-1 flex-row items-center active:opacity-70"
-                style={{ gap: 8 }}>
+                style={{ gap: 10 }}>
+                {group ? <CommunityPicture image={group.communityImage} imageKey={group.communityImageKey} size={40} /> : null}
                 <View className="flex-1">
                   {group ? (
                     <>
@@ -153,7 +155,7 @@ export default function CommunityChatScreen() {
                         {group.name}
                       </DisplayText>
                       <Text {...COMPACT_TEXT} numberOfLines={1} className="text-xs text-muted">
-                        {[group.communityName, t('ch.members', { n: group.members }), group.chatMode === 'staff' ? t('ch.teamPosts') : null].filter(Boolean).join(' · ')}
+                        {[group.main ? null : group.communityName, t('ch.members', { n: group.members }), group.chatMode === 'staff' ? t('ch.teamPosts') : null].filter(Boolean).join(' · ')}
                       </Text>
                     </>
                   ) : (

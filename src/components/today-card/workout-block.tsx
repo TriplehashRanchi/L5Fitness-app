@@ -4,34 +4,12 @@ import { SymbolView } from 'expo-symbols';
 
 import { CompleteProfileButton } from '@/components/complete-profile-button';
 import { BRAND, CheckDot, COMPACT_TEXT, PillButton, Section, TextLink } from '@/components/today-card/ui';
+import { WorkoutSteps } from '@/components/today-card/workout-steps';
 import type { CoachingStatus, Workout } from '@/lib/fitness-api';
 import { emptyPlanCopy } from '@/lib/plan-copy';
 import { useT } from '@/providers/language-provider';
 
 const DUMBBELL = { ios: 'dumbbell.fill', android: 'fitness_center', web: 'fitness_center' } as const;
-
-/** Instruction lines; the ones that look like sets or reps are highlighted. */
-function Lines({ text }: { text: string }) {
-  const lines = text
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
-  return (
-    <View className="mt-2 gap-1.5">
-      {lines.map((line, i) => {
-        const hot = /\d+\s*(x|×|sets?|reps?|rounds?|min|sec|s\b)/i.test(line);
-        return (
-          <View key={i} className="flex-row items-start gap-3 py-1">
-            <View style={{ width: 5, height: 5, borderRadius: 3, marginTop: 8, backgroundColor: hot ? BRAND : '#8fa396' }} />
-            <Text selectable {...COMPACT_TEXT} className={`flex-1 text-sm leading-6 ${hot ? 'font-semibold text-brand' : 'text-white'}`}>
-              {line.replace(/^[-•*]\s*/, '')}
-            </Text>
-          </View>
-        );
-      })}
-    </View>
-  );
-}
 
 /** The workout's tick: "Mark as done", or "Done" (tap again to take it back). */
 export function WorkoutTick({ done, busy, title, onPress }: { done: boolean; busy?: boolean; title: string; onPress: () => void }) {
@@ -132,7 +110,7 @@ export function WorkoutBlock({
         {/* The way to the full workout, only while it is still to be done. */}
         {!done && !active && onStart ? <TextLink label={t('hm.goToWorkout')} accessibilityLabel={t('hm.goToWorkoutA11y')} onPress={onOpen} /> : null}
       </View>
-      {open && plan.instructions?.trim() ? <Lines text={plan.instructions} /> : null}
+      {open && plan.instructions?.trim() ? <WorkoutSteps instructions={plan.instructions} /> : null}
       {onToggle && !active ? <WorkoutTick done={done} busy={busy} title={plan.title} onPress={onToggle} /> : null}
     </Section>
   );

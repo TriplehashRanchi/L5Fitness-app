@@ -1,6 +1,6 @@
 import { SymbolView } from 'expo-symbols';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Platform,
   Pressable,
@@ -9,7 +9,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BodyHero } from '@/components/body-hero';
@@ -47,6 +47,7 @@ import { messageFrom } from '@/lib/http';
 import {
   clearActiveWorkout,
   loadActiveWorkout,
+  loadWellbeingSeen,
   saveActiveWorkout,
   type ActiveWorkout,
 } from '@/lib/storage';
@@ -78,6 +79,13 @@ export default function HomeScreen() {
   const { start } = useLocalSearchParams<{ start?: string }>();
   const { session } = useAuth();
   const userId = session?.user.id;
+  // When they last opened "How you've been" (undefined until read, so its row does not flash).
+  const [wellbeingSeen, setWellbeingSeen] = useState<string | null | undefined>(undefined);
+  useFocusEffect(
+    useCallback(() => {
+      if (userId) loadWellbeingSeen(userId).then(setWellbeingSeen);
+    }, [userId])
+  );
   const userName = session?.user.name ?? t('hm.athlete');
   const { unread, openInbox } = useNotifications();
   const openCoach = () => router.push('/ai' as never);
@@ -339,8 +347,8 @@ export default function HomeScreen() {
           </Pressable>
         ) : null}
 
-        {/* Checked in today: the way to their check-ins over time and L5 Coach's read of them. */}
-        {data && data.checkedInToday && !data.pause ? (
+        {/* Checked in today: the way to their check-ins over time and L5 Coach's read of them. Gone for a week once opened. */}
+        {data && data.checkedInToday && !data.pause && wellbeingSeen !== undefined && (!wellbeingSeen || Date.parse(toDayKey(today)) - Date.parse(wellbeingSeen) >= 7 * 86_400_000) ? (
           <Pressable
             onPress={() => router.push('/wellbeing' as never)}
             accessibilityRole="button"

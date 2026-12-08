@@ -18,9 +18,12 @@ export type Community = {
   /** How many groups it holds. */
   groupCount: number;
   full: boolean;
+  /** Its picture (a short-lived link) and the picture's key, to cache it by. */
+  image?: string | null;
+  imageKey?: string | null;
 };
 export type CommunityLast = { body: string; createdAt: string; mine: boolean; name: string | null; from?: 'member' | 'dietitian' | 'admin'; group?: string };
-export type MyCommunity = Community & { unread: number; last: CommunityLast | null; mutedUntil: string | null };
+export type MyCommunity = Community & { unread: number; last: CommunityLast | null; mutedUntil: string | null; chat?: CommunityGroup | null; groups?: CommunityGroup[] };
 export type BoardRow = { rank: number; name: string; value: number; you: boolean; reached: boolean };
 export type Mission = {
   id: string;
@@ -59,6 +62,8 @@ export type CommunityDetail = {
   community: Community & { hosts: { name: string; image: string | null }[] };
   status: 'active' | 'requested' | 'invited';
   mutedUntil: string | null;
+  /** The community's own chat (for someone in it). */
+  chat?: CommunityGroup | null;
   /** Its groups in order; for someone not in yet, names only. */
   groups: CommunityGroup[];
   missions: Mission[];

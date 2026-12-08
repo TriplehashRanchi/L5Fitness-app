@@ -10,6 +10,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, Sc
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
+import { CommunityNameRow } from '@/components/community/community-name-row';
 import { EmergencyCard } from '@/components/emergency-sheet';
 import { ConfirmSheet } from '@/components/confirm-sheet';
 import { PauseSheet } from '@/components/pause-sheet';
@@ -560,6 +561,7 @@ export default function ProfileScreen() {
                   <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor={MUTED} size={14} />
                 </Pressable>
               ))}
+              <CommunityNameRow />
             </Card>
 
             {insights ? (
