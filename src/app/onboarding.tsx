@@ -131,7 +131,7 @@ function SlideView({
           className={`uppercase text-white ${english ? 'text-[40px] leading-[44px]' : 'text-[32px] leading-[48px]'}`}>
           {splitHighlight(t(slide.title)).map((part, i) =>
             part.highlight ? (
-              <Text key={i} style={{ color: BRAND }}>
+              <Text key={i} style={{ color: tc('#ffffff') }}>
                 {part.text}
               </Text>
             ) : (

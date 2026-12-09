@@ -180,6 +180,8 @@ export const en = {
   'meal.suggest': 'Suggest foods from the photo',
   'meal.suggesting': 'Looking at your photo…',
   'meal.suggested': 'Suggested from your photo. Check each one and change what is wrong.',
+  'meal.suggestNone': 'No foods from our list were found in this photo. Pick your foods below.',
+  'meal.suggestSaw': 'Seen in the photo but not in our list: {names}. Pick the closest food below, or write it in the note.',
   'meal.note': 'Note',
   'meal.optional': '(optional)',
   'meal.notePlaceholder': 'Anything else about this meal',

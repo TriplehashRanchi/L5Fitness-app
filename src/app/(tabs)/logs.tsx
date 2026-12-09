@@ -231,7 +231,7 @@ export default function LogsScreen() {
           accessibilityLabel={t('act.backToToday')}
           className="mx-5 mb-3 self-start justify-center rounded-full active:opacity-70"
           style={{ minHeight: 36, paddingHorizontal: 14, backgroundColor: tc('rgba(61,220,104,0.15)') }}>
-          <Text {...COMPACT_TEXT} className="font-bold text-brand" style={{ fontSize: 13 }}>
+          <Text {...COMPACT_TEXT} className="font-bold text-white" style={{ fontSize: 13 }}>
             {t('common.today')}
           </Text>
         </Pressable>
@@ -257,7 +257,7 @@ export default function LogsScreen() {
                   accessibilityLabel={t('act.backToToday')}
                   className="items-center justify-center rounded-full active:opacity-70"
                   style={{ minHeight: 30, paddingHorizontal: 12, backgroundColor: INK }}>
-                  <Text {...COMPACT_TEXT} className="font-bold text-brand" style={{ fontSize: 12 }}>
+                  <Text {...COMPACT_TEXT} className="font-bold text-white" style={{ fontSize: 12 }}>
                     {t('common.today')}
                   </Text>
                 </Pressable>
@@ -377,7 +377,7 @@ export default function LogsScreen() {
                 </Pressable>
               ) : (
                 <Pressable onPress={() => setFilter('all')} accessibilityRole="button" className="justify-center active:opacity-60" style={{ minHeight: 44, marginTop: 6 }}>
-                  <Text {...COMPACT_TEXT} className="font-bold text-brand" style={{ fontSize: 14 }}>
+                  <Text {...COMPACT_TEXT} className="font-bold text-white" style={{ fontSize: 14 }}>
                     {t('act.showAll')}
                   </Text>
                 </Pressable>

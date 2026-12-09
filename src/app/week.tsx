@@ -298,7 +298,7 @@ export default function WeekScreen() {
                 </>
               )}
               <Pressable onPress={() => router.push('/measures' as never)} accessibilityRole="button" className="mt-3 self-start active:opacity-70">
-                <Text {...COMPACT_TEXT} style={{ color: BRAND, fontSize: 14, fontWeight: '700' }}>
+                <Text {...COMPACT_TEXT} style={{ color: tc('#ffffff'), fontSize: 14, fontWeight: '700' }}>
                   {t('care.weekLogReading')}
                 </Text>
               </Pressable>
@@ -319,7 +319,7 @@ export default function WeekScreen() {
               )}
               {card.isCurrent ? (
                 <Pressable onPress={() => router.push('/check-in' as never)} accessibilityRole="button" className="mt-3 self-start active:opacity-70">
-                  <Text {...COMPACT_TEXT} style={{ color: BRAND, fontSize: 14, fontWeight: '700' }}>
+                  <Text {...COMPACT_TEXT} style={{ color: tc('#ffffff'), fontSize: 14, fontWeight: '700' }}>
                     {t('care.weekCheckToday')}
                   </Text>
                 </Pressable>

@@ -146,7 +146,7 @@ export function StepsCard({
           <Text {...COMPACT_TEXT} className="text-base font-semibold text-white">{t('act.yourSteps')}</Text>
         </View>
         <View className={`shrink rounded-full px-3 py-1.5 ${goalMet && todaySteps != null ? 'bg-brand-a10' : 'bg-card-2'}`}>
-          <Text {...COMPACT_TEXT} className="text-xs font-semibold text-brand">
+          <Text {...COMPACT_TEXT} className="text-xs font-semibold text-white">
             {todaySteps == null ? t('act.waitingData') : goalMet ? t('act.goalReachedTick') : t('act.percentOfGoal', { n: percent })}
           </Text>
         </View>
@@ -162,7 +162,7 @@ export function StepsCard({
           <Text {...COMPACT_TEXT} className="mt-1 text-center text-xs text-muted">{t('act.dailyGoal')}</Text>
         </View>
         <View className="flex-1 items-center px-2">
-          <Text {...COMPACT_TEXT} className="text-lg font-semibold text-brand">
+          <Text {...COMPACT_TEXT} className="text-lg font-semibold text-white">
             {todaySteps == null ? '–' : number(goalMet ? steps - goal : remaining)}
           </Text>
           <Text {...COMPACT_TEXT} className="mt-1 text-center text-xs text-muted">{t(goalMet && todaySteps != null ? 'act.extraSteps' : 'act.stepsToGo')}</Text>
@@ -212,7 +212,7 @@ export function StepsCard({
               <Text
                 {...COMPACT_TEXT}
                 numberOfLines={1}
-                className={`text-[10px] font-semibold ${bar.isToday ? 'text-brand' : 'text-muted'}`}>
+                className={`text-[10px] font-semibold ${bar.isToday ? 'text-white' : 'text-muted'}`}>
                 {bar.steps == null ? ' ' : compactSteps(bar.steps)}
               </Text>
               <View className="w-full justify-end" style={{ height: CHART_HEIGHT }}>

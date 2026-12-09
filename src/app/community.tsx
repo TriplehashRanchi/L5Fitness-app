@@ -237,7 +237,7 @@ export default function CommunityScreen() {
               ))}
               {!showAll && hub.discover.length > FIND_SHOWN ? (
                 <Pressable onPress={() => setShowAll(true)} accessibilityRole="button" className="min-h-11 items-center justify-center active:opacity-70">
-                  <Text {...COMPACT_TEXT} className="text-sm font-bold text-brand">
+                  <Text {...COMPACT_TEXT} className="text-sm font-bold text-white">
                     {t('ch.showAll', { n: hub.discover.length })}
                   </Text>
                 </Pressable>

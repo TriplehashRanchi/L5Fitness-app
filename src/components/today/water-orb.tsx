@@ -204,7 +204,7 @@ export function WaterOrb({
               <Text {...COMPACT_TEXT} className="font-semibold text-muted" style={{ fontSize: 13 }}>
                 {t('hm.ofGoal', { goal: formatWater(goalMl) })}
               </Text>
-              <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 13, lineHeight: 19, marginTop: 10, color: done ? BRAND : WATER }}>
+              <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 13, lineHeight: 19, marginTop: 10, color: done ? tc('#ffffff') : WATER }}>
                 {done ? `🎉 ${t('hm.goalReached')}` : t(glasses === 1 ? 'hm.leftGlassOne' : 'hm.leftGlassMany', { water: formatWater(left), n: glasses })}
               </Text>
               {done ? null : (

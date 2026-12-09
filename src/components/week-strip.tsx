@@ -52,7 +52,7 @@ export function WeekStrip({
             <Text {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit className={`text-[11px] font-semibold ${isSelected ? 'text-ink' : 'text-muted'}`}>
               {formatWeekday(d, locale, 'short')}
             </Text>
-            <Text {...COMPACT_TEXT} className={`text-base font-black ${isSelected ? 'text-ink' : key === todayKey ? 'text-brand' : 'text-white'}`}>
+            <Text {...COMPACT_TEXT} className={`text-base font-black ${isSelected ? 'text-ink' : key === todayKey ? 'text-white' : 'text-white'}`}>
               {d.day}
             </Text>
             <View className="h-4 items-center justify-center">

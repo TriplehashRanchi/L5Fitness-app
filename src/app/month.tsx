@@ -120,7 +120,7 @@ export default function MonthScreen() {
               {t(data.month ? 'mo.intro' : 'mo.introOwn')}
             </Text>
             {data.month ? (
-              <Text {...COMPACT_TEXT} className="mt-2 px-5 text-sm font-semibold text-brand">
+              <Text {...COMPACT_TEXT} className="mt-2 px-5 text-sm font-semibold text-white">
                 {t('mo.dates', { from: dateText(data.month.startsOn, { day: 'numeric', month: 'short' }), to: dateText(data.month.endsOn, { day: 'numeric', month: 'short' }) })}
               </Text>
             ) : null}
@@ -131,7 +131,7 @@ export default function MonthScreen() {
               <View className="mx-5 mt-6 rounded-3xl px-5 py-5" style={{ backgroundColor: tc('rgba(61,220,104,0.08)'), borderWidth: 1, borderColor: tc('rgba(61,220,104,0.25)') }}>
                 <View className="flex-row items-center gap-2">
                   <SymbolView name={icon('sparkles', 'auto_awesome')} tintColor={BRAND} size={16} />
-                  <Text {...COMPACT_TEXT} className="text-sm font-bold uppercase tracking-widest text-brand">
+                  <Text {...COMPACT_TEXT} className="text-sm font-bold uppercase tracking-widest text-white">
                     {t('mo.suggests')}
                   </Text>
                 </View>
@@ -275,13 +275,13 @@ function DayRow({
           <Text {...COMPACT_TEXT} className="text-[11px] font-semibold uppercase text-muted">
             {dateText(day.day, { weekday: 'short' })}
           </Text>
-          <Text {...COMPACT_TEXT} className="text-xl font-black" style={{ color: isToday ? BRAND : tc('white') }}>
+          <Text {...COMPACT_TEXT} className="text-xl font-black" style={{ color: isToday ? tc('#ffffff') : tc('white') }}>
             {dateText(day.day, { day: 'numeric' })}
           </Text>
         </View>
         <View className="flex-1">
           <View className="flex-row items-center gap-2">
-            <Text {...COMPACT_TEXT} className="text-[11px] font-bold uppercase tracking-wider" style={{ color: isToday ? BRAND : MUTED }}>
+            <Text {...COMPACT_TEXT} className="text-[11px] font-bold uppercase tracking-wider" style={{ color: isToday ? tc('#ffffff') : MUTED }}>
               {isToday ? t('common.today') : index && index > 0 ? t('mo.dayN', { n: index }) : dateText(day.day, { month: 'short' })}
             </Text>
             {day.workout?.done ? <SymbolView name={icon('checkmark.circle.fill', 'check_circle')} tintColor={BRAND} size={12} /> : null}

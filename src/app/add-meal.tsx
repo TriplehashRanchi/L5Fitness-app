@@ -83,7 +83,8 @@ export default function AddMealScreen() {
   const { foods, byId } = useFoods();
   const [items, setItems] = useState<PlateItem[]>([]);
   const [suggesting, setSuggesting] = useState(false);
-  const [suggested, setSuggested] = useState(false);
+  // After 'Suggest from photo': how many foods it added, and what it saw that is not in the food list.
+  const [suggested, setSuggested] = useState<{ added: number; seen: string[] } | null>(null);
   /** Is the photo-reading assistant switched on at the server? Asked once. */
   const [canSuggest, setCanSuggest] = useState(false);
   useEffect(() => {
@@ -222,11 +223,11 @@ export default function AddMealScreen() {
     setError(null);
     try {
       if (uploaded.current?.uri !== photo.uri) uploaded.current = { uri: photo.uri, id: await uploadPhoto(photo.uri, photo.mimeType) };
-      const { suggestions } = await suggestFromPhoto(uploaded.current.id);
+      const { suggestions, seen = [] } = await suggestFromPhoto(uploaded.current.id);
       const next: PlateItem[] = suggestions.map((s) => ({ foodId: s.foodId, portionId: s.portionId, count: s.count, oil: 'usual', coconut: 'usual' }));
       // What the member already added stays; a suggested food they already have is not added twice.
       setItems((now) => [...now, ...next.filter((n) => !now.some((x) => x.foodId === n.foodId))]);
-      setSuggested(true);
+      setSuggested({ added: next.length, seen });
     } catch (e) {
       setError(messageFrom(e));
     } finally {
@@ -374,7 +375,12 @@ export default function AddMealScreen() {
               </Pressable>
             ) : null}
             {suggested ? (
-              <Text className="mt-2 text-[12px] leading-4 text-muted">{t('meal.suggested')}</Text>
+              <Text accessibilityLiveRegion="polite" className="mt-2 text-[12px] leading-4 text-muted">
+                {[
+                  suggested.added ? t('meal.suggested') : !suggested.seen.length ? t('meal.suggestNone') : null,
+                  suggested.seen.length ? t('meal.suggestSaw', { names: suggested.seen.join(', ') }) : null,
+                ].filter(Boolean).join(' ')}
+              </Text>
             ) : null}
           </View>
 
@@ -408,7 +414,7 @@ export default function AddMealScreen() {
               <Text className="text-sm text-white">{error}</Text>
               {needsSettings ? (
                 <Pressable onPress={() => Linking.openSettings()} hitSlop={8} accessibilityRole="button">
-                  <Text className="mt-1 text-sm font-bold text-brand">{t('acc.openSettings')}</Text>
+                  <Text className="mt-1 text-sm font-bold text-white">{t('acc.openSettings')}</Text>
                 </Pressable>
               ) : null}
             </View>

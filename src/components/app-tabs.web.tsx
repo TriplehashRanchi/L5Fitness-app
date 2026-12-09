@@ -50,7 +50,7 @@ function TabButton({ children, isFocused, onPress, onLongPress }: TabTriggerSlot
       accessibilityRole="tab"
       accessibilityState={{ selected: !!isFocused }}
       className={`rounded-xl px-3 py-2 active:opacity-70 ${longer ? 'shrink' : ''} ${isFocused ? 'bg-brand-a10' : ''}`}>
-      <Text className={`text-sm font-semibold ${longer ? 'text-center' : ''} ${isFocused ? 'text-brand' : 'text-muted'}`}>
+      <Text className={`text-sm font-semibold ${longer ? 'text-center' : ''} ${isFocused ? 'text-white' : 'text-muted'}`}>
         {children}
       </Text>
     </Pressable>

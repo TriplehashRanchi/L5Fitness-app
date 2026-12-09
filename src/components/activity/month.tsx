@@ -194,7 +194,7 @@ export function MonthCard({
               accessibilityLabel={t('act.openNamedDay', { day: dayLabel(shownDay.day, todayKey, locale) })}
               className="flex-row items-center rounded-full active:opacity-70"
               style={{ gap: 6, minHeight: 40, paddingHorizontal: 14, backgroundColor: tc('rgba(61,220,104,0.15)') }}>
-              <Text {...COMPACT_TEXT} className="font-bold text-brand" style={{ fontSize: 13 }}>
+              <Text {...COMPACT_TEXT} className="font-bold text-white" style={{ fontSize: 13 }}>
                 {t('act.openDay')}
               </Text>
               <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor={BRAND} size={11} />

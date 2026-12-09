@@ -413,7 +413,7 @@ export default function ProfileScreen() {
             <Card icon={{ ios: 'scalemass', android: 'monitor_weight', web: 'monitor_weight' }} title={t('profile.weightGoal')} status={`${Math.round(progress * 100)}%`}>
               <View className="items-center" style={{ marginTop: 4 }}>
                 <WeightRing weightKg={profile.weightKg} progress={progress} />
-                <Text {...COMPACT_TEXT} className="font-bold text-brand" style={{ fontSize: 15, marginTop: 12 }}>
+                <Text {...COMPACT_TEXT} className="font-bold text-white" style={{ fontSize: 15, marginTop: 12 }}>
                   {goalRemaining(profile.goal, profile.weightKg, profile.targetWeightKg, t)}
                 </Text>
               </View>
@@ -626,7 +626,6 @@ export default function ProfileScreen() {
                 icon={{ ios: 'person.2', android: 'group', web: 'group' }}
                 label={t('prof.about.sharing')}
                 value={t(profile.shareWithDietitian ? 'prof.about.on' : 'prof.about.off')}
-                tone={profile.shareWithDietitian ? BRAND : undefined}
               />
               <Note label={t('prof.about.allergies')} value={profile.allergies} />
               <Note label={t('prof.about.medicalNotes')} value={profile.medicalNotes} />
@@ -845,7 +844,7 @@ export default function ProfileScreen() {
                   accessibilityLabel={t(delta > 0 ? 'prof.log.add' : 'prof.log.takeOff', { n: Math.abs(delta) })}
                   className="items-center justify-center rounded-full bg-card-2 active:opacity-70"
                   style={{ minHeight: 40, paddingHorizontal: 14 }}>
-                  <Text {...COMPACT_TEXT} className="font-bold text-brand" style={{ fontSize: 14 }}>
+                  <Text {...COMPACT_TEXT} className="font-bold text-white" style={{ fontSize: 14 }}>
                     {delta > 0 ? `+${delta}` : `−${Math.abs(delta)}`}
                   </Text>
                 </Pressable>

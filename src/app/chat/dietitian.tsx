@@ -66,7 +66,7 @@ export default function DietitianChatScreen() {
           </Text>
           <CompleteProfileButton coaching={info.coaching} />
           <Pressable onPress={() => void load().catch(() => {})} accessibilityRole="button" className="mt-3 min-h-11 justify-center active:opacity-60">
-            <Text {...COMPACT_TEXT} className="text-sm font-bold text-brand">
+            <Text {...COMPACT_TEXT} className="text-sm font-bold text-white">
               {t('hm.checkAgain')}
             </Text>
           </Pressable>
@@ -98,7 +98,7 @@ export default function DietitianChatScreen() {
                 <DisplayText {...COMPACT_TEXT} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit={indic} className="text-[22px] leading-7 tracking-tight text-white" style={indic ? { lineHeight: 32 } : undefined}>
                   {name}
                 </DisplayText>
-                <Text {...COMPACT_TEXT} numberOfLines={indic ? 2 : 1} accessibilityLiveRegion="polite" className={`text-xs ${status.online || status.typing ? 'font-bold text-brand' : 'text-muted'}`}>
+                <Text {...COMPACT_TEXT} numberOfLines={indic ? 2 : 1} accessibilityLiveRegion="polite" className={`text-xs ${status.online || status.typing ? 'font-bold text-white' : 'text-muted'}`}>
                   {error && !info ? error : statusLine(status, t('hm.yourDietitian'), t)}
                 </Text>
               </View>

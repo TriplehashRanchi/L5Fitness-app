@@ -381,7 +381,7 @@ function TodayHabits({ done, needed }: { done: Habit[]; needed: number }) {
       accessible
       accessibilityLabel={t('hm.habitsA11y', { done: done.length, total: HABITS.length, list })}
       style={{ marginTop: 14 }}>
-      <Text {...COMPACT_TEXT} className="font-semibold" style={{ color: counted ? BRAND : MUTED, fontSize: 13 }}>
+      <Text {...COMPACT_TEXT} className="font-semibold" style={{ color: counted ? tc('#ffffff') : MUTED, fontSize: 13 }}>
         {counted ? t('hm.todayCounts') : t('hm.todayNeeded', { done: done.length, needed })}
       </Text>
       <View className="flex-row" style={{ gap: 6, marginTop: 8 }}>

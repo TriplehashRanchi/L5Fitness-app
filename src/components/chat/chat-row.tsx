@@ -55,7 +55,7 @@ export function ChatRow({
             {title}
           </Text>
           {when ? (
-            <Text {...COMPACT_TEXT} className={`text-xs ${unread ? 'font-bold text-brand' : 'text-muted'}`}>
+            <Text {...COMPACT_TEXT} className={`text-xs ${unread ? 'font-bold text-white' : 'text-muted'}`}>
               {when}
             </Text>
           ) : null}

@@ -80,7 +80,7 @@ export function Section({
           {title}
         </Text>
         {status ? (
-          <Text {...COMPACT_TEXT} className={`text-sm font-bold ${done ? 'text-brand' : 'text-muted'}`} numberOfLines={1}>
+          <Text {...COMPACT_TEXT} className={`text-sm font-bold ${done ? 'text-white' : 'text-muted'}`} numberOfLines={1}>
             {status}
           </Text>
         ) : null}
@@ -143,7 +143,7 @@ export function PillButton({
 export function TextLink({ label, onPress, accessibilityLabel }: { label: string; onPress: () => void; accessibilityLabel?: string }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel ?? label} className="min-h-11 justify-center active:opacity-60">
-      <Text {...COMPACT_TEXT} className="text-sm font-bold text-brand">
+      <Text {...COMPACT_TEXT} className="text-sm font-bold text-white">
         {label}
       </Text>
     </Pressable>

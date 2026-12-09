@@ -45,7 +45,7 @@ export default function AdminChatScreen() {
               <Text {...COMPACT_TEXT} accessibilityRole="header" numberOfLines={1} className="text-lg font-bold text-white">
                 {admin}
               </Text>
-              <Text {...COMPACT_TEXT} accessibilityLiveRegion="polite" className={`text-xs ${status.online || status.typing ? 'font-bold text-brand' : 'text-muted'}`}>
+              <Text {...COMPACT_TEXT} accessibilityLiveRegion="polite" className={`text-xs ${status.online || status.typing ? 'font-bold text-white' : 'text-muted'}`}>
                 {statusLine(status, t('care.chatGymManagement'), t)}
               </Text>
             </View>

@@ -246,7 +246,7 @@ export function ClientsList() {
                   </View>
                 ) : null}
                 <View className="items-end">
-                  <Text {...COMPACT_TEXT} className={`text-base font-bold ${percent == null ? 'text-muted' : percent >= 70 ? 'text-brand' : 'text-white'}`}>
+                  <Text {...COMPACT_TEXT} className={`text-base font-bold ${percent == null ? 'text-muted' : percent >= 70 ? 'text-white' : 'text-white'}`}>
                     {percent == null ? '–' : `${percent}%`}
                   </Text>
                   <Text {...COMPACT_TEXT} className="text-[10px] text-muted">

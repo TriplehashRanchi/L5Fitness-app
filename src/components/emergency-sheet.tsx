@@ -6,7 +6,6 @@ import type { Key } from '@/lib/i18n';
 import { useLanguage } from '@/providers/language-provider';
 import { tc } from '@/lib/theme';
 
-const BRAND = tc('#3ddc68');
 const DANGER = tc('#ff5a5f');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
@@ -71,7 +70,7 @@ export function EmergencySheet({ kind, onClose }: { kind: Urgency | null; onClos
               accessibilityRole="button"
               className="mt-3 items-center justify-center rounded-full active:opacity-70"
               style={{ minHeight: 48, backgroundColor: tc('rgba(255,255,255,0.08)') }}>
-              <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 15, color: BRAND }}>
+              <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 15, color: tc('#ffffff') }}>
                 {t('emergency.understand')}
               </Text>
             </Pressable>

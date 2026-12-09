@@ -118,7 +118,7 @@ function Stepper({
             </Text>
           </View>
         </View>
-        <Text {...COMPACT_TEXT} numberOfLines={1} accessibilityLabel={t('acc.lockedValue', { label, value: display })} className="text-base font-black text-brand">
+        <Text {...COMPACT_TEXT} numberOfLines={1} accessibilityLabel={t('acc.lockedValue', { label, value: display })} className="text-base font-black text-white">
           {display}
         </Text>
       </View>
@@ -141,7 +141,7 @@ function Stepper({
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.8}
-            className="text-center text-[15px] font-black text-brand"
+            className="text-center text-[15px] font-black text-white"
             style={{ width: 70 }}>
             {display}
           </Text>
@@ -412,7 +412,7 @@ export default function SettingsScreen() {
           {saving ? (
             <View className="flex-row items-center gap-1.5 rounded-full bg-brand-a10 px-3 py-1">
               <ActivityIndicator color={BRAND} size="small" />
-              <Text {...COMPACT_TEXT} className="text-xs font-bold text-brand">
+              <Text {...COMPACT_TEXT} className="text-xs font-bold text-white">
                 {t('acc.saving')}
               </Text>
             </View>

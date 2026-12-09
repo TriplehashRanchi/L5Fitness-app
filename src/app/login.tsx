@@ -28,7 +28,6 @@ type Mode = 'login' | 'signup';
 type Errors = Partial<Record<'name' | 'email' | 'password', Key>>;
 
 // Same palette as onboarding.
-const BRAND = tc('#3ddc68');
 const DIVIDER = tc('rgba(255,255,255,0.12)');
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MIN_PASSWORD = 8;
@@ -164,7 +163,7 @@ export default function LoginScreen() {
               className={`uppercase text-white ${english ? 'text-[40px] leading-[44px]' : 'text-[32px] leading-[48px]'}`}>
               {splitHighlight(t(isSignup ? 'acc.signUpTitle' : 'acc.welcomeTitle')).map((part, i) =>
                 part.highlight ? (
-                  <Text key={i} style={{ color: BRAND }}>
+                  <Text key={i} style={{ color: tc('#ffffff') }}>
                     {part.text}
                   </Text>
                 ) : (
@@ -231,7 +230,7 @@ export default function LoginScreen() {
               />
               {!isSignup ? (
                 <Pressable onPress={onForgot} hitSlop={8} accessibilityRole="button" className="self-end active:opacity-60">
-                  <Text maxFontSizeMultiplier={1.3} style={{ color: BRAND }} className="text-sm font-semibold">
+                  <Text maxFontSizeMultiplier={1.3} style={{ color: tc('#ffffff') }} className="text-sm font-semibold">
                     {t('acc.forgot')}
                   </Text>
                 </Pressable>
@@ -283,7 +282,7 @@ export default function LoginScreen() {
                 {t(isSignup ? 'acc.alreadyMember' : 'acc.newHere')}{' '}
               </Text>
               <Pressable onPress={() => switchMode(isSignup ? 'login' : 'signup')} hitSlop={8} accessibilityRole="button">
-                <Text style={{ color: BRAND }} className="text-sm font-bold">{t(isSignup ? 'acc.logIn' : 'acc.signUp')}</Text>
+                <Text style={{ color: tc('#ffffff') }} className="text-sm font-bold">{t(isSignup ? 'acc.logIn' : 'acc.signUp')}</Text>
               </Pressable>
             </View>
           </View>

@@ -205,7 +205,7 @@ export function ProgressReports({ started, summaries, todayKey, locale }: { star
                 <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 15, lineHeight: 21, color: s.ready || isNext ? tc('#ffffff') : tc('#c3d0c8') }}>
                   {title}
                 </Text>
-                <Text {...COMPACT_TEXT} className={s.ready ? 'font-semibold text-brand' : 'text-muted'} style={{ fontSize: 12, lineHeight: 18, marginTop: 2 }}>
+                <Text {...COMPACT_TEXT} className={s.ready ? 'font-semibold text-white' : 'text-muted'} style={{ fontSize: 12, lineHeight: 18, marginTop: 2 }}>
                   {status}
                 </Text>
                 {countdown ? (

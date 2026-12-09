@@ -123,7 +123,7 @@ function Inline({ text }: { text: string }) {
         const link = /^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/.exec(p);
         if (link) {
           return (
-            <Text key={i} accessibilityRole="link" onPress={() => void Linking.openURL(link[2]).catch(() => {})} style={{ color: BRAND, textDecorationLine: 'underline' }}>
+            <Text key={i} accessibilityRole="link" onPress={() => void Linking.openURL(link[2]).catch(() => {})} style={{ color: tc('#ffffff'), textDecorationLine: 'underline' }}>
               {link[1]}
             </Text>
           );
@@ -189,7 +189,7 @@ function ActionCard({ action, onUndone }: { action: Done; onUndone: () => void }
         </Text>
       ) : canUndo ? (
         <Pressable onPress={undo} disabled={busy} accessibilityRole="button" accessibilityLabel={`${t('care.aiUndo')}: ${describeAction(action, t)}`} className="justify-center active:opacity-60" style={{ minHeight: 36, paddingHorizontal: 12 }}>
-          {busy ? <ActivityIndicator size="small" color={BRAND} /> : <Text {...COMPACT_TEXT} className="text-[13px] font-bold" style={{ color: BRAND }}>{t('care.aiUndo')}</Text>}
+          {busy ? <ActivityIndicator size="small" color={BRAND} /> : <Text {...COMPACT_TEXT} className="text-[13px] font-bold" style={{ color: tc('#ffffff') }}>{t('care.aiUndo')}</Text>}
         </Pressable>
       ) : null}
     </View>
@@ -213,7 +213,7 @@ function Answer({ text }: { text: string }) {
         if (bullet || step) {
           return (
             <View key={i} className="flex-row" style={{ gap: 10 }}>
-              <Text {...COMPACT_TEXT} style={{ width: step ? 22 : 12, fontSize: 16, lineHeight: 24, color: BRAND, fontWeight: '700' }}>
+              <Text {...COMPACT_TEXT} style={{ width: step ? 22 : 12, fontSize: 16, lineHeight: 24, color: tc('#ffffff'), fontWeight: '700' }}>
                 {step ? `${step[1]}.` : '•'}
               </Text>
               <Text {...COMPACT_TEXT} selectable className="flex-1" style={{ fontSize: 16, lineHeight: 24, color: tc('#e9efea') }}>
@@ -502,7 +502,7 @@ export default function CoachScreen() {
               </Text>
               <View className="flex-row items-center" style={{ gap: 5 }}>
                 <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: off ? MUTED : BRAND }} />
-                <Text {...COMPACT_TEXT} numberOfLines={language === 'en' ? 1 : 2} accessibilityLiveRegion="polite" className="shrink text-[11px] font-semibold" style={{ color: busy ? BRAND : MUTED }}>
+                <Text {...COMPACT_TEXT} numberOfLines={language === 'en' ? 1 : 2} accessibilityLiveRegion="polite" className="shrink text-[11px] font-semibold" style={{ color: busy ? tc('#ffffff') : MUTED }}>
                   {off ? t('care.aiSoon') : busy ? t('care.aiThinking') : t('care.aiKnowsPlan')}
                 </Text>
               </View>
@@ -522,7 +522,7 @@ export default function CoachScreen() {
               {t('care.aiAlmostText')}
             </Text>
             <Pressable onPress={checkStatus} accessibilityRole="button" className="mt-5 min-h-11 justify-center active:opacity-60">
-              <Text {...COMPACT_TEXT} className="text-sm font-bold text-brand">
+              <Text {...COMPACT_TEXT} className="text-sm font-bold text-white">
                 {t('care.aiCheckAgain')}
               </Text>
             </Pressable>
@@ -627,7 +627,7 @@ export default function CoachScreen() {
                     {item.state === 'failed' ? (
                       <Pressable onPress={retry} accessibilityRole="button" accessibilityLabel={t('care.aiFailedA11y')} className="min-h-9 justify-center active:opacity-60">
                         <Text {...COMPACT_TEXT} className="text-[15px] font-semibold leading-6" style={{ color: tc('#ff8a8a') }}>
-                          {error ?? t('care.aiFailed')} <Text style={{ color: BRAND, fontWeight: '700' }}>{t('common.tryAgain')}</Text>
+                          {error ?? t('care.aiFailed')} <Text style={{ color: tc('#ffffff'), fontWeight: '700' }}>{t('common.tryAgain')}</Text>
                         </Text>
                       </Pressable>
                     ) : item.content ? (

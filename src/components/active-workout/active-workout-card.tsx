@@ -83,7 +83,7 @@ function Row({
           style={{ opacity: done && !open ? 0.5 : 1 }}>
           {open ? null : <ExercisePhoto pose={ex.pose} width={84} radius={12} />}
           <View className="flex-1">
-            <Text {...COMPACT_TEXT} className={`text-[11px] font-black uppercase ${english ? 'tracking-widest' : ''} ${current && !done ? 'text-brand' : 'text-muted'}`}>
+            <Text {...COMPACT_TEXT} className={`text-[11px] font-black uppercase ${english ? 'tracking-widest' : ''} ${current && !done ? 'text-white' : 'text-muted'}`}>
               {t(done ? 'act.doneOf' : current ? 'act.nowOf' : 'act.upNextOf', { n: index + 1, total })}
             </Text>
             {open ? (
@@ -100,7 +100,7 @@ function Row({
               </Text>
             )}
             <Text {...COMPACT_TEXT} numberOfLines={english ? 1 : 2} className="mt-0.5 text-sm text-muted">
-              {ex.amount ? <Text className="font-bold text-brand">{ex.amount}</Text> : null}
+              {ex.amount ? <Text className="font-bold text-white">{ex.amount}</Text> : null}
               {ex.amount ? '  ·  ' : ''}
               {ex.focus}
             </Text>
@@ -190,7 +190,7 @@ export function ActiveWorkoutCard({
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center gap-2">
           <LiveDot />
-          <Text {...COMPACT_TEXT} className={`text-[11px] font-black uppercase text-brand ${english ? 'tracking-widest' : ''}`}>
+          <Text {...COMPACT_TEXT} className={`text-[11px] font-black uppercase text-white ${english ? 'tracking-widest' : ''}`}>
             {t('act.liveWorkout')}
           </Text>
         </View>
@@ -256,7 +256,7 @@ export function ActiveWorkoutCard({
           ) : (
             <>
               <SymbolView name={{ ios: 'flag.checkered', android: 'sports_score', web: 'sports_score' }} tintColor={allDone || !exercises.length ? INK : BRAND} size={17} />
-              <Text {...COMPACT_TEXT} className={`shrink text-center text-base font-black ${allDone || !exercises.length ? 'text-ink' : 'text-brand'}`}>
+              <Text {...COMPACT_TEXT} className={`shrink text-center text-base font-black ${allDone || !exercises.length ? 'text-ink' : 'text-white'}`}>
                 {t('act.finishWorkout')}
               </Text>
             </>

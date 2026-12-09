@@ -38,7 +38,7 @@ function PlusPoints({ show }: { show: number }) {
   }, [show, reduce, lift, fade]);
   const style = useAnimatedStyle(() => ({ opacity: fade.value, transform: [{ translateY: lift.value }] }));
   return (
-    <Animated.Text pointerEvents="none" maxFontSizeMultiplier={1.2} style={[{ position: 'absolute', right: 2, top: 4, fontSize: 13, fontWeight: '900', color: BRAND }, style]}>
+    <Animated.Text pointerEvents="none" maxFontSizeMultiplier={1.2} style={[{ position: 'absolute', right: 2, top: 4, fontSize: 13, fontWeight: '900', color: tc('#ffffff') }, style]}>
       +{POINTS_EACH}
     </Animated.Text>
   );
@@ -167,14 +167,14 @@ export function QuestCard({
           className="flex-row items-center rounded-full"
           style={{ gap: 4, paddingHorizontal: 9, height: 26, backgroundColor: tc('rgba(61,220,104,0.14)') }}>
           <SymbolView name={{ ios: 'star.fill', android: 'star', web: 'star' }} tintColor={BRAND} size={12} />
-          <Text {...COMPACT_TEXT} className="text-[13px] font-black" style={{ color: BRAND }}>
+          <Text {...COMPACT_TEXT} className="text-[13px] font-black" style={{ color: tc('#ffffff') }}>
             {t('hm.pts', { n: points })}
           </Text>
         </View>
         <View className="flex-1">
           <Bar progress={total ? done / total : 0} height={7} label={t('hm.todayPlan')} valueText={t('hm.nOfM', { done, total })} />
         </View>
-        <Text {...COMPACT_TEXT} className="text-[13px] font-bold" style={{ color: complete ? BRAND : MUTED }}>
+        <Text {...COMPACT_TEXT} className="text-[13px] font-bold" style={{ color: complete ? tc('#ffffff') : MUTED }}>
           {t('hm.nOfM', { done, total })}
         </Text>
       </View>
@@ -235,7 +235,7 @@ export function QuestCard({
         accessibilityRole="link"
         accessibilityLabel={t('hm.seeFullPlan')}
         className="mt-1 min-h-11 flex-row items-center justify-end gap-1 self-end active:opacity-60">
-        <Text {...COMPACT_TEXT} className="text-sm font-bold text-brand">
+        <Text {...COMPACT_TEXT} className="text-sm font-bold text-white">
           {t('hm.fullPlan')}
         </Text>
         <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor={BRAND} size={11} />

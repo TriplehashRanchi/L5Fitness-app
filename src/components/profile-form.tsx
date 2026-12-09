@@ -401,7 +401,7 @@ function DateWheel({ day, month, year, onChange }: { day: number; month: number;
       </DisplayText>
       <View className="mt-4 flex-row items-center gap-2">
         <SymbolView name={{ ios: 'calendar', android: 'calendar_today', web: 'calendar_today' }} tintColor={BRAND} size={16} />
-        <Text {...COMPACT_TEXT} style={{ color: BRAND }} className="text-sm font-semibold">
+        <Text {...COMPACT_TEXT} style={{ color: tc('#ffffff') }} className="text-sm font-semibold">
           {t('prof.form.tapToChange')}
         </Text>
       </View>
@@ -1260,7 +1260,7 @@ export function ProfileForm({
         <View className="rounded-xl bg-white-a5 p-4">
           <Text {...COMPACT_TEXT} className="text-sm text-white">
             {splitHighlight(t(form.goal === 'lose' ? 'prof.form.wantLose' : 'prof.form.wantGain', { kg: fmtKg(delta) })).map((part, i) =>
-              part.highlight ? <Text key={i} style={{ color: BRAND }} className="font-bold">{part.text}</Text> : part.text
+              part.highlight ? <Text key={i} style={{ color: tc('#ffffff') }} className="font-bold">{part.text}</Text> : part.text
             )}
           </Text>
         </View>
@@ -1519,7 +1519,7 @@ export function ProfileForm({
                   {busy ? (
                     <ActivityIndicator color={BRAND} size="small" />
                   ) : (
-                    <Text {...COMPACT_TEXT} style={{ color: BRAND }} className="text-sm font-bold">
+                    <Text {...COMPACT_TEXT} style={{ color: tc('#ffffff') }} className="text-sm font-bold">
                       {t('common.save')}
                     </Text>
                   )}
@@ -1535,7 +1535,7 @@ export function ProfileForm({
                   {skipping ? (
                     <ActivityIndicator color={BRAND} size="small" />
                   ) : (
-                    <Text {...COMPACT_TEXT} style={{ color: BRAND }} className="text-sm font-bold">
+                    <Text {...COMPACT_TEXT} style={{ color: tc('#ffffff') }} className="text-sm font-bold">
                       {skipLabel ?? t('common.skip')}
                     </Text>
                   )}
@@ -1557,7 +1557,7 @@ export function ProfileForm({
           {mode === 'setup' ? (
             <View className="mb-6">
               <View className="flex-row items-center justify-between">
-                <Text {...COMPACT_TEXT} style={{ color: BRAND }} className={`text-xs font-bold uppercase ${language === 'en' ? 'tracking-[1px]' : ''}`}>
+                <Text {...COMPACT_TEXT} style={{ color: tc('#ffffff') }} className={`text-xs font-bold uppercase ${language === 'en' ? 'tracking-[1px]' : ''}`}>
                   {t('setup.step', { n: step + 1, total: steps.length })}
                 </Text>
               </View>
@@ -1609,7 +1609,7 @@ export function ProfileForm({
                   <Pressable onPress={() => setOpenSection((current) => current === i ? null : i)} accessibilityRole="button" accessibilityState={{ expanded: openSection === i }} className="flex-row items-center justify-between gap-3 p-5">
                     <View className="flex-1 flex-row items-center gap-3">
                       <View className={`h-8 w-8 items-center justify-center rounded-full ${openSection === i ? 'bg-brand-a15' : 'bg-white-a10'}`}>
-                        <Text className={`text-xs font-semibold ${openSection === i ? 'text-brand' : 'text-white-a60'}`}>{i + 1}</Text>
+                        <Text className={`text-xs font-semibold ${openSection === i ? 'text-white' : 'text-white-a60'}`}>{i + 1}</Text>
                       </View>
                       <Text className="flex-1 text-base font-semibold text-white">{t(STEPS[i])}</Text>
                     </View>

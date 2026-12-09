@@ -227,7 +227,7 @@ function ReadCard({ read, reading, failed, needed, upTo }: { read: WellbeingRead
     <View className="mx-5 mt-6 rounded-3xl px-5 py-5" style={{ backgroundColor: tc('rgba(61,220,104,0.08)'), borderWidth: 1, borderColor: tc('rgba(61,220,104,0.25)') }}>
       <View className="flex-row items-center gap-2">
         <SymbolView name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }} tintColor={BRAND} size={16} />
-        <Text {...COMPACT_TEXT} className="text-sm font-bold uppercase tracking-widest text-brand">
+        <Text {...COMPACT_TEXT} className="text-sm font-bold uppercase tracking-widest text-white">
           {t('wb.readTitle')}
         </Text>
       </View>
@@ -272,7 +272,7 @@ function ReadCard({ read, reading, failed, needed, upTo }: { read: WellbeingRead
               <View className="mt-2 gap-2">
                 {read.tryThis.map((line, i) => (
                   <View key={i} className="flex-row gap-3">
-                    <Text {...COMPACT_TEXT} className="font-black text-brand" style={{ width: 16 }}>
+                    <Text {...COMPACT_TEXT} className="font-black text-white" style={{ width: 16 }}>
                       {i + 1}
                     </Text>
                     <Text {...COMPACT_TEXT} className="flex-1 text-sm leading-6 text-white">

@@ -157,7 +157,7 @@ function WorkoutSection({ day, onStart, onToggle, busy }: { day: MyDay; onStart?
           accessibilityLabel={open ? t('hm.hideExercises') : t('hm.showExercises')}
           className="flex-row items-center self-start active:opacity-60"
           style={{ gap: 6, minHeight: 40 }}>
-          <Text {...COMPACT_TEXT} className="font-bold text-brand" style={{ fontSize: 13 }}>
+          <Text {...COMPACT_TEXT} className="font-bold text-white" style={{ fontSize: 13 }}>
             {open ? t('hm.hideExercises') : t('hm.showExercises')}
           </Text>
           <SymbolView name={open ? { ios: 'chevron.up', android: 'expand_less', web: 'expand_less' } : { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }} tintColor={BRAND} size={11} />

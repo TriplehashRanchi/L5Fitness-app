@@ -50,7 +50,7 @@ export function WorkoutSteps({ instructions }: { instructions: string }) {
                 {step.text}
               </Text>
               {step.detail ? (
-                <Text selectable {...COMPACT_TEXT} className="font-semibold text-brand" style={{ fontSize: 13, lineHeight: 19 }}>
+                <Text selectable {...COMPACT_TEXT} className="font-semibold text-white" style={{ fontSize: 13, lineHeight: 19 }}>
                   {step.detail}
                 </Text>
               ) : null}

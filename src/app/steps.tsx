@@ -287,7 +287,7 @@ export default function StepsScreen() {
                   </Text>
                   {selected !== todayKey ? (
                     <Pressable onPress={() => setPicked(todayKey)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('act.backToToday')}>
-                      <Text {...COMPACT_TEXT} className="mt-0.5 text-xs font-bold text-brand">
+                      <Text {...COMPACT_TEXT} className="mt-0.5 text-xs font-bold text-white">
                         {t('act.goToToday')}
                       </Text>
                     </Pressable>
@@ -315,7 +315,7 @@ export default function StepsScreen() {
                     tintColor={shownTier === 'hot' ? HOT : BRAND}
                     size={18}
                   />
-                  <Text {...COMPACT_TEXT} className="text-sm font-bold" style={{ flexShrink: 1, color: shownTier === 'hot' ? HOT : BRAND }}>
+                  <Text {...COMPACT_TEXT} className="text-sm font-bold" style={{ flexShrink: 1, color: shownTier === 'hot' ? HOT : tc('#ffffff') }}>
                     {shownTier === 'hot' ? t('act.onFireOver', { n: fmt(shownSteps! - goal) }) : t('act.greatDay')}
                   </Text>
                 </View>
@@ -421,7 +421,7 @@ export default function StepsScreen() {
                           <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: TIER_COLOR[tier] }} />
                         )}
                       </View>
-                      <Text {...COMPACT_TEXT} className={`flex-1 text-sm font-semibold ${d.key === selected ? 'text-brand' : 'text-white'}`} numberOfLines={1}>
+                      <Text {...COMPACT_TEXT} className={`flex-1 text-sm font-semibold ${d.key === selected ? 'text-white' : 'text-white'}`} numberOfLines={1}>
                         {dayLabel(d.key, todayKey, format.locale)}
                       </Text>
                       <Text {...COMPACT_TEXT} className="text-sm font-bold" style={{ color: tier === 'hot' ? HOT : tier === 'ice' ? ICE : tc('#ffffff') }}>
@@ -437,7 +437,7 @@ export default function StepsScreen() {
                 accessibilityState={{ expanded: showAll }}
                 className="min-h-12 items-center justify-center active:opacity-70"
                 style={{ borderTopWidth: 1, borderTopColor: HAIRLINE }}>
-                <Text {...COMPACT_TEXT} className="text-sm font-bold text-brand">
+                <Text {...COMPACT_TEXT} className="text-sm font-bold text-white">
                   {t(showAll ? 'act.showLess' : 'act.showMore')}
                 </Text>
               </Pressable>

@@ -119,7 +119,7 @@ export function DaySummary({
               {title}
             </Text>
           ) : null}
-          <DisplayText {...COMPACT_TEXT} accessibilityLiveRegion="polite" numberOfLines={indic ? 2 : 1} adjustsFontSizeToFit style={{ fontSize: indic ? (slim ? 18 : 20) : slim ? 22 : 24, lineHeight: slim ? 28 : 30 }} className={complete ? 'text-brand' : 'text-white'}>
+          <DisplayText {...COMPACT_TEXT} accessibilityLiveRegion="polite" numberOfLines={indic ? 2 : 1} adjustsFontSizeToFit style={{ fontSize: indic ? (slim ? 18 : 20) : slim ? 22 : 24, lineHeight: slim ? 28 : 30 }} className={complete ? 'text-white' : 'text-white'}>
             {t(progressLineKey(percent))}
           </DisplayText>
           <Text {...COMPACT_TEXT} className="text-muted" style={{ fontSize: 14, marginTop: 4 }}>

@@ -248,12 +248,12 @@ export default function ClientScreen() {
                   <Avatar name={name} image={detail.client.image} size={60} />
                   <View className="flex-1">
                     <Text {...COMPACT_TEXT} numberOfLines={1} className="text-base font-bold text-white">{detail.client.email}</Text>
-                    <Text {...COMPACT_TEXT} className="text-sm text-brand">{t(GOAL_KEY[p.goal])} · {goalRemaining(p.goal, p.weightKg, p.targetWeightKg, t)}</Text>
+                    <Text {...COMPACT_TEXT} className="text-sm text-white">{t(GOAL_KEY[p.goal])} · {goalRemaining(p.goal, p.weightKg, p.targetWeightKg, t)}</Text>
                   </View>
                 </View>
                 <View className="mt-4 flex-row items-end justify-between">
                   <View><Text {...COMPACT_TEXT} className="text-[11px] text-muted">{t('care.weekStartWeight')}</Text><Text {...COMPACT_TEXT} className="text-base font-bold text-white">{fmtKg(p.startWeightKg)}</Text></View>
-                  <View className="items-center"><Text {...COMPACT_TEXT} className="text-[11px] text-muted">{t('care.clientNow')}</Text><DisplayText {...COMPACT_TEXT} className="text-2xl font-bold text-brand">{fmtKg(p.weightKg)}</DisplayText></View>
+                  <View className="items-center"><Text {...COMPACT_TEXT} className="text-[11px] text-muted">{t('care.clientNow')}</Text><DisplayText {...COMPACT_TEXT} className="text-2xl font-bold text-white">{fmtKg(p.weightKg)}</DisplayText></View>
                   <View className="items-end"><Text {...COMPACT_TEXT} className="text-[11px] text-muted">{t('care.clientTarget')}</Text><Text {...COMPACT_TEXT} className="text-base font-bold text-white">{fmtKg(p.targetWeightKg)}</Text></View>
                 </View>
                 <View className="mt-3 overflow-hidden rounded-full bg-card-2" style={{ height: 8 }}>
@@ -325,7 +325,7 @@ export default function ClientScreen() {
                       </Pressable>
                     </>
                   ) : p.screeningReviewedAt ? (
-                    <Text {...COMPACT_TEXT} className="mt-3 text-sm text-brand">{t('care.clientReviewed')}</Text>
+                    <Text {...COMPACT_TEXT} className="mt-3 text-sm text-white">{t('care.clientReviewed')}</Text>
                   ) : null}
                   {safetyError ? <Text accessibilityRole="alert" {...COMPACT_TEXT} className="mt-3 text-sm text-accent">{safetyError}</Text> : null}
                 </View>
@@ -354,7 +354,7 @@ export default function ClientScreen() {
                   <View className="gap-3">
                     {detail.recentWorkouts.map((d) => (
                       <View key={d.day}>
-                        <Text {...COMPACT_TEXT} className="text-xs font-bold text-brand">{dayLabel(d.day, todayKey, format.locale)} · {t('care.minShort', { n: d.totalMinutes })}</Text>
+                        <Text {...COMPACT_TEXT} className="text-xs font-bold text-white">{dayLabel(d.day, todayKey, format.locale)} · {t('care.minShort', { n: d.totalMinutes })}</Text>
                         {d.workouts.map((w) => (
                           <Text key={w.id} {...COMPACT_TEXT} className="mt-0.5 text-sm text-white">
                             {w.title} · {t('care.minShort', { n: w.durationMin })} · {formatTime(new Date(w.startedAt), format)}
@@ -401,7 +401,7 @@ export default function ClientScreen() {
                             <View className="flex-1">
                               <Text {...COMPACT_TEXT} className="text-base font-bold text-white">{item.title}</Text>
                               {item.details ? <Text {...COMPACT_TEXT} className="text-sm text-muted">{item.details}</Text> : null}
-                              {item.calories != null ? <Text {...COMPACT_TEXT} className="text-xs text-brand">{item.calories} kcal</Text> : null}
+                              {item.calories != null ? <Text {...COMPACT_TEXT} className="text-xs text-white">{item.calories} kcal</Text> : null}
                             </View>
                             <Pressable onPress={() => setToDelete(item)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('care.clientDeleteItem', { title: item.title })} className="h-10 w-10 items-center justify-center rounded-full active:bg-card-2">
                               <SymbolView name={{ ios: 'trash', android: 'delete', web: 'delete' }} tintColor={tc('#8fa396')} size={18} />

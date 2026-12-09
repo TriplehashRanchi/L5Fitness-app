@@ -112,7 +112,7 @@ export function ClientTargetsEditor({ memberId }: { memberId: string }) {
       {message ? (
         <Text
           accessibilityRole="alert"
-          className={`mt-3 text-sm ${message.kind === 'ok' ? 'text-brand' : 'text-white'}`}>
+          className={`mt-3 text-sm ${message.kind === 'ok' ? 'text-white' : 'text-white'}`}>
           {message.text}
         </Text>
       ) : null}

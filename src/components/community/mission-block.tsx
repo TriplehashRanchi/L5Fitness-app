@@ -6,7 +6,6 @@ import { missionWords, type Mission } from '@/lib/together-api';
 import { useLanguage } from '@/providers/language-provider';
 import { tc } from '@/lib/theme';
 
-const BRAND = tc('#3ddc68');
 const HAIRLINE = tc('rgba(255,255,255,0.07)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const fmt = (n: number) => n.toLocaleString();
@@ -39,7 +38,7 @@ export function MissionBlock({ m, onJoin, onLeave, busy }: { m: Mission; onJoin:
                 part.highlight ? part.text : <Text key={i} className="text-muted" style={{ fontSize: 14 }}>{part.text}</Text>
               )}
             </Text>
-            <Text {...COMPACT_TEXT} className="font-bold" style={{ color: BRAND, fontSize: 14 }}>
+            <Text {...COMPACT_TEXT} className="font-bold" style={{ color: tc('#ffffff'), fontSize: 14 }}>
               {percent}%
             </Text>
           </View>

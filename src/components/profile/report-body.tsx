@@ -10,7 +10,6 @@ import { CONTEXT_LABEL_KEY, MEASURE_SPEC, readingText, type Measure, type Report
 import { useLanguage, useT } from '@/providers/language-provider';
 import { tc } from '@/lib/theme';
 
-const BRAND = tc('#3ddc68');
 const TRACK = tc('rgba(255,255,255,0.1)');
 const HAIRLINE = tc('rgba(255,255,255,0.08)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
@@ -40,7 +39,7 @@ function Figure({ label, value, note, accent, third }: { label: string; value: s
       <Text {...COMPACT_TEXT} className="text-muted" style={{ fontSize: 12, lineHeight: 17 }}>
         {label}
       </Text>
-      <DisplayText {...COMPACT_TEXT} style={{ fontSize: 24, lineHeight: 30, marginTop: 2, color: accent ? BRAND : tc('#ffffff') }} numberOfLines={1} adjustsFontSizeToFit>
+      <DisplayText {...COMPACT_TEXT} style={{ fontSize: 24, lineHeight: 30, marginTop: 2, color: tc('#ffffff') }} numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </DisplayText>
       {note ? (
@@ -173,7 +172,7 @@ export function ReportBody({ report }: { report: Report }) {
               <Text {...COMPACT_TEXT} className="flex-1 font-bold text-white" style={{ fontSize: 14 }}>
                 {t('rep.toTarget')}
               </Text>
-              <DisplayText {...COMPACT_TEXT} className="text-right text-brand" style={{ fontSize: 22, lineHeight: 28, minWidth: 72 }} numberOfLines={1} adjustsFontSizeToFit>
+              <DisplayText {...COMPACT_TEXT} className="text-right text-white" style={{ fontSize: 22, lineHeight: 28, minWidth: 72 }} numberOfLines={1} adjustsFontSizeToFit>
                 {`${w.percent}%`}
               </DisplayText>
             </View>

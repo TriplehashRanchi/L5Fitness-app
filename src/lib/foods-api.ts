@@ -96,4 +96,5 @@ export function estimatePlate(foods: Map<string, Food>, items: PlateItem[]): Ran
 
 export type Suggestion = { foodId: string; slug: string; name: string; portionId: string; count: number; confidence: 'high' | 'medium' | 'low' };
 export const suggestFromPhoto = (uploadId: string) =>
-  api<{ suggestions: Suggestion[] }>('/meals/suggest', { method: 'POST', body: { uploadId }, timeoutMs: 60_000 });
+  // seen: foods in the photo that are not in the food list (in the member's language); older servers leave it out.
+  api<{ suggestions: Suggestion[]; seen?: string[] }>('/meals/suggest', { method: 'POST', body: { uploadId }, timeoutMs: 60_000 });

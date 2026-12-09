@@ -208,7 +208,7 @@ export function FoodPicker({
 
       {items.length ? (
         <View style={{ marginTop: 14, padding: 14, borderRadius: 20, backgroundColor: tc('rgba(61,220,104,0.1)') }}>
-          <Text {...COMPACT_TEXT} accessibilityRole="summary" className="font-black" style={{ color: BRAND, fontSize: 18 }}>
+          <Text {...COMPACT_TEXT} accessibilityRole="summary" className="font-black" style={{ color: tc('#ffffff'), fontSize: 18 }}>
             {t('meal.estimate', { min: total.kcalMin, max: total.kcalMax })}
           </Text>
           <Text {...COMPACT_TEXT} className="text-white" style={{ fontSize: 14, marginTop: 2 }}>

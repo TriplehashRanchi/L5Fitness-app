@@ -26,7 +26,7 @@ export function WorkoutTick({ done, busy, title, onPress }: { done: boolean; bus
       className="mt-3 flex-row items-center gap-3 rounded-2xl active:opacity-70"
       style={{ minHeight: 50, paddingHorizontal: 12, backgroundColor: done ? tc('rgba(61,220,104,0.12)') : tc('rgba(255,255,255,0.06)'), opacity: busy ? 0.6 : 1 }}>
       <CheckDot done={done} />
-      <Text {...COMPACT_TEXT} className={`flex-1 text-base font-bold ${done ? 'text-brand' : 'text-white'}`} numberOfLines={1}>
+      <Text {...COMPACT_TEXT} className={`flex-1 text-base font-bold ${done ? 'text-white' : 'text-white'}`} numberOfLines={1}>
         {done ? t('hm.done') : t('hm.markWorkoutDone')}
       </Text>
     </Pressable>
@@ -96,7 +96,7 @@ export function WorkoutBlock({
             accessibilityState={{ expanded: open }}
             accessibilityLabel={open ? t('hm.hideExercises') : t('hm.viewExercises')}
             className="min-h-11 flex-row items-center gap-1.5 active:opacity-60">
-            <Text {...COMPACT_TEXT} className="text-sm font-bold text-brand">
+            <Text {...COMPACT_TEXT} className="text-sm font-bold text-white">
               {open ? t('hm.hide') : t('hm.exercises')}
             </Text>
             <SymbolView

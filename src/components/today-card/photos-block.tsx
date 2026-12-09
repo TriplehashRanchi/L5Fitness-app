@@ -34,7 +34,7 @@ export function PhotosBlock({ meals, onAdd }: { meals: Meal[]; onAdd: () => void
           </View>
         ))}
         {extra > 0 ? (
-          <Text {...COMPACT_TEXT} className="text-sm font-bold" style={{ color: BRAND }}>
+          <Text {...COMPACT_TEXT} className="text-sm font-bold" style={{ color: tc('#ffffff') }}>
             +{extra}
           </Text>
         ) : null}
@@ -46,7 +46,7 @@ export function PhotosBlock({ meals, onAdd }: { meals: Meal[]; onAdd: () => void
           style={{ height: THUMB, minWidth: THUMB, paddingHorizontal: count === 0 ? 16 : 0, borderWidth: 1.5, borderStyle: 'dashed', borderColor: tc('rgba(61,220,104,0.5)') }}>
           <SymbolView name={count === 0 ? CAMERA : { ios: 'plus', android: 'add', web: 'add' }} tintColor={BRAND} size={17} />
           {count === 0 ? (
-            <Text {...COMPACT_TEXT} className="text-sm font-bold text-brand">
+            <Text {...COMPACT_TEXT} className="text-sm font-bold text-white">
               {t('hm.addPhoto')}
             </Text>
           ) : null}

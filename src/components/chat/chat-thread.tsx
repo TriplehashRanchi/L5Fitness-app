@@ -572,7 +572,7 @@ export function ChatThread({
                   ) : null}
                   <View className={`flex-1 ${item.mine ? 'items-end' : 'items-start'}`}>
                     {group && !item.mine && startsRun ? (
-                      <Text {...COMPACT_TEXT} numberOfLines={1} className="mb-1 text-xs font-bold" style={{ marginHorizontal: 6, color: item.from === 'member' ? MUTED : BRAND }}>
+                      <Text {...COMPACT_TEXT} numberOfLines={1} className="mb-1 text-xs font-bold" style={{ marginHorizontal: 6, color: item.from === 'member' ? MUTED : tc('#ffffff') }}>
                         {senderName(item)}
                       </Text>
                     ) : null}
@@ -607,7 +607,7 @@ export function ChatThread({
                     ) : endsRun ? (
                       <Text {...COMPACT_TEXT} className="mt-1 text-[11px] text-muted" style={{ marginHorizontal: 6 }}>
                         {item.state === 'waiting' ? t('care.chatWaiting') : item.state === 'sending' ? t('care.chatSending') : formatTime(new Date(item.createdAt), format)}
-                        {item.mine && !item.state && !group ? <Text style={{ color: seen ? BRAND : MUTED, fontWeight: seen ? '700' : '400' }}>{` · ${seen ? t('care.chatSeen') : t('care.chatSent')}`}</Text> : null}
+                        {item.mine && !item.state && !group ? <Text style={{ color: seen ? tc('#ffffff') : MUTED, fontWeight: seen ? '700' : '400' }}>{` · ${seen ? t('care.chatSeen') : t('care.chatSent')}`}</Text> : null}
                       </Text>
                     ) : null}
                   </View>

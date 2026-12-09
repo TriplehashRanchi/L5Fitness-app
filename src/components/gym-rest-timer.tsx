@@ -121,13 +121,13 @@ export function GymRestTimer() {
               {isRunning ? (
                 <View className="flex-row items-center gap-1 rounded-full bg-brand-a15 px-2 py-0.5">
                   <View className="h-1.5 w-1.5 rounded-full bg-brand" />
-                  <Text {...COMPACT_TEXT} className="text-[10px] font-semibold text-brand">
+                  <Text {...COMPACT_TEXT} className="text-[10px] font-semibold text-white">
                     {t('act.active')}
                   </Text>
                 </View>
               ) : isDone ? (
                 <View className="flex-row items-center gap-1 rounded-full bg-brand-a15 px-2 py-0.5">
-                  <Text {...COMPACT_TEXT} className="text-[10px] font-semibold text-brand">
+                  <Text {...COMPACT_TEXT} className="text-[10px] font-semibold text-white">
                     {t('act.complete')}
                   </Text>
                 </View>
@@ -165,7 +165,7 @@ export function GymRestTimer() {
             <DisplayText
               {...COMPACT_TEXT}
               style={{ fontSize: 44, lineHeight: 48 }}
-              className={`font-black tracking-tight ${isDone ? 'text-brand' : isRunning ? 'text-brand' : 'text-white'}`}>
+              className={`font-black tracking-tight ${isDone ? 'text-white' : isRunning ? 'text-white' : 'text-white'}`}>
               {timeDisplay}
             </DisplayText>
             <Text {...COMPACT_TEXT} className="mt-1 text-xs text-muted">
@@ -198,7 +198,7 @@ export function GymRestTimer() {
                     {...COMPACT_TEXT}
                     numberOfLines={1}
                     adjustsFontSizeToFit
-                    className={`text-xs font-bold ${selected ? 'text-brand' : 'text-muted'}`}>
+                    className={`text-xs font-bold ${selected ? 'text-white' : 'text-muted'}`}>
                     {t('act.secondsShort', { n: secs })}
                   </Text>
                 </Pressable>
@@ -262,7 +262,7 @@ export function GymRestTimer() {
                 accessibilityRole="button"
                 accessibilityLabel={t('act.secondsA11y', { n: s })}
                 className="rounded-lg bg-card-2 px-3 py-1.5 active:opacity-70">
-                <Text {...COMPACT_TEXT} className="text-xs font-semibold text-brand">
+                <Text {...COMPACT_TEXT} className="text-xs font-semibold text-white">
                   {t('act.secondsShort', { n: s })}
                 </Text>
               </Pressable>
@@ -272,7 +272,7 @@ export function GymRestTimer() {
             onPress={() => setIsExpanded(true)}
             accessibilityRole="button"
             className="flex-row items-center gap-1.5 rounded-full bg-brand-a10 px-3 py-1.5 active:opacity-70">
-            <Text {...COMPACT_TEXT} className="text-xs font-bold text-brand">
+            <Text {...COMPACT_TEXT} className="text-xs font-bold text-white">
               {t('act.openTimer')}
             </Text>
             <SymbolView

@@ -138,7 +138,7 @@ function Row({
         )}
         <View className="flex-1">
           <View className="flex-row items-center" style={{ gap: 8 }}>
-            <Text {...COMPACT_TEXT} numberOfLines={1} className="flex-1 font-bold" style={{ fontSize: 12, color: colour }}>
+            <Text {...COMPACT_TEXT} numberOfLines={1} className="flex-1 font-bold" style={{ fontSize: 12, color: colour === BRAND ? tc('#ffffff') : colour }}>
               {sender}
             </Text>
             <Text {...COMPACT_TEXT} style={{ fontSize: 12, color: MUTED }}>
@@ -197,7 +197,7 @@ function Chip({ label, count, on, onPress }: { label: string; count?: number; on
       className="flex-row items-center rounded-full active:opacity-70"
       style={{ height: 36, paddingHorizontal: 14, gap: 6, backgroundColor: on ? tc('rgba(61,220,104,0.12)') : CARD2, borderWidth: 1, borderColor: on ? BRAND : "transparent" }}
     >
-      <Text {...COMPACT_TEXT} className="font-semibold" style={{ fontSize: 13, color: on ? BRAND : tc('#ffffff') }}>
+      <Text {...COMPACT_TEXT} className="font-semibold" style={{ fontSize: 13, color: on ? tc('#ffffff') : tc('#ffffff') }}>
         {label}
       </Text>
       {count ? (
@@ -425,7 +425,7 @@ function Inbox({ onClose }: { onClose: () => void }) {
         {unreadAll > 0 ? (
           <Pressable onPress={readAll} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("care.notifMarkAllA11y")} className="flex-row items-center active:opacity-60" style={{ gap: 5 }}>
             <SymbolView name={{ ios: "checkmark", android: "check", web: "check" }} tintColor={BRAND} size={13} weight="bold" />
-            <Text {...COMPACT_TEXT} className="font-bold text-brand" style={{ fontSize: 13 }}>
+            <Text {...COMPACT_TEXT} className="font-bold text-white" style={{ fontSize: 13 }}>
               {t("care.notifMarkAll")}
             </Text>
           </Pressable>
@@ -462,7 +462,7 @@ function Inbox({ onClose }: { onClose: () => void }) {
                 {t("care.notifPlanDone", { done: plan.done, total: plan.total })}
               </Text>
             </View>
-            <Text {...COMPACT_TEXT} className="font-bold text-brand" style={{ fontSize: 14 }}>
+            <Text {...COMPACT_TEXT} className="font-bold text-white" style={{ fontSize: 14 }}>
               {t("care.notifOpen")}
             </Text>
           </Pressable>
@@ -538,7 +538,7 @@ function Inbox({ onClose }: { onClose: () => void }) {
                 {loadingMore ? (
                   <ActivityIndicator color={BRAND} />
                 ) : (
-                  <Text {...COMPACT_TEXT} className="font-bold text-brand" style={{ fontSize: 13 }}>
+                  <Text {...COMPACT_TEXT} className="font-bold text-white" style={{ fontSize: 13 }}>
                     {t("care.notifOlder")}
                   </Text>
                 )}

@@ -62,7 +62,7 @@ export function ClientTrainingEditor({ memberId, day }: { memberId: string; day:
   return <View className="mx-5 mt-5 rounded-3xl border border-white-a10 bg-card p-5">
     <Text className="text-lg font-bold text-white">{t('care.trainTitle')}</Text>
     <Text className="mt-1 text-xs text-muted">{t('care.trainOnlyMember', { day })}</Text>
-    {notice ? <Text accessibilityRole="alert" className="mt-3 text-sm text-brand">{notice}</Text> : null}
+    {notice ? <Text accessibilityRole="alert" className="mt-3 text-sm text-white">{notice}</Text> : null}
     {loading ? <ActivityIndicator color={tc('#3ddc68')} className="my-5" /> : loaded ? <View className="mt-4 gap-4">
       {[
         { label: t('care.trainWorkoutTitle'), value: title, change: setTitle, max: 80, numeric: false, multiline: false },

@@ -233,7 +233,7 @@ export default function MeasuresScreen() {
                   {dayLabel(m.day, today, format.locale)}
                 </Text>
                 <View className="rounded-full px-2.5 py-0.5" style={{ backgroundColor: m.verified ? tc('rgba(61,220,104,0.15)') : tc('rgba(255,255,255,0.08)') }}>
-                  <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 11, color: m.verified ? BRAND : tc('#c4d0c8') }}>
+                  <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 11, color: m.verified ? tc('#ffffff') : tc('#c4d0c8') }}>
                     {m.edited ? t('care.measureEdited', { origin: t(ORIGIN_LABEL_KEY[m.origin]) }) : t(ORIGIN_LABEL_KEY[m.origin])}
                   </Text>
                 </View>

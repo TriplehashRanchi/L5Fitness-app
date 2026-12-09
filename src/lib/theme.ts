@@ -36,13 +36,13 @@ const BRAND_DARK: Record<ThemeAccent, [string, string]> = {
   rose: ['#ff6b9a', '#e94c80'],
   lime: ['#b5f23d', '#8fd11f'],
 };
-/** Accent on a white page: deeper, so it reads on white. Text on a filled accent button is white. */
+/** Accent on a white page: deep enough for white button text (contrast 4+). Text on a filled accent button is white. */
 const BRAND_LIGHT: Record<ThemeAccent, [string, string]> = {
-  green: ['#16a34a', '#15803d'],
-  orange: ['#ea580c', '#c2410c'],
+  green: ['#15803d', '#166534'],
+  orange: ['#dc4a0c', '#c2410c'],
   purple: ['#7c3aed', '#6d28d9'],
   indigo: ['#4f46e5', '#4338ca'],
-  teal: ['#0d9488', '#0f766e'],
+  teal: ['#0f766e', '#115e59'],
   rose: ['#db2777', '#be185d'],
   lime: ['#4d7c0f', '#3f6212'],
 };
@@ -97,8 +97,8 @@ export function lookColours(look: Look) {
     page: look.mode === 'dark' ? '#050a07' : look.mode === 'grey' ? GREY_PAGE[look.accent] : WHITE_PAGE[look.accent],
     card: look.mode === 'dark' ? '#000000' : look.mode === 'grey' ? '#2a2c2b' : '#ffffff',
     text: light ? '#0b0f0d' : '#ffffff',
-    muted: light ? '#5f6a64' : '#8f9a94',
-    line: light ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)',
+    muted: light ? '#57534f' : '#8f9a94',
+    line: light ? 'rgba(0,0,0,0.14)' : 'rgba(255,255,255,0.1)',
     brand: accentColour(look.accent, look.mode),
     onBrand: light ? '#ffffff' : '#050a07',
   };
@@ -136,6 +136,26 @@ function hslToRgb(h: number, s: number, l: number): RGB {
 }
 
 const INK: RGB = [5, 10, 7];
+
+/**
+ * Colours with a meaning that would look like the accent: they move to another colour in that look.
+ * Orange accent: meals (orange) become pink, and alerts (orange-red) become red. Purple accent: weight
+ * (violet) becomes pink.
+ */
+const CLASH: Partial<Record<ThemeAccent, [RGB, RGB][]>> = {
+  orange: [[[251, 146, 60], [244, 114, 182]], [[255, 107, 53], [255, 90, 79]]],
+  purple: [[[167, 139, 250], [244, 114, 182]]],
+};
+
+/** Relative luminance (WCAG) and the contrast of two colours. */
+function luminance(rgb: RGB) {
+  const [r, g, b] = rgb.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(a: RGB, b: RGB) {
+  const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+}
 const same = (a: RGB, b: RGB) => a.every((v, i) => Math.round(v) === b[i]);
 
 /** Swap green for the accent; leave other hues alone. */
@@ -150,21 +170,46 @@ function swapAccent(rgb: RGB): { rgb: RGB; isBrand: boolean } {
   return { rgb: hslToRgb(bh, s2, l), isBrand: false };
 }
 
-/** White background: mirror neutrals (black <-> white), deepen bright colours. */
+/**
+ * White background: dark surfaces become clean white cards (a touch lighter than the page), light text
+ * and greys become dark, neutral greys strong enough to read on white; bright colours get a little deeper.
+ */
 function toLight(rgb: RGB, hasAlpha: boolean): RGB {
   if (same(rgb, INK)) return hexToRgb(WHITE_PAGE[LOOK.accent]);
   if (hasAlpha && same(rgb, [0, 0, 0])) return rgb; // shadows and dimming stay dark
   const [h, s, l] = rgbToHsl(rgb);
   if (s < 0.22 || l < 0.12 || (l > 0.9 && s < 0.6)) {
-    const l2 = 0.035 + (1 - l) * 0.935;
-    return hslToRgb(h, Math.min(s, 0.12), l2);
+    // Surfaces (cards, sheets, tiles): white, so they stand out from the light grey page.
+    if (l < 0.2 && !hasAlpha) return hslToRgb(h, Math.min(s, 0.08), 1 - l * 0.25);
+    // Text, icons and lines: white → near black; the dark app's grey text → a readable mid grey.
+    // Kept neutral (no accent tint), which reads cleaner on white.
+    const l2 = Math.max(0.05, 0.06 + (1 - l) * 0.62);
+    return hslToRgb(h, Math.min(s, 0.05), l2);
   }
-  const lum = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
-  if (lum > 140) {
-    const k = 140 / lum;
-    return [rgb[0] * k, rgb[1] * k, rgb[2] * k];
+  // A colour (water blue, meals, steps yellow, red…): deep enough to read on the white page (contrast 4).
+  // See-through tints are backgrounds: only toned down a little.
+  if (hasAlpha) {
+    const lum = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    return lum > 140 ? (rgb.map((v) => v * (140 / lum)) as RGB) : rgb;
   }
-  return rgb;
+  const page = hexToRgb(WHITE_PAGE[LOOK.accent]);
+  let out = rgb;
+  for (let k = 1; k > 0.3 && contrast(out, page) < 4; k -= 0.03) {
+    const [h2, s2, l2] = rgbToHsl(rgb);
+    out = hslToRgb(h2, s2 * (0.7 + 0.3 * k), l2 * k); // less vivid as it gets deeper, so it stays soft
+  }
+  return out;
+}
+
+/**
+ * White background: see-through white (soft fills, lines, faded text) turns into see-through black,
+ * which shows much less on white than white does on black, so it gets stronger.
+ */
+function lightAlpha(rgb: RGB, alpha: number): number {
+  if (LOOK.mode !== 'light') return alpha;
+  const [, s, l] = rgbToHsl(rgb);
+  if (!(l > 0.9 && s < 0.6)) return alpha;
+  return alpha <= 0.3 ? Math.min(0.36, alpha * 1.5 + 0.01) : Math.min(1, alpha + 0.15);
 }
 
 /** Grey background: the page becomes dark grey, near-black cards a little lighter. */
@@ -172,6 +217,8 @@ function toGrey(rgb: RGB, hasAlpha: boolean): RGB {
   if (same(rgb, INK)) return hexToRgb(GREY_PAGE[LOOK.accent]);
   if (hasAlpha) return rgb;
   const [h, s, l] = rgbToHsl(rgb);
+  // Grey text on the grey page and its cards: a little lighter so it still reads.
+  if (s < 0.22 && l >= 0.3 && l <= 0.75) return hslToRgb(h, s, l + 0.08);
   if (l >= 0.16) return rgb;
   return hslToRgb(h, Math.min(s, 0.2), 0.165 + l * 0.6); // keep a hint of a tinted card's colour
 }
@@ -184,6 +231,8 @@ function convert(rgb: RGB, hasAlpha: boolean): RGB {
     if (LOOK.mode === 'light') return hexToRgb(WHITE_PAGE[LOOK.accent]);
     return rgb;
   }
+  const moved = CLASH[LOOK.accent]?.find(([from]) => same(rgb, from));
+  if (moved) rgb = moved[1];
   const swapped = swapAccent(rgb);
   if (swapped.isBrand) return swapped.rgb;
   if (LOOK.mode === 'light') return toLight(swapped.rgb, hasAlpha);
@@ -207,13 +256,17 @@ export function tc(colour: string): string {
   if ((m = c.match(/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i))) {
     let v = m[1];
     if (v.length === 3) v = v.split('').map((x) => x + x).join('');
-    const alpha = v.length === 8 ? v.slice(6) : '';
-    const [r, g, b] = convert(hexToRgb(v.slice(0, 6)), alpha !== '');
+    const src = hexToRgb(v.slice(0, 6));
+    let alpha = v.length === 8 ? v.slice(6) : '';
+    const [r, g, b] = convert(src, alpha !== '');
+    if (alpha) alpha = toHex2(lightAlpha(src, parseInt(alpha, 16) / 255) * 255);
     out = `#${toHex2(r)}${toHex2(g)}${toHex2(b)}${alpha}`;
   } else if ((m = c.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+%?)\s*)?\)$/i))) {
-    const [r, g, b] = convert([+m[1], +m[2], +m[3]], m[4] !== undefined);
-    out = m[4] !== undefined
-      ? `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${m[4]})`
+    const src: RGB = [+m[1], +m[2], +m[3]];
+    const [r, g, b] = convert(src, m[4] !== undefined);
+    const a = m[4] === undefined ? '' : m[4].endsWith('%') ? Number(m[4].slice(0, -1)) / 100 : Number(m[4]);
+    out = a !== ''
+      ? `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${Math.round(lightAlpha(src, a) * 1000) / 1000})`
       : `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
   }
   cache.set(colour, out);

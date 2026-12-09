@@ -192,7 +192,7 @@ export default function ExploreScreen() {
                   <Text className="mt-0.5 text-xs text-muted" numberOfLines={1}>
                     {[t('acc.minutes', { n: w.durationMin }), w.focus].filter(Boolean).join(' · ')}
                   </Text>
-                  <Text maxFontSizeMultiplier={1.3} className={`mt-1.5 text-[11px] font-bold uppercase text-brand ${language === 'en' ? 'tracking-wider' : ''}`}>
+                  <Text maxFontSizeMultiplier={1.3} className={`mt-1.5 text-[11px] font-bold uppercase text-white ${language === 'en' ? 'tracking-wider' : ''}`}>
                     {t(LEVEL_LABEL_KEY[w.level])}
                   </Text>
                 </View>

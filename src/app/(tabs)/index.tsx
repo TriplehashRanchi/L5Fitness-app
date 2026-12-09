@@ -344,7 +344,7 @@ export default function HomeScreen() {
               <Text className="font-bold text-white" style={{ fontSize: 15 }}>{t('home.checkinTitle')}</Text>
               <Text className="text-muted" style={{ fontSize: 12 }}>{t('home.checkinSub')}</Text>
             </View>
-            <Text className="font-bold" style={{ color: BRAND, fontSize: 14 }}>{t('home.start')}</Text>
+            <Text className="font-bold" style={{ color: tc('#ffffff'), fontSize: 14 }}>{t('home.start')}</Text>
           </Pressable>
         ) : null}
 

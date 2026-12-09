@@ -59,7 +59,7 @@ export function WeekPicker({
                 {formatWeekday(d, locale, 'narrow')}
               </Text>
               <View style={{ width: 42, height: 42, borderRadius: 21 }} className={`items-center justify-center ${isSel ? 'bg-brand' : ''}`}>
-                <Text {...COMPACT_TEXT} className={`text-base font-bold ${isSel ? 'text-ink' : isToday ? 'text-brand' : 'text-muted'}`}>
+                <Text {...COMPACT_TEXT} className={`text-base font-bold ${isSel ? 'text-ink' : isToday ? 'text-white' : 'text-muted'}`}>
                   {d.day}
                 </Text>
               </View>
