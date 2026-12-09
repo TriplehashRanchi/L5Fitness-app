@@ -22,7 +22,7 @@ import { playDrinkSound, playUndoSound } from '@/lib/sounds';
 import { formatWater, waterPercent } from '@/lib/water';
 import { useLanguage, useT } from '@/providers/language-provider';
 import { useProfile } from '@/providers/profile-provider';
-import { tc } from '@/lib/theme';
+import { tc, IS_LIGHT } from '@/lib/theme';
 
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.2 } as const;
 const WATER = tc('#38e1f5');
@@ -372,7 +372,8 @@ export function BodyHero({
           maxWidth={card - SIDE * 2 + 24}
           sex={profile?.sex}
           fill={waterPct / 100}
-          color={WATER}
+          // The water's surface, in the colour of the body pictures' water (a clearer blue on the white background's glass body).
+          color={IS_LIGHT ? '#3fcbe8' : '#38e1f5'}
           height={avatarHeight}
           label={t(bmiValue ? 'act.avatarBmiA11y' : 'act.avatarA11y', { percent: waterPct, bmi: bmiValue ?? '' })}
         />

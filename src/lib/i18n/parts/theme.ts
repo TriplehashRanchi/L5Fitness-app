@@ -27,7 +27,7 @@ const en = {
   'th.sampleButton': "Add meal",
   'th.inUse': "In use",
   'th.apply': "Apply",
-  'th.restartNote': "The app restarts to use the new theme.",
+  'th.restartNote': "The screen refreshes in the new theme.",
   'th.saveFailed': "Could not save the theme. Please try again.",
 };
 
@@ -55,7 +55,7 @@ const ml = {
   'th.sampleButton': "ഭക്ഷണം ചേർക്കുക",
   'th.inUse': "ഉപയോഗത്തിൽ",
   'th.apply': "പ്രയോഗിക്കുക",
-  'th.restartNote': "പുതിയ തീം ഉപയോഗിക്കാൻ ആപ്പ് വീണ്ടും തുടങ്ങും.",
+  'th.restartNote': "പുതിയ തീമിൽ സ്ക്രീൻ പുതുക്കും.",
   'th.saveFailed': "തീം സേവ് ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
 } satisfies Same;
 
@@ -81,7 +81,7 @@ const ta = {
   'th.sampleButton': "உணவைச் சேர்",
   'th.inUse': "பயன்பாட்டில்",
   'th.apply': "பயன்படுத்து",
-  'th.restartNote': "புதிய தீமைப் பயன்படுத்த ஆப் மீண்டும் தொடங்கும்.",
+  'th.restartNote': "புதிய தீமில் திரை புதுப்பிக்கப்படும்.",
   'th.saveFailed': "தீமைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
 } satisfies Same;
 
@@ -107,7 +107,7 @@ const kn = {
   'th.sampleButton': "ಊಟ ಸೇರಿಸಿ",
   'th.inUse': "ಬಳಕೆಯಲ್ಲಿದೆ",
   'th.apply': "ಅನ್ವಯಿಸಿ",
-  'th.restartNote': "ಹೊಸ ಥೀಮ್ ಬಳಸಲು ಆ್ಯಪ್ ಮತ್ತೆ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ.",
+  'th.restartNote': "ಹೊಸ ಥೀಮ್‌ನಲ್ಲಿ ಪರದೆ ರಿಫ್ರೆಶ್ ಆಗುತ್ತದೆ.",
   'th.saveFailed': "ಥೀಮ್ ಉಳಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
 } satisfies Same;
 
@@ -133,7 +133,7 @@ const te = {
   'th.sampleButton': "భోజనం జోడించండి",
   'th.inUse': "వాడుకలో ఉంది",
   'th.apply': "వర్తింపజేయండి",
-  'th.restartNote': "కొత్త థీమ్ వాడటానికి యాప్ మళ్లీ ప్రారంభమవుతుంది.",
+  'th.restartNote': "కొత్త థీమ్‌లో స్క్రీన్ రిఫ్రెష్ అవుతుంది.",
   'th.saveFailed': "థీమ్ సేవ్ కాలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.",
 } satisfies Same;
 

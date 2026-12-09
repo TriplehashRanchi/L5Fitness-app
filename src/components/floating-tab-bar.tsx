@@ -5,13 +5,15 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { blobPath } from '@/lib/blob-path';
 import { useT } from '@/providers/language-provider';
 import { useProfile } from '@/providers/profile-provider';
-import { tc } from '@/lib/theme';
+import { IS_LIGHT, tc } from '@/lib/theme';
 
 const BRAND = tc('#3ddc68');
 const INK = tc('#050a07');
-const PILL_BG = tc('#ffffff');
-const BUTTON_BG = tc('#e9ebea');
-const ICON = tc('#1c241f');
+// On the black and grey backgrounds the bar is a light pill. On white it stays white (not turned dark),
+// lifted off the page by a soft shadow and a hairline edge, with light grey beads.
+const PILL_BG = IS_LIGHT ? '#ffffff' : tc('#ffffff');
+const BUTTON_BG = IS_LIGHT ? '#f1f1f2' : tc('#e9ebea');
+const ICON = IS_LIGHT ? '#3b3b3d' : tc('#1c241f');
 
 const ICON_SIZE = 24;
 const STROKE = 1.7;
@@ -66,8 +68,14 @@ export function FloatingTabBar({ state, emitter, navigateToTab, insets }: Bottom
       pointerEvents="box-none"
       style={{ position: 'absolute', left: 0, right: 0, bottom: Math.max(insets.bottom, 12), alignItems: 'center' }}>
       <View accessibilityRole="tablist" style={{ width, height: R * 2 }}>
+        {IS_LIGHT ? (
+          // A soft shadow: the same shape, a little lower, faint.
+          <Svg width={width} height={R * 2 + 6} style={{ position: 'absolute', top: 4 }} pointerEvents="none">
+            <Path d={blobPath(n, R, STEP, WAIST)} fill="rgba(0,0,0,0.07)" />
+          </Svg>
+        ) : null}
         <Svg width={width} height={R * 2} style={{ position: 'absolute' }} pointerEvents="none">
-          <Path d={blobPath(n, R, STEP, WAIST)} fill={PILL_BG} />
+          <Path d={blobPath(n, R, STEP, WAIST)} fill={PILL_BG} stroke={IS_LIGHT ? 'rgba(0,0,0,0.08)' : undefined} strokeWidth={IS_LIGHT ? 1 : 0} />
         </Svg>
         {routes.map((route, i) => {
           const focused = state.routes[state.index]?.key === route.key;

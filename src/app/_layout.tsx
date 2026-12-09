@@ -2,21 +2,25 @@ import '@/global.css';
 
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { NotificationsPanel } from '@/components/notifications-panel';
 import { SplashOverlay } from '@/components/splash-overlay';
+import { ThemeFadeIn } from '@/components/theme-switch';
 import { checkPendingPhoto } from '@/lib/pending-photo';
 import { AuthProvider, useAuth } from '@/providers/auth-provider';
 import { LanguageProvider, useT } from '@/providers/language-provider';
 import { NotificationsProvider } from '@/providers/notifications-provider';
 import { OutboxProvider } from '@/providers/outbox-provider';
 import { ProfileProvider, useProfile } from '@/providers/profile-provider';
-import { applyThemeToStyles, LOOK, tc } from '@/lib/theme';
+import { applyThemeToStyles, JUST_SWITCHED, LOOK, tc } from '@/lib/theme';
 
 // The member's theme (background + colour): fill the colour classes right after global.css is loaded.
 applyThemeToStyles();
+// The window behind every screen (and behind the status bar on Android) in the page colour of the look.
+void SystemUI.setBackgroundColorAsync(tc('#050a07')).catch(() => {});
 
 // Keep the native splash up until we know which screen to show (no flash of the wrong screen).
 SplashScreen.preventAutoHideAsync();
@@ -66,6 +70,18 @@ function PendingPhoto() {
     void checkPendingPhoto().then((found) => {
       if (found && pathname !== '/add-meal') router.push('/add-meal');
     });
+    // Once, when the app has started.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return null;
+}
+
+/** After the restart that applied a new look, the member is put back on the Theme page (over Settings). */
+function BackToTheme() {
+  const router = useRouter();
+  useEffect(() => {
+    router.push('/settings');
+    router.push('/theme');
     // Once, when the app has started.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -136,7 +152,9 @@ function RootNavigator() {
       )}
       {loggedIn && status === 'ready' ? <NotificationsPanel /> : null}
       {loggedIn && status === 'ready' ? <PendingPhoto /> : null}
-      <SplashOverlay />
+      {loggedIn && status === 'ready' && JUST_SWITCHED ? <BackToTheme /> : null}
+      {/* Right after a new look was applied: a quick fade from the new colour instead of the intro. */}
+      {JUST_SWITCHED ? <ThemeFadeIn /> : <SplashOverlay />}
     </ThemeProvider>
   );
 }

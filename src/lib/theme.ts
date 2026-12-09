@@ -13,6 +13,7 @@
  */
 import { reloadAppAsync } from 'expo';
 import * as SecureStore from 'expo-secure-store';
+import * as SystemUI from 'expo-system-ui';
 import { Platform } from 'react-native';
 import { Uniwind } from 'uniwind';
 
@@ -25,6 +26,8 @@ export const THEME_ACCENTS: ThemeAccent[] = ['green', 'orange', 'purple', 'indig
 export const DEFAULT_LOOK: Look = { mode: 'dark', accent: 'orange' };
 
 const KEY = 'l5.look';
+/** Set just before the restart that applies a new look, so the app comes back quietly (see JUST_SWITCHED). */
+const SWITCH_KEY = 'l5.lookSwitched';
 
 /** Accent on a black or grey page: [brand, brand dark]. Text on a filled accent button is dark. */
 const BRAND_DARK: Record<ThemeAccent, [string, string]> = {
@@ -76,11 +79,35 @@ function readLook(): Look {
 /** The look this run of the app uses. Fixed until the app restarts. */
 export const LOOK: Look = readLook();
 
+/**
+ * True when this start is the restart right after the member applied a new look: the app then skips its
+ * intro, fades in from the new page colour and goes back to the Theme page, so it feels like a quick blip.
+ */
+export const JUST_SWITCHED: boolean = (() => {
+  try {
+    const at = Number(Platform.OS === 'web' ? globalThis.localStorage?.getItem(SWITCH_KEY) : SecureStore.getItem(SWITCH_KEY));
+    if (!at) return false;
+    if (Platform.OS === 'web') globalThis.localStorage?.removeItem(SWITCH_KEY);
+    else void SecureStore.deleteItemAsync(SWITCH_KEY);
+    return Date.now() - at < 60_000;
+  } catch {
+    return false;
+  }
+})();
+
 /** Save a new look and restart the app so every screen uses it. */
 export async function setLook(look: Look): Promise<void> {
   const raw = JSON.stringify(look);
-  if (Platform.OS === 'web') globalThis.localStorage?.setItem(KEY, raw);
-  else await SecureStore.setItemAsync(KEY, raw);
+  const at = String(Date.now());
+  if (Platform.OS === 'web') {
+    globalThis.localStorage?.setItem(KEY, raw);
+    globalThis.localStorage?.setItem(SWITCH_KEY, at);
+  } else {
+    await SecureStore.setItemAsync(KEY, raw);
+    await SecureStore.setItemAsync(SWITCH_KEY, at);
+    // The window behind the app in the new page colour, so the restart shows no black flash.
+    await SystemUI.setBackgroundColorAsync(lookColours(look).page).catch(() => {});
+  }
   if (Platform.OS === 'web') globalThis.location?.reload();
   else await reloadAppAsync('theme'); // i18n-ignore: a log reason, never shown
 }
@@ -103,6 +130,9 @@ export function lookColours(look: Look) {
     onBrand: light ? '#ffffff' : '#050a07',
   };
 }
+
+/** The white background is on. A few floating pieces (tab bar, meal bar, week arrows) use their own white look then. */
+export const IS_LIGHT = LOOK.mode === 'light';
 
 /** Status bar icons: dark on the white background, light otherwise. */
 export const STATUS_BAR: 'light' | 'dark' = LOOK.mode === 'light' ? 'dark' : 'light';
@@ -139,11 +169,11 @@ const INK: RGB = [5, 10, 7];
 
 /**
  * Colours with a meaning that would look like the accent: they move to another colour in that look.
- * Orange accent: meals (orange) become pink, and alerts (orange-red) become red. Purple accent: weight
+ * Orange accent: meals (orange) and calories burned (coral) become pink, and alerts (orange-red) become red. Purple accent: weight
  * (violet) becomes pink.
  */
 const CLASH: Partial<Record<ThemeAccent, [RGB, RGB][]>> = {
-  orange: [[[251, 146, 60], [244, 114, 182]], [[255, 107, 53], [255, 90, 79]]],
+  orange: [[[251, 146, 60], [244, 114, 182]], [[255, 122, 89], [244, 114, 182]], [[255, 107, 53], [255, 90, 79]]],
   purple: [[[167, 139, 250], [244, 114, 182]]],
 };
 
@@ -165,9 +195,15 @@ function swapAccent(rgb: RGB): { rgb: RGB; isBrand: boolean } {
   if (same(rgb, [36, 178, 76])) return { rgb: hexToRgb(pal[1]), isBrand: true };
   const [h, s, l] = rgbToHsl(rgb);
   if (LOOK.accent === 'green' || h < 100 || h > 170 || s <= 0.04) return { rgb, isBrand: false };
+  // The original design's greys and dark cards have a faint green tint. With another accent they become
+  // plain neutral greys, never tinted with the accent (an orange-tinted grey reads as brown/orange text).
+  if (s <= 0.3 || l < 0.2) return { rgb: hslToRgb(0, 0, l), isBrand: false };
   const [bh, bs] = rgbToHsl(hexToRgb(BRAND_DARK[LOOK.accent][0]));
   const s2 = s > 0.25 ? Math.min(1, s * (bs / 0.7)) : s; // vivid greens take the accent's strength, greys keep theirs
-  return { rgb: hslToRgb(bh, s2, l), isBrand: false };
+  // Deep greens (the dark end of button gradients) stay a rich shade of the accent: a very dark orange,
+  // rose or lime reads as brown or olive.
+  const l2 = l < 0.35 ? 0.3 + l * 0.4 : l;
+  return { rgb: hslToRgb(bh, s2, l2), isBrand: false };
 }
 
 /**
@@ -194,9 +230,13 @@ function toLight(rgb: RGB, hasAlpha: boolean): RGB {
   }
   const page = hexToRgb(WHITE_PAGE[LOOK.accent]);
   let out = rgb;
-  for (let k = 1; k > 0.3 && contrast(out, page) < 4; k -= 0.03) {
-    const [h2, s2, l2] = rgbToHsl(rgb);
-    out = hslToRgb(h2, s2 * (0.7 + 0.3 * k), l2 * k); // less vivid as it gets deeper, so it stays soft
+  const [h2, s2, l2] = rgbToHsl(rgb);
+  // Orange, amber and yellow turn brown or mustard when made dark: they keep full colour and stop at a
+  // rich mid tone (like a printed amber), which still reads on white for numbers and icons.
+  const warm = h2 >= 15 && h2 <= 65;
+  for (let k = 1; k > 0.3 && contrast(out, page) < (warm ? 3 : 4); k -= 0.03) {
+    if (warm && l2 * k < (h2 > 38 ? 0.3 : 0.42)) break; // yellow needs to go deeper than orange to read
+    out = warm ? hslToRgb(h2, Math.min(1, s2 * 1.05), l2 * k) : hslToRgb(h2, s2 * (0.7 + 0.3 * k), l2 * k); // others: less vivid as they deepen, so they stay soft
   }
   return out;
 }
@@ -240,6 +280,12 @@ function convert(rgb: RGB, hasAlpha: boolean): RGB {
   return swapped.rgb;
 }
 
+/**
+ * Black at 90% or more is a surface (the strip behind the status bar, a bar behind bottom buttons), not a
+ * shadow or a dimmed backdrop: it takes the look's colour like solid black does.
+ */
+const solidBlack = (rgb: RGB, alpha: number) => alpha >= 0.9 && same(rgb, [0, 0, 0]);
+
 const NAMED: Record<string, string> = { white: '#ffffff', black: '#000000' };
 const cache = new Map<string, string>();
 
@@ -258,13 +304,13 @@ export function tc(colour: string): string {
     if (v.length === 3) v = v.split('').map((x) => x + x).join('');
     const src = hexToRgb(v.slice(0, 6));
     let alpha = v.length === 8 ? v.slice(6) : '';
-    const [r, g, b] = convert(src, alpha !== '');
+    const [r, g, b] = convert(src, alpha !== '' && !solidBlack(src, parseInt(alpha, 16) / 255));
     if (alpha) alpha = toHex2(lightAlpha(src, parseInt(alpha, 16) / 255) * 255);
     out = `#${toHex2(r)}${toHex2(g)}${toHex2(b)}${alpha}`;
   } else if ((m = c.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+%?)\s*)?\)$/i))) {
     const src: RGB = [+m[1], +m[2], +m[3]];
-    const [r, g, b] = convert(src, m[4] !== undefined);
     const a = m[4] === undefined ? '' : m[4].endsWith('%') ? Number(m[4].slice(0, -1)) / 100 : Number(m[4]);
+    const [r, g, b] = convert(src, a !== '' && !solidBlack(src, a));
     out = a !== ''
       ? `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${Math.round(lightAlpha(src, a) * 1000) / 1000})`
       : `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;

@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DisplayText } from '@/components/display-text';
+import { ThemeFadeOut } from '@/components/theme-switch';
 import type { Key } from '@/lib/i18n';
 import {
   accentColour,
@@ -121,12 +122,19 @@ export default function ThemeScreen() {
   const [error, setError] = useState<string | null>(null);
   const changed = draft.mode !== LOOK.mode || draft.accent !== LOOK.accent;
 
-  const apply = async () => {
+  // Apply: the screen fades into the new page colour first, then the look is saved and the app restarts
+  // behind that colour (and comes back here), so it feels like a quick blip.
+  const [covering, setCovering] = useState(false);
+  const apply = () => {
     setBusy(true);
     setError(null);
+    setCovering(true);
+  };
+  const save = async () => {
     try {
       await setLook(draft); // saves, then restarts the app
     } catch {
+      setCovering(false);
       setError(t('th.saveFailed'));
       setBusy(false);
     }
@@ -251,6 +259,7 @@ export default function ThemeScreen() {
           )}
         </Pressable>
       </View>
+      {covering ? <ThemeFadeOut colour={lookColours(draft).page} onCovered={() => void save()} /> : null}
     </View>
   );
 }

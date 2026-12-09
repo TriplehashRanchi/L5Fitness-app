@@ -13,8 +13,8 @@ import Animated, {
 import Svg, { ClipPath, Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { BODY_ART } from '@/components/body-avatar-outline';
+import { IS_LIGHT } from '@/lib/theme';
 import type { Sex } from '@/lib/body';
-import { tc } from '@/lib/theme';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -47,6 +47,26 @@ const PICTURES = {
     obese: [require('@/assets/images/body-female-obese-empty.webp'), require('@/assets/images/body-female-obese-water.webp')],
   },
 } as const;
+
+/**
+ * The same bodies for the white background: "pearl glass" with clear blue water instead of the dark glowing
+ * hologram (made from the pictures above by scripts/body-avatar/light.py, so the outline still fits).
+ */
+const LIGHT_PICTURES = {
+  male: {
+    thin: [require('@/assets/images/body-male-thin-empty-light.webp'), require('@/assets/images/body-male-thin-water-light.webp')],
+    normal: [require('@/assets/images/body-male-normal-empty-light.webp'), require('@/assets/images/body-male-normal-water-light.webp')],
+    heavy: [require('@/assets/images/body-male-heavy-empty-light.webp'), require('@/assets/images/body-male-heavy-water-light.webp')],
+    obese: [require('@/assets/images/body-male-obese-empty-light.webp'), require('@/assets/images/body-male-obese-water-light.webp')],
+  },
+  female: {
+    thin: [require('@/assets/images/body-female-thin-empty-light.webp'), require('@/assets/images/body-female-thin-water-light.webp')],
+    normal: [require('@/assets/images/body-female-normal-empty-light.webp'), require('@/assets/images/body-female-normal-water-light.webp')],
+    heavy: [require('@/assets/images/body-female-heavy-empty-light.webp'), require('@/assets/images/body-female-heavy-water-light.webp')],
+    obese: [require('@/assets/images/body-female-obese-empty-light.webp'), require('@/assets/images/body-female-obese-water-light.webp')],
+  },
+} as const;
+const SHOWN = IS_LIGHT ? LIGHT_PICTURES : PICTURES;
 
 /**
  * Sizes are worked out on a reference canvas 1012 tall on which a body measures 926 from head to sole.
@@ -102,7 +122,7 @@ export function BodyAvatar({
   const who = sex === 'female' ? 'female' : 'male';
   const type = bodyType(bmi);
   const figure = BODY_ART[who][type];
-  const [emptyPicture, waterPicture] = PICTURES[who][type];
+  const [emptyPicture, waterPicture] = SHOWN[who][type];
   const { width: ART_W, height: ART_H } = figure;
   /** this picture's pixels per pixel of the reference canvas */
   const unit = (figure.feet - figure.top) / BASE_BODY;
@@ -149,12 +169,12 @@ export function BodyAvatar({
               <Path d={figure.outline} />
             </ClipPath>
             <LinearGradient id="cap" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={tc('#c9fbff')} />
+              <Stop offset="0" stopColor="#c9fbff" />
               <Stop offset="1" stopColor={color} />
             </LinearGradient>
             <LinearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={tc('#ffffff')} stopOpacity="0.5" />
-              <Stop offset="1" stopColor={tc('#ffffff')} stopOpacity="0" />
+              <Stop offset="0" stopColor="#ffffff" stopOpacity="0.5" />
+              <Stop offset="1" stopColor="#ffffff" stopOpacity="0" />
             </LinearGradient>
           </Defs>
           <G clipPath="url(#body)">
@@ -163,7 +183,7 @@ export function BodyAvatar({
               <>
                 <AnimatedPath animatedProps={shineProps} fill="url(#shine)" />
                 <AnimatedPath animatedProps={capProps} fill="url(#cap)" />
-                <AnimatedPath animatedProps={lineProps} fill="none" stroke={tc('#ffffff')} strokeOpacity={0.9} strokeWidth={2.2 * unit} />
+                <AnimatedPath animatedProps={lineProps} fill="none" stroke="#ffffff" strokeOpacity={0.9} strokeWidth={2.2 * unit} />
               </>
             ) : null}
           </G>

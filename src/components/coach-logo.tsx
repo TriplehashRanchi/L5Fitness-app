@@ -1,66 +1,83 @@
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { useEffect } from 'react';
+import { View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Svg, { Circle, Defs, Ellipse, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
+
 import { tc } from '@/lib/theme';
 
+/** One soft colour light: the colour in the middle, fading to nothing at the edge. */
+function Light({ id, colour, opacity = 1 }: { id: string; colour: string; opacity?: number }) {
+  return (
+    <RadialGradient id={id}>
+      <Stop offset="0" stopColor={colour} stopOpacity={opacity} />
+      <Stop offset="1" stopColor={colour} stopOpacity={0} />
+    </RadialGradient>
+  );
+}
+
 /**
- * The mark of L5 Coach, the AI assistant: a glossy green ball (lit from the top left, darker at the
- * bottom, so it reads as round), a steel dumbbell resting on it with its shadow, and the four-point
- * "AI" spark at the top right. Fitness first, AI second.
+ * The mark of L5 Coach, the AI assistant: an "AI pulse orb" in ONE colour, the look's accent in two shades
+ * (bright at the top left, deep at the bottom right), with a soft light and a deeper glow slowly turning
+ * inside it (it feels alive). On it one white mark: a heartbeat line that rises into the four-point AI spark
+ * and carries on, so health and AI read as one. A small spark beside. Drawn in code, no picture.
  *
- * Drawn as vectors, so it is sharp at any size: 26 beside an answer, 46 on Home, 84 on the empty chat.
+ * Sizes: 26 beside an answer, 46 on Home, 84 on the empty chat.
  */
 export function CoachLogo({ size }: { size: number }) {
-  // The two halves of the dumbbell (bar, big plate, small plate), drawn twice: once as a shadow, once in steel.
-  const dumbbell = (
-    <>
-      <Rect x={30} y={50.5} width={38} height={9} rx={4.5} />
-      <Rect x={23} y={37} width={11} height={36} rx={5} />
-      <Rect x={64} y={37} width={11} height={36} rx={5} />
-      <Rect x={15} y={43.5} width={8.5} height={23} rx={4.2} />
-      <Rect x={74.5} y={43.5} width={8.5} height={23} rx={4.2} />
-    </>
-  );
+  const reduced = useReducedMotion();
+  const turn = useSharedValue(0);
+  useEffect(() => {
+    if (reduced) return;
+    turn.value = withRepeat(withTiming(360, { duration: 9000, easing: Easing.linear }), -1);
+  }, [reduced, turn]);
+  const spin = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value}deg` }] }));
+
+  // The two shades of the one colour.
+  const bright = tc('#3ddc68');
+  const deep = tc('#24b24c');
+  const orb = size * 0.92;
+  const inset = (size - orb) / 2;
   return (
-    <Svg width={size} height={size} viewBox="0 0 100 100" accessible={false}>
-      <Defs>
-        <RadialGradient id="coachBall" cx="34%" cy="26%" r="78%">
-          <Stop offset="0" stopColor={tc('#c9ffd9')} />
-          <Stop offset="0.32" stopColor={tc('#4fe67a')} />
-          <Stop offset="0.68" stopColor={tc('#1fae4a')} />
-          <Stop offset="1" stopColor={tc('#0a5f26')} />
-        </RadialGradient>
-        <LinearGradient id="coachRim" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0.45" stopColor={tc('#000000')} stopOpacity={0} />
-          <Stop offset="1" stopColor={tc('#000000')} stopOpacity={0.38} />
-        </LinearGradient>
-        <LinearGradient id="coachGloss" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={tc('#ffffff')} stopOpacity={0.75} />
-          <Stop offset="1" stopColor={tc('#ffffff')} stopOpacity={0} />
-        </LinearGradient>
-        <LinearGradient id="coachSteel" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={tc('#ffffff')} />
-          <Stop offset="0.55" stopColor={tc('#eaf7ee')} />
-          <Stop offset="1" stopColor={tc('#b5d8c1')} />
-        </LinearGradient>
-      </Defs>
+    <View style={{ width: size, height: size }} accessible={false}>
+      {/* the orb: a dark base, and the lights turning inside it (clipped to the circle) */}
+      <View style={{ position: 'absolute', left: inset, top: inset, width: orb, height: orb, borderRadius: orb / 2, overflow: 'hidden', backgroundColor: deep }}>
+        <Svg width={orb} height={orb} viewBox="4 4 92 92" style={{ position: 'absolute' }}>
+          <Defs>
+            <LinearGradient id="coachBase" x1="0.2" y1="0" x2="0.8" y2="1">
+              <Stop offset="0" stopColor={bright} />
+              <Stop offset="1" stopColor={deep} />
+            </LinearGradient>
+          </Defs>
+          <Circle cx={50} cy={50} r={46} fill="url(#coachBase)" />
+        </Svg>
+        <Animated.View style={[{ position: 'absolute', left: -inset, top: -inset, width: size, height: size }, spin]}>
+          <Svg width={size} height={size} viewBox="0 0 100 100">
+            <Defs>
+              <Light id="coachShine" colour="#ffffff" opacity={0.38} />
+              <Light id="coachDeep" colour={deep} opacity={0.9} />
+            </Defs>
+            <Circle cx={30} cy={30} r={34} fill="url(#coachShine)" />
+            <Circle cx={72} cy={78} r={38} fill="url(#coachDeep)" />
+          </Svg>
+        </Animated.View>
+      </View>
 
-      {/* the ball */}
-      <Circle cx={50} cy={52} r={44} fill="url(#coachBall)" />
-      <Circle cx={50} cy={52} r={44} fill="url(#coachRim)" />
+      {/* glass: light on the top, a fine edge, then the mark */}
+      <Svg width={size} height={size} viewBox="0 0 100 100" style={{ position: 'absolute' }} pointerEvents="none">
+        <Defs>
+          <RadialGradient id="coachGloss" cx="50%" cy="0%" r="70%">
+            <Stop offset="0" stopColor="#ffffff" stopOpacity={0.45} />
+            <Stop offset="1" stopColor="#ffffff" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Ellipse cx={50} cy={16} rx={32} ry={13} fill="url(#coachGloss)" />
 
-      {/* the dumbbell, tilted, with its shadow falling on the ball */}
-      <G rotation={-32} origin="49, 55">
-        <G translateY={4.5} fill={tc('#053a17')} opacity={0.5}>
-          {dumbbell}
-        </G>
-        <G fill="url(#coachSteel)">{dumbbell}</G>
-      </G>
-
-      {/* light on the top of the ball */}
-      <Ellipse cx={40} cy={25} rx={25} ry={12} fill="url(#coachGloss)" rotation={-18} origin="40, 25" />
-
-      {/* the AI spark, and a small one beside it */}
-      <Path d="M78 6 C79.6 15.5 84.5 20.4 94 22 C84.5 23.6 79.6 28.5 78 38 C76.4 28.5 71.5 23.6 62 22 C71.5 20.4 76.4 15.5 78 6 Z" fill={tc('#ffffff')} />
-      <Path d="M93 37 C93.6 40.6 95.4 42.4 99 43 C95.4 43.6 93.6 45.4 93 49 C92.4 45.4 90.6 43.6 87 43 C90.6 42.4 92.4 40.6 93 37 Z" fill={tc('#ffffff')} />
-    </Svg>
+        {/* the heartbeat, rising into the AI spark and carrying on */}
+        <Path d="M12 58 H28 L33 66 L40 50 M60 50 L66 62 L70 56 H88" fill="none" stroke="#ffffff" strokeWidth={3.8} strokeLinecap="round" strokeLinejoin="round" />
+        <Circle cx={50} cy={47} r={14} fill="#ffffff" opacity={0.2} />
+        <Path d="M50 25 C52 39 56 43 70 47 C56 51 52 55 50 69 C48 55 44 51 30 47 C44 43 48 39 50 25 Z" fill="#ffffff" />
+        <Path d="M72 16 C72.6 19.6 74.4 21.4 78 22 C74.4 22.6 72.6 24.4 72 28 C71.4 24.4 69.6 22.6 66 22 C69.6 21.4 71.4 19.6 72 16 Z" fill="#ffffff" opacity={0.9} />
+      </Svg>
+    </View>
   );
 }

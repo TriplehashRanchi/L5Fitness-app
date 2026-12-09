@@ -21,3 +21,7 @@ Run everything from one empty working folder, with these scripts copied into it:
 
 `build_f.py` reuses the light measured on the male figure (`teal.npy`, `bgT.npy`), so run `build.py` first.
 How much each part widens per build is the table at the top of `variants.py`.
+
+## White background
+
+After `pack.py`, run `python3 scripts/body-avatar/light.py`. It writes the `-light.webp` "pearl glass" bodies that the app shows on the White theme (`IS_LIGHT`).

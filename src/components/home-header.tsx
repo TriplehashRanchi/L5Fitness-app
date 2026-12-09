@@ -19,7 +19,7 @@ import { blobPath } from '@/lib/blob-path';
 import { addDays, formatWeekday, getWeekDays, greetingKey, isSameDay, type CalendarDay } from '@/lib/datetime';
 import type { Key } from '@/lib/i18n';
 import { useLanguage, useT } from '@/providers/language-provider';
-import { tc } from '@/lib/theme';
+import { tc, IS_LIGHT } from '@/lib/theme';
 
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
@@ -105,18 +105,10 @@ function NotificationBell({ unread, onPress }: { unread: number; onPress: () => 
 }
 
 /**
- * The way into the AI coach, at the top right of Home: the coach's own mark (a glossy ball with a dumbbell
- * and the AI spark) inside a green ring that breathes slowly, so it reads as something alive you can talk to.
+ * The way into the AI coach, at the top right of Home: the coach's own mark (the AI pulse orb), on its own.
  */
 function CoachButton({ onPress }: { onPress: () => void }) {
   const t = useT();
-  const reduced = useReducedMotion();
-  const glow = useSharedValue(0);
-  useEffect(() => {
-    if (reduced) return;
-    glow.value = withRepeat(withSequence(withTiming(1, { duration: 1800, easing: Easing.inOut(Easing.quad) }), withTiming(0, { duration: 1800, easing: Easing.inOut(Easing.quad) })), -1);
-  }, [reduced, glow]);
-  const ringStyle = useAnimatedStyle(() => ({ opacity: 0.25 + glow.value * 0.45, transform: [{ scale: 1 + glow.value * 0.12 }] }));
   return (
     <Pressable
       onPress={onPress}
@@ -125,7 +117,6 @@ function CoachButton({ onPress }: { onPress: () => void }) {
       accessibilityLabel={t('hm.askCoach')}
       className="items-center justify-center active:opacity-80"
       style={{ width: 46, height: 46 }}>
-      <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: 44, height: 44, borderRadius: 22, top: 3, borderWidth: 2, borderColor: BRAND }, ringStyle]} />
       <CoachLogo size={50} />
     </Pressable>
   );
@@ -149,7 +140,8 @@ export function WeekArrows({ onStep }: { onStep: (step: number) => void }) {
   return (
     <View style={{ width: R * 2 + D, height: R * 2 }}>
       <Svg width={R * 2 + D} height={R * 2} style={{ position: 'absolute' }} pointerEvents="none">
-        <Path d={blobPath(2, R, D, 10)} fill={tc('#e9ebea')} />
+        {/* Light grey on black; on white a white pill with a hairline edge (not turned dark). */}
+        <Path d={blobPath(2, R, D, 10)} fill={IS_LIGHT ? '#ffffff' : tc('#e9ebea')} stroke={IS_LIGHT ? 'rgba(0,0,0,0.1)' : undefined} strokeWidth={IS_LIGHT ? 1 : 0} />
       </Svg>
       {lobes.map((b, i) => (
         <Pressable
@@ -159,7 +151,7 @@ export function WeekArrows({ onStep }: { onStep: (step: number) => void }) {
           accessibilityLabel={t(b.label)}
           style={{ position: 'absolute', left: i * D + (i === 0 ? 0 : 0), top: 0, width: R * 2, height: R * 2, alignItems: 'center', justifyContent: 'center' }}
           className="active:opacity-60">
-          <SymbolView name={b.icon} tintColor={tc('#1c241f')} size={22} weight="light" />
+          <SymbolView name={b.icon} tintColor={IS_LIGHT ? '#2b2b2e' : tc('#1c241f')} size={22} weight="light" />
         </Pressable>
       ))}
     </View>

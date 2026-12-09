@@ -64,20 +64,42 @@ function loadPicker(): ImagePickerModule | null {
 }
 
 
-/** The coach's mark (see CoachLogo) with a soft green glow behind it that breathes, faster while it is thinking. */
+/** One ripple: a thin ring in the accent that grows out from the orb and fades, starting `delay` ms in. */
+function Ripple({ size, delay, ms, reach }: { size: number; delay: number; ms: number; reach: number }) {
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.value = 0;
+    p.value = withDelay(delay, withRepeat(withTiming(1, { duration: ms, easing: Easing.out(Easing.quad) }), -1));
+  }, [delay, ms, p]);
+  const style = useAnimatedStyle(() => ({ opacity: (1 - p.value) * 0.55, transform: [{ scale: 1 + p.value * reach }] }));
+  const d = size * 0.92;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[{ position: 'absolute', left: (size - d) / 2, top: (size - d) / 2, width: d, height: d, borderRadius: d / 2, borderWidth: size >= 80 ? 1.5 : 1, borderColor: BRAND }, style]}
+    />
+  );
+}
+
+/**
+ * The coach's mark (see CoachLogo) with ripples: thin rings that flow out from it and fade, like an
+ * assistant listening. Big (the empty chat): three calm ripples and a faint halo, quicker while it thinks.
+ * Small (the top bar): still, and two quick ripples only while it is thinking.
+ */
 function Orb({ size, busy = false }: { size: number; busy?: boolean }) {
   const reduced = useReducedMotion();
-  const pulse = useSharedValue(0);
-  useEffect(() => {
-    if (reduced) return;
-    const ms = busy ? 700 : 2000;
-    pulse.value = withRepeat(withSequence(withTiming(1, { duration: ms, easing: Easing.inOut(Easing.quad) }), withTiming(0, { duration: ms, easing: Easing.inOut(Easing.quad) })), -1);
-  }, [reduced, busy, pulse]);
-  const ring = useAnimatedStyle(() => ({ opacity: 0.18 + pulse.value * 0.35, transform: [{ scale: 1.12 + pulse.value * 0.16 }] }));
+  const big = size >= 80;
+  const ms = busy ? 1400 : 3200;
+  const rings = reduced ? 0 : big ? 3 : busy ? 2 : 0;
+  const d = size * 0.92;
   return (
-    <View className="items-center justify-center" style={{ width: size, height: size }}>
-      {/* the ball sits a touch below the middle of its box and is 88% of it wide */}
-      <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: size * 0.88, height: size * 0.88, borderRadius: size / 2, top: size * 0.08, backgroundColor: BRAND }, ring]} />
+    <View style={{ width: size, height: size }}>
+      {big ? (
+        <View pointerEvents="none" style={{ position: 'absolute', left: (size - d) / 2, top: (size - d) / 2, width: d, height: d, borderRadius: d / 2, backgroundColor: BRAND, opacity: 0.14, transform: [{ scale: 1.18 }] }} />
+      ) : null}
+      {Array.from({ length: rings }, (_, i) => (
+        <Ripple key={`${i}-${ms}`} size={size} delay={(i * ms) / rings} ms={ms} reach={big ? 0.75 : 0.45} />
+      ))}
       <CoachLogo size={size} />
     </View>
   );
