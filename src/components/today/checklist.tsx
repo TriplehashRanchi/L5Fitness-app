@@ -16,15 +16,16 @@ import { calorieSummary, nextTask } from '@/lib/today-tasks';
 import { formatWater } from '@/lib/water';
 import { SLOT_KEY, SLOT_ORDER } from '@/lib/wellness-api';
 import { useLanguage, useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const INK = '#050a07';
-const MUTED = '#8fa396';
-const WATER = '#38bdf8';
-const STEPS = '#fbbf24';
-const MEALS = '#fb923c';
-const HAIRLINE = 'rgba(255,255,255,0.07)';
-const TRACK = 'rgba(255,255,255,0.08)';
+const BRAND = tc('#3ddc68');
+const INK = tc('#050a07');
+const MUTED = tc('#8fa396');
+const WATER = tc('#38bdf8');
+const STEPS = tc('#fbbf24');
+const MEALS = tc('#fb923c');
+const HAIRLINE = tc('rgba(255,255,255,0.07)');
+const TRACK = tc('rgba(255,255,255,0.08)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const PHOTO_TYPES: MealType[] = ['breakfast', 'lunch', 'snack', 'dinner'];
 
@@ -76,10 +77,10 @@ function Section({
             height: 38,
             borderRadius: 19,
             borderWidth: done ? 0 : 1,
-            borderColor: 'rgba(255,255,255,0.14)',
-            backgroundColor: done ? BRAND : 'rgba(255,255,255,0.04)',
+            borderColor: tc('rgba(255,255,255,0.14)'),
+            backgroundColor: done ? BRAND : tc('rgba(255,255,255,0.04)'),
           }}>
-          <SymbolView name={done ? { ios: 'checkmark', android: 'check', web: 'check' } : icon} tintColor={done ? INK : '#e8efe9'} size={done ? 16 : 18} />
+          <SymbolView name={done ? { ios: 'checkmark', android: 'check', web: 'check' } : icon} tintColor={done ? INK : tc('#e8efe9')} size={done ? 16 : 18} />
         </View>
         <View className="flex-1">
           <Text {...COMPACT_TEXT} accessibilityRole="header" className={`font-bold ${done ? 'text-muted' : 'text-white'}`} style={{ fontSize: 16 }}>
@@ -116,7 +117,7 @@ function Tick({ done }: { done: boolean }) {
   return (
     <Animated.View
       className="items-center justify-center"
-      style={[{ width: 30, height: 30, borderRadius: 15, borderWidth: done ? 0 : 2, borderColor: 'rgba(143,163,150,0.7)', backgroundColor: done ? BRAND : 'transparent' }, style]}>
+      style={[{ width: 30, height: 30, borderRadius: 15, borderWidth: done ? 0 : 2, borderColor: tc('rgba(143,163,150,0.7)'), backgroundColor: done ? BRAND : 'transparent' }, style]}>
       {done ? <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} tintColor={INK} size={15} /> : null}
     </Animated.View>
   );
@@ -334,10 +335,10 @@ function PhotosSection({ day, onAdd }: { day: MyDay; onAdd?: (type: MealType) =>
                 style={{
                   aspectRatio: 1,
                   borderRadius: 18,
-                  backgroundColor: 'rgba(255,255,255,0.04)',
+                  backgroundColor: tc('rgba(255,255,255,0.04)'),
                   borderWidth: shot ? 0 : 1.5,
                   borderStyle: 'dashed',
-                  borderColor: 'rgba(143,163,150,0.45)',
+                  borderColor: tc('rgba(143,163,150,0.45)'),
                 }}>
                 {shot?.photoUrl ? (
                   <Image
@@ -352,7 +353,7 @@ function PhotosSection({ day, onAdd }: { day: MyDay; onAdd?: (type: MealType) =>
                 ) : shot ? (
                   <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} tintColor={BRAND} size={20} />
                 ) : (
-                  <SymbolView name={{ ios: 'camera', android: 'photo_camera', web: 'photo_camera' }} tintColor={onAdd ? MUTED : 'rgba(143,163,150,0.35)'} size={20} />
+                  <SymbolView name={{ ios: 'camera', android: 'photo_camera', web: 'photo_camera' }} tintColor={onAdd ? MUTED : tc('rgba(143,163,150,0.35)')} size={20} />
                 )}
                 {shot ? (
                   <View className="absolute items-center justify-center" style={{ right: 5, top: 5, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 4, backgroundColor: BRAND }}>
@@ -466,7 +467,7 @@ export function Checklist({ day, locale, pending, onToggle, canTick = true, onSt
   return (
     <OpenPart.Provider value={value}>
       <View
-        className={plain ? 'mb-4' : 'mx-5 mb-4 overflow-hidden rounded-3xl border border-white/5 bg-card'}
+        className={plain ? 'mb-4' : 'mx-5 mb-4 overflow-hidden rounded-3xl border border-white-a5 bg-card'}
         // the rows carry 16 of their own side padding, so 4 more lines them up with the page's 20
         style={plain ? { marginHorizontal: 4, borderTopWidth: 1, borderTopColor: HAIRLINE } : undefined}>
         {hideWorkout ? null : <WorkoutSection day={day} onStart={onStart} onToggle={canTick ? onToggleWorkout : undefined} busy={pending.has('workout')} />}

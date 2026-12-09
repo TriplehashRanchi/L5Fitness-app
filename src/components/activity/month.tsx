@@ -11,10 +11,11 @@ import type { ActivityDay, ActivityRange } from '@/lib/fitness-api';
 import type { Key, Translate } from '@/lib/i18n';
 import { formatWater } from '@/lib/water';
 import { useLanguage, useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const INK = '#050a07';
-const ICON_TINT = '#e8efe9';
+const BRAND = tc('#3ddc68');
+const INK = tc('#050a07');
+const ICON_TINT = tc('#e8efe9');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const BAR = 96;
 
@@ -139,7 +140,7 @@ export function MonthCard({
   const shownValue = shownDay ? metric.value(shownDay) : null;
 
   return (
-    <View className="mx-5" style={{ marginTop: 12, paddingTop: 20, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)' }}>
+    <View className="mx-5" style={{ marginTop: 12, paddingTop: 20, borderTopWidth: 1, borderTopColor: tc('rgba(255,255,255,0.07)') }}>
       <Text {...COMPACT_TEXT} className="font-bold uppercase text-muted" style={{ fontSize: 11, letterSpacing: english ? 1.2 : 0 }}>
         {t('act.last30')}
       </Text>
@@ -163,11 +164,11 @@ export function MonthCard({
                 minHeight: 52,
                 gap: 4,
                 borderWidth: 1,
-                borderColor: on ? BRAND : 'rgba(255,255,255,0.1)',
+                borderColor: on ? BRAND : tc('rgba(255,255,255,0.1)'),
                 backgroundColor: on ? BRAND : 'transparent',
               }}>
               <SymbolView name={m.icon} tintColor={on ? INK : ICON_TINT} size={16} />
-              <Text {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit className="px-1 text-center font-bold" style={{ fontSize: 11, color: on ? INK : '#8fa396' }}>
+              <Text {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit className="px-1 text-center font-bold" style={{ fontSize: 11, color: on ? INK : tc('#8fa396') }}>
                 {t(m.labelKey)}
               </Text>
             </Pressable>
@@ -192,7 +193,7 @@ export function MonthCard({
               accessibilityRole="button"
               accessibilityLabel={t('act.openNamedDay', { day: dayLabel(shownDay.day, todayKey, locale) })}
               className="flex-row items-center rounded-full active:opacity-70"
-              style={{ gap: 6, minHeight: 40, paddingHorizontal: 14, backgroundColor: 'rgba(61,220,104,0.15)' }}>
+              style={{ gap: 6, minHeight: 40, paddingHorizontal: 14, backgroundColor: tc('rgba(61,220,104,0.15)') }}>
               <Text {...COMPACT_TEXT} className="font-bold text-brand" style={{ fontSize: 13 }}>
                 {t('act.openDay')}
               </Text>
@@ -216,7 +217,7 @@ export function MonthCard({
         {flatGoal ? (
           <View
             pointerEvents="none"
-            style={{ position: 'absolute', left: 0, right: 0, top: BAR - (flatGoal / top) * BAR, borderTopWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.28)' }}
+            style={{ position: 'absolute', left: 0, right: 0, top: BAR - (flatGoal / top) * BAR, borderTopWidth: 1, borderStyle: 'dashed', borderColor: tc('rgba(255,255,255,0.28)') }}
           />
         ) : null}
         <View className="flex-row items-end" style={{ height: BAR, gap: 2 }}>
@@ -243,7 +244,7 @@ export function MonthCard({
                   style={{
                     height: v ? Math.max(4, (v / top) * BAR) : 3,
                     borderRadius: 3,
-                    backgroundColor: on ? '#ffffff' : v ? BRAND : 'rgba(255,255,255,0.1)',
+                    backgroundColor: on ? tc('#ffffff') : v ? BRAND : tc('rgba(255,255,255,0.1)'),
                     opacity: on || !v ? 1 : reached ? 1 : 0.45,
                   }}
                 />

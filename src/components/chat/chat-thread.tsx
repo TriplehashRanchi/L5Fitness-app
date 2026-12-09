@@ -15,12 +15,13 @@ import { ApiError, messageFrom } from '@/lib/http';
 import type { Translate } from '@/lib/i18n';
 import { acquireSocket, releaseSocket } from '@/lib/realtime';
 import { useLanguage } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const INK = '#050a07';
-const MUTED = '#8fa396';
-const WARN = '#ffc857';
-const BAD = '#ff7a7a';
+const BRAND = tc('#3ddc68');
+const INK = tc('#050a07');
+const MUTED = tc('#8fa396');
+const WARN = tc('#ffc857');
+const BAD = tc('#ff7a7a');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const MAX_LENGTH = 2000;
 const PEER_AVATAR = 30;
@@ -474,13 +475,13 @@ export function ChatThread({
       {header(status)}
 
       {note ? (
-        <Text {...COMPACT_TEXT} className="px-5 py-2 text-center text-xs text-muted" style={{ borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.07)' }}>
+        <Text {...COMPACT_TEXT} className="px-5 py-2 text-center text-xs text-muted" style={{ borderBottomWidth: 1, borderBottomColor: tc('rgba(255,255,255,0.07)') }}>
           {note}
         </Text>
       ) : null}
 
       {lost && messages !== null ? (
-        <Text {...COMPACT_TEXT} accessibilityLiveRegion="polite" className="px-5 py-2 text-center text-xs font-semibold" style={{ color: WARN, backgroundColor: 'rgba(255,200,87,0.1)' }}>
+        <Text {...COMPACT_TEXT} accessibilityLiveRegion="polite" className="px-5 py-2 text-center text-xs font-semibold" style={{ color: WARN, backgroundColor: tc('rgba(255,200,87,0.1)') }}>
           {t('care.chatNoConnection')}
         </Text>
       ) : null}
@@ -507,7 +508,7 @@ export function ChatThread({
           {peer && !group ? (
             <Avatar name={peer.name} image={peer.image} size={88} />
           ) : (
-            <View className="items-center justify-center" style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: 'rgba(61,220,104,0.12)' }}>
+            <View className="items-center justify-center" style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: tc('rgba(61,220,104,0.12)') }}>
               <SymbolView name={{ ios: 'bubble.left.and.bubble.right.fill', android: 'forum', web: 'forum' }} tintColor={BRAND} size={30} />
             </View>
           )}
@@ -534,7 +535,7 @@ export function ChatThread({
             theyType ? (
               <View accessible accessibilityLiveRegion="polite" accessibilityLabel={peer ? t('care.chatNameTyping', { name: peer.name }) : t('care.chatTheyTyping')} className="flex-row items-end" style={{ gap: 8, marginBottom: 10 }}>
                 {peer ? <Avatar name={peer.name} image={peer.image} size={PEER_AVATAR} /> : null}
-                <View style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, borderBottomLeftRadius: 6, backgroundColor: 'rgba(255,255,255,0.09)' }}>
+                <View style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, borderBottomLeftRadius: 6, backgroundColor: tc('rgba(255,255,255,0.09)') }}>
                   <Text {...COMPACT_TEXT} style={{ fontSize: 15, lineHeight: 22, color: MUTED, fontStyle: 'italic' }}>
                     {t('care.chatTypingNow')}
                   </Text>
@@ -590,10 +591,10 @@ export function ChatThread({
                         borderRadius: 20,
                         borderBottomRightRadius: item.mine && endsRun ? 6 : 20,
                         borderBottomLeftRadius: !item.mine && endsRun ? 6 : 20,
-                        backgroundColor: item.mine ? BRAND : 'rgba(255,255,255,0.09)',
+                        backgroundColor: item.mine ? BRAND : tc('rgba(255,255,255,0.09)'),
                         opacity: item.state ? 0.6 : 1,
                       }}>
-                      <Text selectable {...COMPACT_TEXT} style={{ fontSize: 16, lineHeight: 22, color: item.mine ? INK : '#ffffff' }}>
+                      <Text selectable {...COMPACT_TEXT} style={{ fontSize: 16, lineHeight: 22, color: item.mine ? INK : tc('#ffffff') }}>
                         {item.body}
                       </Text>
                     </Pressable>
@@ -624,7 +625,7 @@ export function ChatThread({
       ) : null}
 
       {readOnlyNote ? (
-        <View className="items-center px-6" style={{ paddingTop: 12, paddingBottom: bottomInset + 14, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)' }}>
+        <View className="items-center px-6" style={{ paddingTop: 12, paddingBottom: bottomInset + 14, borderTopWidth: 1, borderTopColor: tc('rgba(255,255,255,0.07)') }}>
           <Text {...COMPACT_TEXT} accessibilityLiveRegion="polite" className="text-center text-sm text-muted">
             {readOnlyNote}
           </Text>
@@ -639,7 +640,7 @@ export function ChatThread({
       ) : (
       <View style={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: keyboardOpen ? 8 : bottomInset + 8, width: '100%', maxWidth: 840, alignSelf: 'center' }}>
         <View className="flex-row items-end" style={{ gap: 8 }}>
-          <View className="flex-1 justify-center" style={{ minHeight: 48, borderRadius: 24, paddingHorizontal: 16, backgroundColor: 'rgba(255,255,255,0.08)' }}>
+          <View className="flex-1 justify-center" style={{ minHeight: 48, borderRadius: 24, paddingHorizontal: 16, backgroundColor: tc('rgba(255,255,255,0.08)') }}>
             <TextInput
               value={text}
               onChangeText={typing}
@@ -651,7 +652,7 @@ export function ChatThread({
               selectionColor={BRAND}
               cursorColor={BRAND}
               maxFontSizeMultiplier={1.3}
-              style={{ color: '#ffffff', fontSize: 16, lineHeight: 22, maxHeight: 120, paddingTop: Platform.OS === 'ios' ? 12 : 8, paddingBottom: Platform.OS === 'ios' ? 12 : 8 }}
+              style={{ color: tc('#ffffff'), fontSize: 16, lineHeight: 22, maxHeight: 120, paddingTop: Platform.OS === 'ios' ? 12 : 8, paddingBottom: Platform.OS === 'ios' ? 12 : 8 }}
             />
           </View>
           <Pressable
@@ -661,7 +662,7 @@ export function ChatThread({
             accessibilityLabel={t('care.send')}
             accessibilityState={{ disabled: !canSend }}
             className="items-center justify-center active:opacity-80"
-            style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: canSend ? BRAND : 'rgba(255,255,255,0.08)' }}>
+            style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: canSend ? BRAND : tc('rgba(255,255,255,0.08)') }}>
             <SymbolView name={{ ios: 'arrow.up', android: 'arrow_upward', web: 'arrow_upward' }} tintColor={canSend ? INK : MUTED} size={20} />
           </Pressable>
         </View>

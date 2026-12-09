@@ -12,10 +12,11 @@ import type { Key } from '@/lib/i18n';
 import { goBack } from '@/lib/navigation';
 import { getMonthPlan, type MonthAdvice, type MonthDay, type MonthMeal, type MonthPlan, type MonthTargets } from '@/lib/progress-api';
 import { useLanguage } from '@/providers/language-provider';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const INK = '#050a07';
-const MUTED = '#8fa396';
+const BRAND = tc('#3ddc68');
+const INK = tc('#050a07');
+const MUTED = tc('#8fa396');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 type Icon = ComponentProps<typeof SymbolView>['name'];
@@ -92,15 +93,15 @@ export default function MonthScreen() {
   const first = data?.month?.startsOn ?? data?.days[0]?.day;
 
   return (
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
       <ScrollView
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={BRAND} colors={[BRAND]} progressViewOffset={insets.top} />}
         contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 40, width: '100%', maxWidth: 840, alignSelf: 'center' }}>
         <View className="flex-row items-center gap-3 px-5 pb-2">
-          <Pressable onPress={() => goBack(router)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-11 w-11 items-center justify-center rounded-full border border-white/10 active:opacity-70">
-            <SymbolView name={icon('chevron.left', 'arrow_back')} tintColor="white" size={16} />
+          <Pressable onPress={() => goBack(router)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-11 w-11 items-center justify-center rounded-full border border-white-a10 active:opacity-70">
+            <SymbolView name={icon('chevron.left', 'arrow_back')} tintColor={tc('white')} size={16} />
           </Pressable>
           <DisplayText accessibilityRole="header" className="flex-1 text-[28px] font-bold tracking-tight text-white">
             {t('mo.title')}
@@ -127,7 +128,7 @@ export default function MonthScreen() {
             <TargetsGrid targets={data.targets} />
 
             {data.month?.advice.length ? (
-              <View className="mx-5 mt-6 rounded-3xl px-5 py-5" style={{ backgroundColor: 'rgba(61,220,104,0.08)', borderWidth: 1, borderColor: 'rgba(61,220,104,0.25)' }}>
+              <View className="mx-5 mt-6 rounded-3xl px-5 py-5" style={{ backgroundColor: tc('rgba(61,220,104,0.08)'), borderWidth: 1, borderColor: tc('rgba(61,220,104,0.25)') }}>
                 <View className="flex-row items-center gap-2">
                   <SymbolView name={icon('sparkles', 'auto_awesome')} tintColor={BRAND} size={16} />
                   <Text {...COMPACT_TEXT} className="text-sm font-bold uppercase tracking-widest text-brand">
@@ -142,7 +143,7 @@ export default function MonthScreen() {
                 <View className="mt-4 gap-4">
                   {data.month.advice.map((a, i) => (
                     <View key={i} className="flex-row gap-3">
-                      <View accessible accessibilityLabel={t(TOPIC[a.topic].label)} className="items-center justify-center rounded-full" style={{ width: 28, height: 28, marginTop: 1, backgroundColor: 'rgba(61,220,104,0.15)' }}>
+                      <View accessible accessibilityLabel={t(TOPIC[a.topic].label)} className="items-center justify-center rounded-full" style={{ width: 28, height: 28, marginTop: 1, backgroundColor: tc('rgba(61,220,104,0.15)') }}>
                         <SymbolView name={TOPIC[a.topic].icon} tintColor={BRAND} size={13} />
                       </View>
                       <Text {...COMPACT_TEXT} className="flex-1 text-sm leading-6 text-white">
@@ -208,7 +209,7 @@ function TargetsGrid({ targets }: { targets: MonthTargets }) {
       <View className="mt-3 flex-row flex-wrap px-4">
         {tiles.map((x) => (
           <View key={x.label} className="w-1/2 p-1">
-            <View accessible accessibilityLabel={`${t(x.label)}: ${x.value}${x.by ? `, ${x.by}` : ''}`} className="rounded-2xl px-4 py-3" style={{ backgroundColor: 'rgba(255,255,255,0.05)', minHeight: 84 }}>
+            <View accessible accessibilityLabel={`${t(x.label)}: ${x.value}${x.by ? `, ${x.by}` : ''}`} className="rounded-2xl px-4 py-3" style={{ backgroundColor: tc('rgba(255,255,255,0.05)'), minHeight: 84 }}>
               <View className="flex-row items-center gap-2">
                 <SymbolView name={x.icon} tintColor={BRAND} size={14} />
                 <Text {...COMPACT_TEXT} numberOfLines={1} className="shrink text-xs font-semibold text-muted">
@@ -259,9 +260,9 @@ function DayRow({
     <View
       className="mb-2 rounded-2xl"
       style={{
-        backgroundColor: isToday ? 'rgba(61,220,104,0.08)' : 'rgba(255,255,255,0.04)',
+        backgroundColor: isToday ? tc('rgba(61,220,104,0.08)') : tc('rgba(255,255,255,0.04)'),
         borderWidth: 1,
-        borderColor: isToday ? 'rgba(61,220,104,0.35)' : 'rgba(255,255,255,0.06)',
+        borderColor: isToday ? tc('rgba(61,220,104,0.35)') : tc('rgba(255,255,255,0.06)'),
         opacity: past && !isToday ? 0.7 : 1,
       }}>
       <Pressable
@@ -274,7 +275,7 @@ function DayRow({
           <Text {...COMPACT_TEXT} className="text-[11px] font-semibold uppercase text-muted">
             {dateText(day.day, { weekday: 'short' })}
           </Text>
-          <Text {...COMPACT_TEXT} className="text-xl font-black" style={{ color: isToday ? BRAND : 'white' }}>
+          <Text {...COMPACT_TEXT} className="text-xl font-black" style={{ color: isToday ? BRAND : tc('white') }}>
             {dateText(day.day, { day: 'numeric' })}
           </Text>
         </View>
@@ -302,8 +303,8 @@ function DayRow({
       {open && planned ? (
         <View className="px-4 pb-4">
           {day.meals.map((m) => (
-            <View key={m.id} className="flex-row gap-3 py-2" style={{ borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' }}>
-              <View className="items-center justify-center rounded-full" style={{ width: 20, height: 20, marginTop: 2, backgroundColor: m.done ? BRAND : 'rgba(255,255,255,0.08)' }}>
+            <View key={m.id} className="flex-row gap-3 py-2" style={{ borderTopWidth: 1, borderTopColor: tc('rgba(255,255,255,0.06)') }}>
+              <View className="items-center justify-center rounded-full" style={{ width: 20, height: 20, marginTop: 2, backgroundColor: m.done ? BRAND : tc('rgba(255,255,255,0.08)') }}>
                 {m.done ? <SymbolView name={icon('checkmark', 'check')} tintColor={INK} size={10} /> : null}
               </View>
               <View className="flex-1">
@@ -315,7 +316,7 @@ function DayRow({
                   {m.title}
                 </Text>
                 {m.details ? (
-                  <Text {...COMPACT_TEXT} className="mt-0.5 text-xs leading-5 text-white/70">
+                  <Text {...COMPACT_TEXT} className="mt-0.5 text-xs leading-5 text-white-a70">
                     {m.details}
                   </Text>
                 ) : null}
@@ -323,8 +324,8 @@ function DayRow({
             </View>
           ))}
           {day.workout ? (
-            <View className="flex-row gap-3 py-2" style={{ borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)' }}>
-              <View className="items-center justify-center rounded-full" style={{ width: 20, height: 20, marginTop: 2, backgroundColor: day.workout.done ? BRAND : 'rgba(255,255,255,0.08)' }}>
+            <View className="flex-row gap-3 py-2" style={{ borderTopWidth: 1, borderTopColor: tc('rgba(255,255,255,0.06)') }}>
+              <View className="items-center justify-center rounded-full" style={{ width: 20, height: 20, marginTop: 2, backgroundColor: day.workout.done ? BRAND : tc('rgba(255,255,255,0.08)') }}>
                 {day.workout.done ? (
                   <SymbolView name={icon('checkmark', 'check')} tintColor={INK} size={10} accessibilityLabel={t('mo.workoutDone')} />
                 ) : (
@@ -339,7 +340,7 @@ function DayRow({
                   {day.workout.title}
                 </Text>
                 {day.workout.instructions ? (
-                  <Text {...COMPACT_TEXT} className="mt-1 text-xs leading-5 text-white/70">
+                  <Text {...COMPACT_TEXT} className="mt-1 text-xs leading-5 text-white-a70">
                     {day.workout.instructions}
                   </Text>
                 ) : null}

@@ -7,6 +7,7 @@ import { GREEN_BG, GreenBackground } from '@/components/green-background';
 import { ProfileForm } from '@/components/profile-form';
 import { messageFrom } from '@/lib/http';
 import { useProfile } from '@/providers/profile-provider';
+import { STATUS_BAR } from '@/lib/theme';
 
 /**
  * Right after the first login: the profile questions, one step at a time.
@@ -32,7 +33,7 @@ export default function SetupScreen() {
 
   return (
     <View className="flex-1" style={{ backgroundColor: GREEN_BG }}>
-      <StatusBar style="light" />
+      <StatusBar style={STATUS_BAR} />
       <GreenBackground />
       <View className="flex-1" style={{ paddingTop: insets.top + 8 }}>
         <ProfileForm mode="setup" onSkip={skip} skipping={busy} skipError={error} />

@@ -32,10 +32,11 @@ import { DisplayText } from '@/components/display-text';
 import { splitHighlight } from '@/lib/i18n';
 import { useAuth } from '@/providers/auth-provider';
 import { useLanguage } from '@/providers/language-provider';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
 // One accent colour, used sparingly: a single headline word, the progress bar and the button.
-const BRAND = '#3ddc68';
-const INK = '#050806';
+const BRAND = tc('#3ddc68');
+const INK = tc('#050806');
 
 /** Image moves slower than the swipe (parallax). Fraction of screen width. */
 const PARALLAX = 0.15;
@@ -111,7 +112,7 @@ function SlideView({
 
       {/* Neutral black only where text sits, so the photos keep their natural colour */}
       <LinearGradient
-        colors={['rgba(0,0,0,0.5)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(5,8,6,0.78)', INK]}
+        colors={[tc('rgba(0,0,0,0.5)'), tc('rgba(0,0,0,0)'), tc('rgba(0,0,0,0)'), tc('rgba(5,8,6,0.78)'), INK]}
         locations={[0, 0.16, 0.45, 0.76, 1]}
         style={StyleSheet.absoluteFill}
         pointerEvents="none"
@@ -139,7 +140,7 @@ function SlideView({
           )}
         </DisplayText>
 
-        <Text maxFontSizeMultiplier={1.3} className={`mt-4 max-w-[310px] text-[15px] text-white/70 ${english ? 'leading-[22px]' : 'leading-[25px]'}`}>
+        <Text maxFontSizeMultiplier={1.3} className={`mt-4 max-w-[310px] text-[15px] text-white-a70 ${english ? 'leading-[22px]' : 'leading-[25px]'}`}>
           {t(slide.body)}
         </Text>
       </Animated.View>
@@ -162,7 +163,7 @@ function WaveChevron({ index, wave, x }: { index: number; wave: SharedValue<numb
         name={{ ios: 'chevron.compact.right', android: 'arrow_forward_ios', web: 'arrow_forward_ios' }}
         size={12}
         weight="semibold"
-        tintColor="#ffffff"
+        tintColor={tc('#ffffff')}
       />
     </Animated.View>
   );
@@ -236,7 +237,7 @@ function SwipeToStart({ onComplete }: { onComplete: () => void }) {
       style={{ height: CTA_HEIGHT, padding: SWIPE_PAD }}
       className="w-full justify-center overflow-hidden rounded-full">
       <LinearGradient
-        colors={['#24b24c', '#0d6527']}
+        colors={[tc('#24b24c'), tc('#0d6527')]}
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
         style={StyleSheet.absoluteFill}
@@ -251,7 +252,7 @@ function SwipeToStart({ onComplete }: { onComplete: () => void }) {
           fillStyle,
         ]}>
         <LinearGradient
-          colors={['rgba(61,220,104,0)', 'rgba(61,220,104,0.6)']}
+          colors={[tc('rgba(61,220,104,0)'), tc('rgba(61,220,104,0.6)')]}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 0.5 }}
           style={StyleSheet.absoluteFill}
@@ -286,7 +287,7 @@ function SwipeToStart({ onComplete }: { onComplete: () => void }) {
             width: SWIPE_KNOB,
             height: SWIPE_KNOB,
             borderRadius: SWIPE_KNOB / 2,
-            backgroundColor: '#ffffff',
+            backgroundColor: tc('#ffffff'),
             shadowColor: BRAND,
             shadowRadius: 14,
             shadowOffset: { width: 0, height: 0 },
@@ -298,7 +299,7 @@ function SwipeToStart({ onComplete }: { onComplete: () => void }) {
           name={{ ios: 'chevron.compact.right', android: 'arrow_forward_ios', web: 'arrow_forward_ios' }}
           size={14}
           weight="semibold"
-          tintColor="#0d6527"
+          tintColor={tc('#0d6527')}
         />
       </Animated.View>
     </View>
@@ -343,7 +344,7 @@ export default function OnboardingScreen() {
 
   return (
     <View className="flex-1 bg-ink">
-      <StatusBar style="light" />
+      <StatusBar style={STATUS_BAR} />
 
       <Animated.ScrollView
         ref={scrollRef}
@@ -382,7 +383,7 @@ export default function OnboardingScreen() {
             className="py-1 active:opacity-60">
             <Text
               maxFontSizeMultiplier={1.2}
-              className={`text-xs font-bold uppercase text-white/85 ${language === 'en' ? 'tracking-[2px]' : ''}`}>
+              className={`text-xs font-bold uppercase text-white-a85 ${language === 'en' ? 'tracking-[2px]' : ''}`}>
               {t('common.skip')}
             </Text>
           </Pressable>
@@ -401,7 +402,7 @@ export default function OnboardingScreen() {
           style={{ height: CTA_HEIGHT }}
           className="w-full flex-row items-center justify-center gap-2.5 overflow-hidden rounded-full active:opacity-85">
           <LinearGradient
-            colors={['#24b24c', '#0d6527']}
+            colors={[tc('#24b24c'), tc('#0d6527')]}
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 0.5 }}
             style={StyleSheet.absoluteFill}
@@ -417,7 +418,7 @@ export default function OnboardingScreen() {
           <SymbolView
             name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }}
             size={18}
-            tintColor="#ffffff"
+            tintColor={tc('#ffffff')}
           />
         </Pressable>
         )}

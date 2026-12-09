@@ -60,9 +60,10 @@ import { Rich } from '@/components/rich';
 import { KeyboardScroll } from '@/components/keyboard-scroll';
 import { useLanguage, useT } from '@/providers/language-provider';
 import { useProfile } from '@/providers/profile-provider';
+import { tc } from '@/lib/theme';
 
 // Same green look as login / onboarding.
-const BRAND = '#3ddc68';
+const BRAND = tc('#3ddc68');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 // Photos from the onboarding folder. `top` picks which part of the tall photo shows in the wide card.
@@ -167,12 +168,12 @@ function Field({
       <Text {...COMPACT_TEXT} className="mb-2 text-sm font-semibold text-white">
         {label}
       </Text>
-      <View className="flex-row items-center rounded-xl border border-white/10 bg-white/5 px-4">
+      <View className="flex-row items-center rounded-xl border border-white-a10 bg-white-a5 px-4">
         <TextInput
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor="#6f8577"
+          placeholderTextColor={tc('#6f8577')}
           selectionColor={BRAND}
           cursorColor={BRAND}
           keyboardType={keyboardType}
@@ -199,8 +200,8 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      className={`rounded-full px-5 py-2.5 ${selected ? 'bg-[#1a8f40]' : 'bg-white/5'}`}>
-      <Text {...COMPACT_TEXT} className={`text-sm font-semibold ${selected ? 'text-white' : 'text-white/60'}`}>
+      className={`rounded-full px-5 py-2.5 ${selected ? 'bg-brand-deep' : 'bg-white-a5'}`}>
+      <Text {...COMPACT_TEXT} className={`text-sm font-semibold ${selected ? 'text-white' : 'text-white-a60'}`}>
         {label}
       </Text>
     </Pressable>
@@ -228,7 +229,7 @@ function GoalCard({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      className={`flex-row items-center gap-4 rounded-xl border p-[11px] ${selected ? 'border-[#3ddc68] bg-[#3ddc68]/10' : 'border-transparent bg-white/5'}`}>
+      className={`flex-row items-center gap-4 rounded-xl border p-[11px] ${selected ? 'border-brand bg-brand-a10' : 'border-transparent bg-white-a5'}`}>
       {/* 76px photo + 10px padding = same 96px card height as the old 56px icon + 20px padding */}
       <Image
         source={image}
@@ -267,10 +268,10 @@ function SexCircle({ label, icon, selected, onPress }: { label: string; icon: { 
       accessibilityState={{ selected }}
       accessibilityLabel={label}
       style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.97 : 1 }] })}
-      className={`h-[150px] w-[150px] items-center justify-center gap-2 overflow-hidden rounded-full ${selected ? '' : 'bg-white/5'}`}>
+      className={`h-[150px] w-[150px] items-center justify-center gap-2 overflow-hidden rounded-full ${selected ? '' : 'bg-white-a5'}`}>
       {selected ? (
         <LinearGradient
-          colors={['#2fcf5f', '#0d6527']}
+          colors={[tc('#2fcf5f'), tc('#0d6527')]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={StyleSheet.absoluteFill}
@@ -278,7 +279,7 @@ function SexCircle({ label, icon, selected, onPress }: { label: string; icon: { 
         />
       ) : null}
       <Image source={selected ? icon.on : icon.off} contentFit="contain" style={{ width: 64, height: 64 }} accessibilityIgnoresInvertColors />
-      <Text {...COMPACT_TEXT} className={`px-2 text-center text-sm font-medium ${selected ? 'text-white' : 'text-white/50'}`}>
+      <Text {...COMPACT_TEXT} className={`px-2 text-center text-sm font-medium ${selected ? 'text-white' : 'text-white-a50'}`}>
         {label}
       </Text>
     </Pressable>
@@ -310,13 +311,13 @@ function DateBox({
     <View style={{ flex: wide ? 1.5 : 1 }}>
       <View
         style={{ height: 88, borderColor: focused ? BRAND : 'transparent' }}
-        className="justify-center rounded-xl border bg-white/5 px-2">
+        className="justify-center rounded-xl border bg-white-a5 px-2">
         <TextInput
           ref={ref}
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor="rgba(255,255,255,0.22)"
+          placeholderTextColor={tc('rgba(255,255,255,0.22)')}
           selectionColor={BRAND}
           cursorColor={BRAND}
           keyboardType="number-pad"
@@ -326,10 +327,10 @@ function DateBox({
           accessibilityLabel={caption}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          style={[{ textAlign: 'center', height: '100%', fontSize: 34, color: '#ffffff' }, fontsLoaded ? { fontFamily: 'Exo2_900Black' } : { fontWeight: '900' }]}
+          style={[{ textAlign: 'center', height: '100%', fontSize: 34, color: tc('#ffffff') }, fontsLoaded ? { fontFamily: 'Exo2_900Black' } : { fontWeight: '900' }]}
         />
       </View>
-      <Text {...COMPACT_TEXT} className={`mt-2 text-center text-xs font-semibold uppercase text-white/45 ${language === 'en' ? 'tracking-[2px]' : ''}`}>
+      <Text {...COMPACT_TEXT} className={`mt-2 text-center text-xs font-semibold uppercase text-white-a45 ${language === 'en' ? 'tracking-[2px]' : ''}`}>
         {caption}
       </Text>
     </View>
@@ -386,8 +387,8 @@ function DateWheel({ day, month, year, onChange }: { day: number; month: number;
       accessibilityRole="button"
       accessibilityLabel={t('prof.form.dateOfBirthValue', { date: `${day} ${monthName} ${year}` })}
       style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.98 : 1 }] })}
-      className="items-center rounded-2xl border border-white/10 bg-white/5 px-5 py-8">
-      <Text {...COMPACT_TEXT} className={`text-xs font-semibold uppercase text-white/45 ${language === 'en' ? 'tracking-[2px]' : ''}`}>
+      className="items-center rounded-2xl border border-white-a10 bg-white-a5 px-5 py-8">
+      <Text {...COMPACT_TEXT} className={`text-xs font-semibold uppercase text-white-a45 ${language === 'en' ? 'tracking-[2px]' : ''}`}>
         {t('prof.form.dateOfBirth')}
       </Text>
       <DisplayText
@@ -445,11 +446,11 @@ function RulerRow({ v, spec }: { v: number; spec: RulerSpec }) {
           width: length,
           height: isMajor ? 2 : 1.5,
           borderRadius: 1,
-          backgroundColor: isMajor ? '#ffffff' : 'rgba(255,255,255,0.5)',
+          backgroundColor: isMajor ? tc('#ffffff') : tc('rgba(255,255,255,0.5)'),
         }}
       />
       {isMajor ? (
-        <Text style={{ position: 'absolute', right: length + 10, top: tick / 2 - 14, fontSize: 20, fontWeight: '700', color: '#ffffff' }}>
+        <Text style={{ position: 'absolute', right: length + 10, top: tick / 2 - 14, fontSize: 20, fontWeight: '700', color: tc('#ffffff') }}>
           {label(v)}
         </Text>
       ) : null}
@@ -521,7 +522,7 @@ function ReadingLine({ rulerHeight }: { rulerHeight: number }) {
         {/* The reading line across the middle: fades in from the left, ends in a glowing dot on the ruler */}
         <LinearGradient
           pointerEvents="none"
-          colors={['rgba(61,220,104,0)', BRAND]}
+          colors={[tc('rgba(61,220,104,0)'), BRAND]}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 0.5 }}
           style={{ position: 'absolute', left: 0, right: 0, top: rulerHeight / 2 - 1, height: 2 }}
@@ -570,12 +571,12 @@ function HeightPicker({ cm, onChange }: { cm: number; onChange: (cm: number) => 
 
   const inches = cmToInches(live);
   const numberStyle = [{ fontSize: 46, lineHeight: 52 }, fontsLoaded ? { fontFamily: 'Exo2_900Black' } : { fontWeight: '900' as const }];
-  const unitStyle = { fontSize: 20, fontWeight: '600' as const, color: 'rgba(255,255,255,0.7)', marginBottom: 8 };
+  const unitStyle = { fontSize: 20, fontWeight: '600' as const, color: tc('rgba(255,255,255,0.7)'), marginBottom: 8 };
 
   return (
     <View>
       {/* cm | ft */}
-      <View className="mb-4 flex-row self-start rounded-full bg-white/10 p-1">
+      <View className="mb-4 flex-row self-start rounded-full bg-white-a10 p-1">
         {(['cm', 'ft'] as const).map((u) => (
           <Pressable
             key={u}
@@ -585,7 +586,7 @@ function HeightPicker({ cm, onChange }: { cm: number; onChange: (cm: number) => 
             accessibilityLabel={t(u === 'cm' ? 'prof.form.centimetres' : 'prof.form.feetInches')}
             style={{ backgroundColor: unit === u ? BRAND : 'transparent' }}
             className="min-w-[64px] items-center rounded-full px-5 py-2">
-            <Text {...COMPACT_TEXT} style={{ color: unit === u ? '#04210f' : 'rgba(255,255,255,0.75)' }} className="text-sm font-bold">
+            <Text {...COMPACT_TEXT} style={{ color: unit === u ? tc('#04210f') : tc('rgba(255,255,255,0.75)') }} className="text-sm font-bold">
               {unitName[u]}
             </Text>
           </Pressable>
@@ -671,7 +672,7 @@ const ArcChunk = memo(function ArcChunk({ from, count, spec }: { from: number; c
               width: thickness,
               height: length,
               borderRadius: 1,
-              backgroundColor: whole ? '#ffffff' : 'rgba(255,255,255,0.5)',
+              backgroundColor: whole ? tc('#ffffff') : tc('rgba(255,255,255,0.5)'),
               transform: [{ rotate: `${theta}deg` }],
             }}
           />
@@ -808,7 +809,7 @@ function WeightPicker({
   const [fontsLoaded] = useFonts({ Exo2_900Black });
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   /** The exact background colour at the ruler's height ("r,g,b"), so the side fades blend in with no visible edge. */
-  const [fade, setFade] = useState('5,10,7');
+  const [fade, setFade] = useState(() => greenBackgroundAt(1000, 10000)); // plain page colour (below the top haze, above the bottom one) until measured
   const rulerBox = useRef<ComponentRef<typeof View>>(null);
   /** The whole width of the form (it is at most 840 wide); the ruler breaks out of the form's 20px side padding to reach the screen edges. */
   const rulerWidth = Math.min(screenWidth, 840);
@@ -830,7 +831,7 @@ function WeightPicker({
   return (
     <View>
       {/* Current | Target: the same switch as cm | ft on the height screen. The chosen one is what the ruler edits. */}
-      <View className="flex-row self-start rounded-full bg-white/10 p-1">
+      <View className="flex-row self-start rounded-full bg-white-a10 p-1">
         {(['weight', 'target'] as const).map((f) => (
           <Pressable
             key={f}
@@ -840,7 +841,7 @@ function WeightPicker({
             accessibilityLabel={t(f === 'weight' ? 'prof.form.currentWeightValue' : 'prof.form.targetWeightValue', { value: values[f] })}
             style={{ backgroundColor: field === f ? BRAND : 'transparent' }}
             className="min-w-[64px] items-center rounded-full px-5 py-2">
-            <Text {...COMPACT_TEXT} style={{ color: field === f ? '#04210f' : 'rgba(255,255,255,0.75)' }} className="text-sm font-bold">
+            <Text {...COMPACT_TEXT} style={{ color: field === f ? tc('#04210f') : tc('rgba(255,255,255,0.75)') }} className="text-sm font-bold">
               {t(f === 'weight' ? 'prof.form.current' : 'prof.form.target')}
             </Text>
           </Pressable>
@@ -849,12 +850,12 @@ function WeightPicker({
 
       {/* The big reading */}
       <View className="mt-10 items-center">
-        <Text {...COMPACT_TEXT} className={`text-xs font-semibold uppercase text-white/45 ${language === 'en' ? 'tracking-[2px]' : ''}`}>
+        <Text {...COMPACT_TEXT} className={`text-xs font-semibold uppercase text-white-a45 ${language === 'en' ? 'tracking-[2px]' : ''}`}>
           {t(field === 'weight' ? 'prof.form.currentWeight' : 'prof.form.targetWeight')}
         </Text>
         <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
           <Text {...COMPACT_TEXT} style={numberStyle} className="text-white">{values[field]}</Text>
-          <Text {...COMPACT_TEXT} style={{ fontSize: 22, fontWeight: '600', color: 'rgba(255,255,255,0.7)', marginBottom: 14 }}>kg</Text>
+          <Text {...COMPACT_TEXT} style={{ fontSize: 22, fontWeight: '600', color: tc('rgba(255,255,255,0.7)'), marginBottom: 14 }}>kg</Text>
         </View>
       </View>
 
@@ -899,8 +900,8 @@ function WeightPicker({
             width: 3,
             height: 92,
             borderRadius: 2,
-            backgroundColor: '#ffffff',
-            shadowColor: '#ffffff',
+            backgroundColor: tc('#ffffff'),
+            shadowColor: tc('#ffffff'),
             shadowOpacity: 0.8,
             shadowRadius: 8,
             shadowOffset: { width: 0, height: 0 },
@@ -936,13 +937,13 @@ function ActivityCard({ title, hint, icon, selected, onPress }: { title: string;
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={`${title}. ${hint}`}
-      className={`min-h-[68px] flex-row items-center gap-3 rounded-xl border px-3 py-2 ${selected ? 'border-[#3ddc68] bg-[#3ddc68]/10' : 'border-transparent bg-white/5'}`}>
-      <View className={`h-12 w-12 items-center justify-center rounded-lg ${selected ? 'bg-[#3ddc68]/20' : 'bg-white/10'}`}>
-        <SymbolView name={icon as never} size={24} tintColor={selected ? BRAND : 'rgba(255,255,255,0.6)'} />
+      className={`min-h-[68px] flex-row items-center gap-3 rounded-xl border px-3 py-2 ${selected ? 'border-brand bg-brand-a10' : 'border-transparent bg-white-a5'}`}>
+      <View className={`h-12 w-12 items-center justify-center rounded-lg ${selected ? 'bg-brand-a20' : 'bg-white-a10'}`}>
+        <SymbolView name={icon as never} size={24} tintColor={selected ? BRAND : tc('rgba(255,255,255,0.6)')} />
       </View>
       <View className="flex-1">
         <Text {...COMPACT_TEXT} className="text-base font-bold text-white">{title}</Text>
-        <Text {...COMPACT_TEXT} className="text-xs text-white/55">{hint}</Text>
+        <Text {...COMPACT_TEXT} className="text-xs text-white-a55">{hint}</Text>
       </View>
     </Pressable>
   );
@@ -956,11 +957,11 @@ function DietCard({ label, icon, selected, onPress }: { label: string; icon: Sym
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={label}
-      className={`h-[140px] flex-1 items-center justify-center gap-3 rounded-2xl border ${selected ? 'border-[#3ddc68] bg-[#3ddc68]/10' : 'border-transparent bg-white/5'}`}>
-      <View className={`h-16 w-16 items-center justify-center rounded-full ${selected ? 'bg-[#3ddc68]/20' : 'bg-white/10'}`}>
-        <SymbolView name={icon as never} size={30} tintColor={selected ? BRAND : 'rgba(255,255,255,0.6)'} />
+      className={`h-[140px] flex-1 items-center justify-center gap-3 rounded-2xl border ${selected ? 'border-brand bg-brand-a10' : 'border-transparent bg-white-a5'}`}>
+      <View className={`h-16 w-16 items-center justify-center rounded-full ${selected ? 'bg-brand-a20' : 'bg-white-a10'}`}>
+        <SymbolView name={icon as never} size={30} tintColor={selected ? BRAND : tc('rgba(255,255,255,0.6)')} />
       </View>
-      <Text {...COMPACT_TEXT} className={`px-2 text-center text-base font-semibold ${selected ? 'text-white' : 'text-white/60'}`}>{label}</Text>
+      <Text {...COMPACT_TEXT} className={`px-2 text-center text-base font-semibold ${selected ? 'text-white' : 'text-white-a60'}`}>{label}</Text>
     </Pressable>
   );
 }
@@ -1003,7 +1004,7 @@ function ScreeningQuestions({ form, set }: { form: Form; set: <K extends keyof F
       {form.injury ? <Field label={t('screening.injuryNotes')} value={form.injuryNotes} onChangeText={(v) => set('injuryNotes', v)} placeholder={t('prof.form.injuryEg')} multiline maxLength={300} /> : null}
       <YesNo question={t('screening.restriction')} yes={t('common.yes')} no={t('common.no')} value={form.restriction} onChange={(v) => set('restriction', v)} />
       {form.restriction ? <Field label={t('screening.restrictionNotes')} value={form.restrictionNotes} onChangeText={(v) => set('restrictionNotes', v)} placeholder={t('prof.form.restrictionEg')} multiline maxLength={300} /> : null}
-      <View className="rounded-xl bg-white/5 p-4">
+      <View className="rounded-xl bg-white-a5 p-4">
         <Text {...COMPACT_TEXT} className="text-xs leading-5 text-muted">
           {t('screening.notSure', { number: line.number })}
         </Text>
@@ -1256,7 +1257,7 @@ export function ProfileForm({
       <Field label={t('prof.form.currentWeight')} value={form.weight} onChangeText={(v) => set('weight', v)} placeholder={t('prof.form.eg', { value: 82.5 })} keyboardType="decimal-pad" suffix="kg" />
       <Field label={t('prof.form.targetWeight')} value={form.target} onChangeText={(v) => set('target', v)} placeholder={t('prof.form.eg', { value: 75 })} keyboardType="decimal-pad" suffix="kg" />
       {delta != null && delta > 0 && form.goal && form.goal !== 'maintain' ? (
-        <View className="rounded-xl bg-white/5 p-4">
+        <View className="rounded-xl bg-white-a5 p-4">
           <Text {...COMPACT_TEXT} className="text-sm text-white">
             {splitHighlight(t(form.goal === 'lose' ? 'prof.form.wantLose' : 'prof.form.wantGain', { kg: fmtKg(delta) })).map((part, i) =>
               part.highlight ? <Text key={i} style={{ color: BRAND }} className="font-bold">{part.text}</Text> : part.text
@@ -1278,7 +1279,7 @@ export function ProfileForm({
               onPress={() => set('activity', a)}
               accessibilityRole="button"
               accessibilityState={{ selected }}
-              className={`flex-row items-center gap-3 rounded-xl border-2 px-4 py-3 ${selected ? 'border-[#3ddc68] bg-[#3ddc68]/10' : 'border-transparent bg-white/5'}`}>
+              className={`flex-row items-center gap-3 rounded-xl border-2 px-4 py-3 ${selected ? 'border-brand bg-brand-a10' : 'border-transparent bg-white-a5'}`}>
               <View className="flex-1">
                 <Text {...COMPACT_TEXT} className="text-base font-bold text-white">{t(ACTIVITY_KEY[a].title)}</Text>
                 <Text {...COMPACT_TEXT} className="text-xs text-muted">{t(ACTIVITY_KEY[a].hint)}</Text>
@@ -1303,7 +1304,7 @@ export function ProfileForm({
       <Title roomy={mode === 'setup'} hint={t('prof.form.healthHint')}>{t('prof.form.healthTitle')}</Title>
       <Field label={t('prof.form.allergies')} value={form.allergies} onChangeText={(v) => set('allergies', v)} placeholder={t('prof.form.allergiesEg')} multiline maxLength={300} />
       <Field label={t('prof.form.medical')} value={form.medical} onChangeText={(v) => set('medical', v)} placeholder={t('prof.form.medicalEg')} multiline maxLength={500} />
-      <View className="flex-row items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-5">
+      <View className="flex-row items-center gap-4 rounded-2xl border border-white-a10 bg-white-a5 p-5">
         <View className="flex-1">
           <Text {...COMPACT_TEXT} className="text-base font-bold text-white">{t('prof.form.share')}</Text>
           <Text {...COMPACT_TEXT} className="mt-1 text-xs leading-4 text-muted">
@@ -1313,8 +1314,8 @@ export function ProfileForm({
         <Switch
           value={form.share}
           onValueChange={(v) => set('share', v)}
-          trackColor={{ false: '#3a3a42', true: BRAND }}
-          thumbColor="#ffffff"
+          trackColor={{ false: tc('#3a3a42'), true: BRAND }}
+          thumbColor={tc('#ffffff')}
           accessibilityLabel={t('prof.form.share')}
         />
       </View>
@@ -1491,8 +1492,8 @@ export function ProfileForm({
                   hitSlop={10}
                   accessibilityRole="button"
                   accessibilityLabel={t('common.back')}
-                  className="h-10 w-10 items-center justify-center rounded-full bg-white/10 active:opacity-70">
-                  <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor="white" size={16} />
+                  className="h-10 w-10 items-center justify-center rounded-full bg-white-a10 active:opacity-70">
+                  <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={tc('white')} size={16} />
                 </Pressable>
               ) : editing ? (
                 <Pressable
@@ -1501,8 +1502,8 @@ export function ProfileForm({
                   hitSlop={10}
                   accessibilityRole="button"
                   accessibilityLabel={t('prof.form.closeNoSave')}
-                  className="h-10 w-10 items-center justify-center rounded-full bg-white/10 active:opacity-70">
-                  <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} tintColor="white" size={14} />
+                  className="h-10 w-10 items-center justify-center rounded-full bg-white-a10 active:opacity-70">
+                  <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} tintColor={tc('white')} size={14} />
                 </Pressable>
               ) : (
                 <View className="h-10 w-10" />
@@ -1574,18 +1575,18 @@ export function ProfileForm({
                       accessibilityRole="button"
                       accessibilityLabel={t('prof.form.goToStep', { n: i + 1 })}
                       accessibilityState={{ selected: i === step }}
-                      className={`h-1.5 flex-1 rounded-full ${i === step ? 'bg-[#3ddc68]' : 'bg-white/20'}`}
+                      className={`h-1.5 flex-1 rounded-full ${i === step ? 'bg-brand' : 'bg-white-a20'}`}
                     />
                   ) : (
-                    <View key={name} className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-[#3ddc68]' : 'bg-white/15'}`} />
+                    <View key={name} className={`h-1 flex-1 rounded-full ${i <= step ? 'bg-brand' : 'bg-white-a15'}`} />
                   )
                 )}
               </View>
             </View>
           ) : (
             <View className="mb-4 flex-row items-center gap-3">
-              <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-10 w-10 items-center justify-center rounded-full bg-white/10 active:opacity-70">
-                <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor="white" size={16} />
+              <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-10 w-10 items-center justify-center rounded-full bg-white-a10 active:opacity-70">
+                <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={tc('white')} size={16} />
               </Pressable>
               <Text className={`flex-1 text-[28px] font-bold text-white ${language === 'en' ? 'tracking-tight' : ''}`}>{t('prof.form.title')}</Text>
             </View>
@@ -1604,24 +1605,24 @@ export function ProfileForm({
             <Text className="mb-6 text-sm leading-6 text-muted">{t('prof.form.openSection')}</Text>
             <View className="gap-3">
               {sections.map((section, i) => (
-                <View key={STEPS[i]} className="overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+                <View key={STEPS[i]} className="overflow-hidden rounded-2xl border border-white-a10 bg-white-a5">
                   <Pressable onPress={() => setOpenSection((current) => current === i ? null : i)} accessibilityRole="button" accessibilityState={{ expanded: openSection === i }} className="flex-row items-center justify-between gap-3 p-5">
                     <View className="flex-1 flex-row items-center gap-3">
-                      <View className={`h-8 w-8 items-center justify-center rounded-full ${openSection === i ? 'bg-[#3ddc68]/15' : 'bg-white/10'}`}>
-                        <Text className={`text-xs font-semibold ${openSection === i ? 'text-[#3ddc68]' : 'text-white/60'}`}>{i + 1}</Text>
+                      <View className={`h-8 w-8 items-center justify-center rounded-full ${openSection === i ? 'bg-brand-a15' : 'bg-white-a10'}`}>
+                        <Text className={`text-xs font-semibold ${openSection === i ? 'text-brand' : 'text-white-a60'}`}>{i + 1}</Text>
                       </View>
                       <Text className="flex-1 text-base font-semibold text-white">{t(STEPS[i])}</Text>
                     </View>
-                    <SymbolView name={openSection === i ? { ios: 'chevron.up', android: 'expand_less', web: 'expand_less' } : { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }} tintColor="#8fa396" size={16} />
+                    <SymbolView name={openSection === i ? { ios: 'chevron.up', android: 'expand_less', web: 'expand_less' } : { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }} tintColor={tc('#8fa396')} size={16} />
                   </Pressable>
-                  {openSection === i ? <View className="border-t border-white/5 p-5">{section}</View> : null}
+                  {openSection === i ? <View className="border-t border-white-a5 p-5">{section}</View> : null}
                 </View>
               ))}
             </View>
           </>}
 
           {error ? (
-            <View accessibilityRole="alert" className="mt-5 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3">
+            <View accessibilityRole="alert" className="mt-5 rounded-2xl border border-accent-a40 bg-accent-a10 px-4 py-3">
               <Text className="text-sm text-white">{'key' in error ? t(error.key) : error.text}</Text>
             </View>
           ) : null}
@@ -1635,14 +1636,14 @@ export function ProfileForm({
             accessibilityRole="button"
             className="h-14 flex-1 items-center justify-center overflow-hidden rounded-full active:opacity-80">
             <LinearGradient
-              colors={['#24b24c', '#0d6527']}
+              colors={[tc('#24b24c'), tc('#0d6527')]}
               start={{ x: 0, y: 0.5 }}
               end={{ x: 1, y: 0.5 }}
               style={StyleSheet.absoluteFill}
               pointerEvents="none"
             />
             {busy ? (
-              <ActivityIndicator color="#ffffff" />
+              <ActivityIndicator color={tc('#ffffff')} />
             ) : (
               <Text {...COMPACT_TEXT} className="px-4 text-center text-base font-bold text-white" numberOfLines={1} adjustsFontSizeToFit>
                 {mode === 'setup' ? (lastStep ? (editing ? t('common.save') : t('setup.saveProfile')) : t('common.continue')) : t('common.save')}

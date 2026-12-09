@@ -17,12 +17,13 @@ import Svg, { Path } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { DisplayText } from '@/components/display-text';
+import { tc } from '@/lib/theme';
 
 /** Same size as `imageWidth` of the expo-splash-screen plugin in app.json, so the hand-off is seamless. */
 const MARK_SIZE = 110;
 /** The native splash's background, and the app's own green for the rings and the heartbeat. */
-const BACKGROUND = '#0B0B0D';
-const LIME = '#3ddc68';
+const BACKGROUND = tc('#0B0B0D');
+const LIME = tc('#3ddc68');
 const BEAT_HEIGHT = 64;
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -157,7 +158,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   nameText: {
-    color: '#ffffff',
+    color: tc('#ffffff'),
     fontSize: 22,
     letterSpacing: 6,
   },

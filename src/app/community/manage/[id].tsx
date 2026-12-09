@@ -27,11 +27,12 @@ import {
 import { dayLabel, formatTime, getZonedParts, toDayKey } from '@/lib/datetime';
 import { messageFrom } from '@/lib/http';
 import { useLanguage } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
-const HAIRLINE = 'rgba(255,255,255,0.07)';
-const BAD = '#ff7a7a';
-const WARN = '#ffc857';
+const HAIRLINE = tc('rgba(255,255,255,0.07)');
+const BAD = tc('#ff7a7a');
+const WARN = tc('#ffc857');
 
 /**
  * For a host dietitian (or the admin) in the app: the community's groups (open each chat; add, change, order
@@ -148,7 +149,7 @@ export default function ManageCommunityScreen() {
   return (
     <Screen title={c?.name ?? t('ch.manage')} error={error}>
       {!data ? (
-        error ? null : <ActivityIndicator color="#3ddc68" style={{ marginTop: 40 }} />
+        error ? null : <ActivityIndicator color={tc('#3ddc68')} style={{ marginTop: 40 }} />
       ) : (
         <>
           <View className="px-5" style={{ marginTop: 4 }}>
@@ -192,9 +193,9 @@ export default function ManageCommunityScreen() {
                       accessibilityRole="button"
                       accessibilityLabel={`${label}: ${g.name}`}
                       accessibilityState={{ disabled: off || !!busy }}
-                      className="h-11 w-11 items-center justify-center rounded-full border border-white/15 active:opacity-70"
+                      className="h-11 w-11 items-center justify-center rounded-full border border-white-a15 active:opacity-70"
                       style={{ opacity: off ? 0.35 : 1 }}>
-                      <SymbolView name={{ ios, android, web: android }} tintColor="#ffffff" size={18} />
+                      <SymbolView name={{ ios, android, web: android }} tintColor={tc('#ffffff')} size={18} />
                     </Pressable>
                   ))}
                   <Pill
@@ -277,7 +278,7 @@ export default function ManageCommunityScreen() {
 
       {/* How long to mute for. */}
       <Modal visible={!!muting} transparent animationType="fade" onRequestClose={() => setMuting(null)}>
-        <View className="flex-1 items-center justify-center bg-black/70 px-6">
+        <View className="flex-1 items-center justify-center bg-black-a70 px-6">
           <View accessibilityViewIsModal className="w-full max-w-[420px] rounded-3xl bg-card p-6">
             <Text {...COMPACT_TEXT} accessibilityRole="header" className="text-lg font-black text-white">
               {muting ? t('ch.muteQ', { name: nameOf(muting) }) : ''}
@@ -302,7 +303,7 @@ export default function ManageCommunityScreen() {
                     void run(`m:${p.memberId}`, () => mutePerson(id, p.memberId, hours));
                   }}
                   accessibilityRole="button"
-                  className="min-h-12 items-center justify-center rounded-full border border-white/15 active:opacity-70">
+                  className="min-h-12 items-center justify-center rounded-full border border-white-a15 active:opacity-70">
                   <Text {...COMPACT_TEXT} className="font-bold text-white">
                     {label}
                   </Text>

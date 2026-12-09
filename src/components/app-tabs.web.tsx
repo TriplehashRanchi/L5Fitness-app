@@ -13,7 +13,7 @@ export default function AppTabs() {
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <View className="absolute left-0 right-0 top-0 items-center p-3">
-          <View className="w-full max-w-[840px] flex-row items-center gap-1 rounded-2xl border border-white/10 bg-card px-3 py-2">
+          <View className="w-full max-w-[840px] flex-row items-center gap-1 rounded-2xl border border-white-a10 bg-card px-3 py-2">
             <View className="mr-auto flex-row items-center gap-2">
               <View className="h-7 w-7 items-center justify-center rounded-lg bg-brand">
                 <Text className="text-xs font-black text-ink">L5</Text>
@@ -49,7 +49,7 @@ function TabButton({ children, isFocused, onPress, onLongPress }: TabTriggerSlot
       onLongPress={onLongPress}
       accessibilityRole="tab"
       accessibilityState={{ selected: !!isFocused }}
-      className={`rounded-xl px-3 py-2 active:opacity-70 ${longer ? 'shrink' : ''} ${isFocused ? 'bg-brand/10' : ''}`}>
+      className={`rounded-xl px-3 py-2 active:opacity-70 ${longer ? 'shrink' : ''} ${isFocused ? 'bg-brand-a10' : ''}`}>
       <Text className={`text-sm font-semibold ${longer ? 'text-center' : ''} ${isFocused ? 'text-brand' : 'text-muted'}`}>
         {children}
       </Text>

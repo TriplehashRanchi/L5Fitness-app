@@ -16,8 +16,9 @@ import { messageFrom } from '@/lib/http';
 import { useAuth } from '@/providers/auth-provider';
 import { useLanguage } from '@/providers/language-provider';
 import { useProfile } from '@/providers/profile-provider';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
+const BRAND = tc('#3ddc68');
 const WEB_TOP_BAR = 72;
 const PICTURE = 52;
 /** How often the open list asks again, so a new message shows without pulling. */
@@ -105,8 +106,8 @@ function ChatsList() {
   const isWeb = Platform.OS === 'web';
 
   return (
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
       <ScrollView
         contentContainerStyle={{ paddingTop: insets.top + (isWeb ? WEB_TOP_BAR : 16), paddingBottom: insets.bottom + BottomTabInset + 24, paddingHorizontal: 20, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
         <DisplayText {...COMPACT_TEXT} accessibilityRole="header" className="text-[34px] leading-10 tracking-tight text-white" style={indic ? { lineHeight: 48 } : undefined}>
@@ -125,7 +126,7 @@ function ChatsList() {
             picture={
               <View>
                 <Avatar name={dietitianName} image={d?.image ?? null} size={PICTURE} />
-                {d?.online ? <View style={{ position: 'absolute', right: 1, bottom: 1, width: 14, height: 14, borderRadius: 7, backgroundColor: BRAND, borderWidth: 2, borderColor: '#000000' }} /> : null}
+                {d?.online ? <View style={{ position: 'absolute', right: 1, bottom: 1, width: 14, height: 14, borderRadius: 7, backgroundColor: BRAND, borderWidth: 2, borderColor: tc('#000000') }} /> : null}
               </View>
             }
           />
@@ -145,7 +146,7 @@ function ChatsList() {
             label={`${t('ch.ai')}. ${coachSub}`}
             onPress={() => router.push('/ai')}
             picture={
-              <View className="items-center justify-center" style={{ width: PICTURE, height: PICTURE, borderRadius: PICTURE / 2, backgroundColor: 'rgba(255,255,255,0.08)' }}>
+              <View className="items-center justify-center" style={{ width: PICTURE, height: PICTURE, borderRadius: PICTURE / 2, backgroundColor: tc('rgba(255,255,255,0.08)') }}>
                 <CoachLogo size={30} />
               </View>
             }

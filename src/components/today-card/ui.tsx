@@ -5,12 +5,13 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
 import { useLanguage } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-export const BRAND = '#3ddc68';
-export const INK = '#050a07';
-export const MUTED = '#8fa396';
-export const HAIRLINE = 'rgba(255,255,255,0.06)';
-export const TRACK = 'rgba(255,255,255,0.08)';
+export const BRAND = tc('#3ddc68');
+export const INK = tc('#050a07');
+export const MUTED = tc('#8fa396');
+export const HAIRLINE = tc('rgba(255,255,255,0.06)');
+export const TRACK = tc('rgba(255,255,255,0.08)');
 export const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
@@ -72,7 +73,7 @@ export function Section({
   return (
     <View style={[{ paddingVertical: 16 }, first ? null : { borderTopWidth: 1, borderTopColor: HAIRLINE }]}>
       <View className="mb-3 flex-row items-center gap-3">
-        <View className="items-center justify-center rounded-full" style={{ width: 32, height: 32, backgroundColor: done ? BRAND : 'rgba(255,255,255,0.07)' }}>
+        <View className="items-center justify-center rounded-full" style={{ width: 32, height: 32, backgroundColor: done ? BRAND : tc('rgba(255,255,255,0.07)') }}>
           <SymbolView name={icon} tintColor={done ? INK : BRAND} size={15} />
         </View>
         <Text {...COMPACT_TEXT} className="flex-1 text-base font-bold text-white">
@@ -122,7 +123,7 @@ export function PillButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: !!off, busy: !!busy }}
-      className={`flex-row items-center justify-center gap-1.5 rounded-full px-4 active:opacity-70 ${primary ? 'bg-brand' : 'border border-white/10 bg-card-2'} ${flex ? 'flex-1' : ''}`}
+      className={`flex-row items-center justify-center gap-1.5 rounded-full px-4 active:opacity-70 ${primary ? 'bg-brand' : 'border border-white-a10 bg-card-2'} ${flex ? 'flex-1' : ''}`}
       style={{ minHeight: small ? 36 : 44, opacity: off && !busy ? 0.5 : 1 }}>
       {busy ? (
         <ActivityIndicator size="small" color={primary ? INK : BRAND} />

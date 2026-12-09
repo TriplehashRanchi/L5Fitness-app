@@ -4,13 +4,14 @@ import { useReducedMotion } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, Line, Path } from 'react-native-svg';
 
 import type { Pose } from '@/components/active-workout/exercise-info';
+import { tc } from '@/lib/theme';
 
-const SHIRT = '#3ddc68';
-const SHORTS = '#f3f8f4';
-const SHOE = '#f3f8f4';
-const SKIN = '#e9b993';
-const SKIN_BACK = '#b98862';
-const HAIR = '#1b1f1c';
+const SHIRT = tc('#3ddc68');
+const SHORTS = tc('#f3f8f4');
+const SHOE = tc('#f3f8f4');
+const SKIN = tc('#e9b993');
+const SKIN_BACK = tc('#b98862');
+const HAIR = tc('#1b1f1c');
 
 type P = [number, number];
 /** One drawn position of the body. Limb 0 is the far side (drawn darker, behind), limb 1 the near side. */
@@ -128,7 +129,7 @@ function Person({ f }: { f: Frame }) {
   const hair: P = [f.head[0] + (hx / len) * 3, f.head[1] + (hy / len) * 3];
   return (
     <>
-      {f.floor ? <Line x1={4} y1={95} x2={116} y2={95} stroke="rgba(255,255,255,0.14)" strokeWidth={2} strokeLinecap="round" /> : <Ellipse cx={60} cy={96} rx={30} ry={3} fill="rgba(255,255,255,0.08)" />}
+      {f.floor ? <Line x1={4} y1={95} x2={116} y2={95} stroke={tc('rgba(255,255,255,0.14)')} strokeWidth={2} strokeLinecap="round" /> : <Ellipse cx={60} cy={96} rx={30} ry={3} fill={tc('rgba(255,255,255,0.08)')} />}
       <Arm shoulder={shoulder} elbow={f.arms[0][0]} hand={f.arms[0][1]} skin={SKIN_BACK} />
       <Leg hip={f.hip} knee={f.legs[0][0]} foot={f.legs[0][1]} skin={SKIN_BACK} />
       <Leg hip={f.hip} knee={f.legs[1][0]} foot={f.legs[1][1]} skin={SKIN} />

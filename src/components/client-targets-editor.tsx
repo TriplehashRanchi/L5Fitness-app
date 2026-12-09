@@ -5,8 +5,9 @@ import { messageFrom } from '@/lib/http';
 import type { Key as TextKey } from '@/lib/i18n';
 import { getClientTargets, saveClientTargets, type ClientTargets } from '@/lib/wellness-api';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
+const BRAND = tc('#3ddc68');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 type Key = keyof ClientTargets;
@@ -72,7 +73,7 @@ export function ClientTargetsEditor({ memberId }: { memberId: string }) {
   };
 
   return (
-    <View className="mx-5 mt-5 rounded-3xl border border-white/5 bg-card p-5">
+    <View className="mx-5 mt-5 rounded-3xl border border-white-a5 bg-card p-5">
       <Text className="text-base font-bold text-white">{t('care.targetsTitle')}</Text>
       <Text {...COMPACT_TEXT} className="mt-1 text-xs text-muted">
         {t('care.targetsHint')}
@@ -90,12 +91,12 @@ export function ClientTargetsEditor({ memberId }: { memberId: string }) {
                 keyboardType="number-pad"
                 maxLength={6}
                 placeholder={t('care.targetNotSet')}
-                placeholderTextColor="#6f8577"
+                placeholderTextColor={tc('#6f8577')}
                 selectionColor={BRAND}
                 cursorColor={BRAND}
                 accessibilityLabel={t('care.targetFieldLabel', { field: t(f.labelKey), unit: t(f.unitKey) })}
                 style={{ minHeight: 44 }}
-                className="flex-1 rounded-2xl border border-white/10 bg-card-2 px-4 text-base text-white"
+                className="flex-1 rounded-2xl border border-white-a10 bg-card-2 px-4 text-base text-white"
               />
               <Text {...COMPACT_TEXT} className="w-20 text-xs text-muted">
                 {t(f.unitKey)}
@@ -121,7 +122,7 @@ export function ClientTargetsEditor({ memberId }: { memberId: string }) {
           disabled={busy}
           accessibilityRole="button"
           className="mt-4 items-center rounded-full bg-brand py-3 active:opacity-80">
-          {busy ? <ActivityIndicator color="#050a07" /> : <Text className="font-bold text-ink">{t('care.targetsSave')}</Text>}
+          {busy ? <ActivityIndicator color={tc('#050a07')} /> : <Text className="font-bold text-ink">{t('care.targetsSave')}</Text>}
         </Pressable>
       ) : null}
     </View>

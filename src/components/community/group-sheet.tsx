@@ -3,9 +3,10 @@ import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, Sc
 
 import type { GroupChatMode, GroupInput } from '@/lib/chat-api';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const BAD = '#ff7a7a';
+const BRAND = tc('#3ddc68');
+const BAD = tc('#ff7a7a');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 /** One of the "who can write" choices. */
@@ -16,8 +17,8 @@ function Choice({ on, label, onPress }: { on: boolean; label: string; onPress: (
       accessibilityRole="radio"
       accessibilityState={{ checked: on }}
       className="min-h-11 flex-1 items-center justify-center rounded-full px-3 active:opacity-70"
-      style={{ backgroundColor: on ? '#ffffff' : 'transparent', borderWidth: on ? 0 : 1, borderColor: 'rgba(255,255,255,0.18)' }}>
-      <Text {...COMPACT_TEXT} className="text-center text-sm font-bold" style={{ color: on ? '#050a07' : '#ffffff' }}>
+      style={{ backgroundColor: on ? tc('#ffffff') : 'transparent', borderWidth: on ? 0 : 1, borderColor: tc('rgba(255,255,255,0.18)') }}>
+      <Text {...COMPACT_TEXT} className="text-center text-sm font-bold" style={{ color: on ? tc('#050a07') : tc('#ffffff') }}>
         {label}
       </Text>
     </Pressable>
@@ -56,7 +57,7 @@ export function GroupSheet({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1 bg-black/70">
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1 bg-black-a70">
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 32 }}>
           <View accessibilityViewIsModal className="w-full max-w-[420px] self-center rounded-3xl bg-card p-6">
             <Text {...COMPACT_TEXT} accessibilityRole="header" className="text-lg font-black text-white">
@@ -73,13 +74,13 @@ export function GroupSheet({
               autoCapitalize="sentences"
               autoFocus={!initial}
               placeholder={t('ch.groupNamePh')}
-              placeholderTextColor="#6f8577"
+              placeholderTextColor={tc('#6f8577')}
               selectionColor={BRAND}
               cursorColor={BRAND}
               accessibilityLabel={t('ch.groupName')}
               maxFontSizeMultiplier={1.4}
               returnKeyType="next"
-              className="rounded-xl border border-white/10 bg-white/5 px-4 text-base text-white"
+              className="rounded-xl border border-white-a10 bg-white-a5 px-4 text-base text-white"
               style={{ minHeight: 52 }}
             />
 
@@ -95,7 +96,7 @@ export function GroupSheet({
               cursorColor={BRAND}
               accessibilityLabel={t('ch.groupAbout')}
               maxFontSizeMultiplier={1.4}
-              className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-base text-white"
+              className="rounded-xl border border-white-a10 bg-white-a5 px-4 py-3 text-base text-white"
               style={{ minHeight: 76, textAlignVertical: 'top' }}
             />
 
@@ -114,7 +115,7 @@ export function GroupSheet({
             ) : null}
 
             <View className="mt-6 flex-row gap-3">
-              <Pressable onPress={onCancel} disabled={busy} accessibilityRole="button" className="flex-1 items-center justify-center rounded-full border border-white/15 px-3 py-3 active:opacity-70">
+              <Pressable onPress={onCancel} disabled={busy} accessibilityRole="button" className="flex-1 items-center justify-center rounded-full border border-white-a15 px-3 py-3 active:opacity-70">
                 <Text {...COMPACT_TEXT} className="text-center font-bold text-white">
                   {t('common.cancel')}
                 </Text>
@@ -125,11 +126,11 @@ export function GroupSheet({
                 accessibilityRole="button"
                 accessibilityState={{ disabled: busy || !ok }}
                 className="flex-1 items-center justify-center rounded-full px-3 py-3 active:opacity-80"
-                style={{ backgroundColor: ok ? BRAND : 'rgba(255,255,255,0.1)' }}>
+                style={{ backgroundColor: ok ? BRAND : tc('rgba(255,255,255,0.1)') }}>
                 {busy ? (
-                  <ActivityIndicator color="#050a07" />
+                  <ActivityIndicator color={tc('#050a07')} />
                 ) : (
-                  <Text {...COMPACT_TEXT} className="text-center font-bold" style={{ color: ok ? '#050a07' : '#8fa396' }}>
+                  <Text {...COMPACT_TEXT} className="text-center font-bold" style={{ color: ok ? tc('#050a07') : tc('#8fa396') }}>
                     {t('ch.save')}
                   </Text>
                 )}

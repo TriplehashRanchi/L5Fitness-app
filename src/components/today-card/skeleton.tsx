@@ -4,6 +4,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withRepea
 
 import { HAIRLINE } from '@/components/today-card/ui';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 const BLOCKS = [120, 150, 100, 110, 110];
 
@@ -16,7 +17,7 @@ export function TodayCardSkeleton() {
     if (!reduce) o.value = withRepeat(withTiming(1, { duration: 800 }), -1, true);
   }, [reduce, o]);
   const pulse = useAnimatedStyle(() => ({ opacity: o.value }));
-  const bar = { backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 8 } as const;
+  const bar = { backgroundColor: tc('rgba(255,255,255,0.08)'), borderRadius: 8 } as const;
   return (
     <View
       accessible

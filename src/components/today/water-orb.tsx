@@ -10,9 +10,10 @@ import { confirmHaptic } from '@/lib/haptics';
 import { playDrinkSound, playUndoSound } from '@/lib/sounds';
 import { formatWater, waterPercent } from '@/lib/water';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const WATER = '#38bdf8';
-const BRAND = '#3ddc68';
+const WATER = tc('#38bdf8');
+const BRAND = tc('#3ddc68');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const GLASS_ML = 250;
 
@@ -61,7 +62,7 @@ function Splash({ ml }: { ml: number }) {
   const style = useAnimatedStyle(() => ({ opacity: 1 - t.get() ** 3, transform: [{ translateY: -56 * t.get() }] }));
   return (
     <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 70, alignSelf: 'center' }, style]}>
-      <DisplayText maxFontSizeMultiplier={1} style={{ fontSize: 19, color: '#ffffff', textShadowColor: 'rgba(0,0,0,0.8)', textShadowRadius: 6 }}>
+      <DisplayText maxFontSizeMultiplier={1} style={{ fontSize: 19, color: tc('#ffffff'), textShadowColor: tc('rgba(0,0,0,0.8)'), textShadowRadius: 6 }}>
         +{ml} ml
       </DisplayText>
     </Animated.View>
@@ -97,8 +98,8 @@ function VesselIcon({ kind }: { kind: Vessel }) {
       <G clipPath={`url(#water-${kind})`}>
         <Rect x="0" y={fill} width="32" height={40 - fill} fill={WATER} />
       </G>
-      <Path d={path} fill="none" stroke="#bae6fd" strokeWidth={2.2} strokeLinejoin="round" />
-      {handle ? <Path d={handle} fill="none" stroke="#bae6fd" strokeWidth={2.2} strokeLinecap="round" /> : null}
+      <Path d={path} fill="none" stroke={tc('#bae6fd')} strokeWidth={2.2} strokeLinejoin="round" />
+      {handle ? <Path d={handle} fill="none" stroke={tc('#bae6fd')} strokeWidth={2.2} strokeLinecap="round" /> : null}
     </Svg>
   );
 }
@@ -165,27 +166,27 @@ export function WaterOrb({
                 <Circle cx={MID} cy={MID} r={ORB} />
               </ClipPath>
               <LinearGradient id="water-deep" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor="#22b8f0" />
-                <Stop offset="1" stopColor="#1d4ed8" />
+                <Stop offset="0" stopColor={tc('#22b8f0')} />
+                <Stop offset="1" stopColor={tc('#1d4ed8')} />
               </LinearGradient>
               <LinearGradient id="water-ring" x1="0" y1="0" x2="1" y2="1">
-                <Stop offset="0" stopColor="#7dd3fc" />
-                <Stop offset="1" stopColor="#2563eb" />
+                <Stop offset="0" stopColor={tc('#7dd3fc')} />
+                <Stop offset="1" stopColor={tc('#2563eb')} />
               </LinearGradient>
             </Defs>
             <Circle cx={MID} cy={MID} r={RING} fill="none" stroke={WATER} strokeOpacity={0.14} strokeWidth={6} />
             <Ring level={level} done={done} />
-            <Circle cx={MID} cy={MID} r={ORB} fill="#07141f" />
+            <Circle cx={MID} cy={MID} r={ORB} fill={tc('#07141f')} />
             <G clipPath="url(#water-orb)">
-              <Water level={level} phase={phase} shift={2.6} color="#7dd3fc" opacity={0.4} />
+              <Water level={level} phase={phase} shift={2.6} color={tc('#7dd3fc')} opacity={0.4} />
               <Water level={level} phase={phase} shift={0} color="url(#water-deep)" />
             </G>
             {/* The light on the glass. */}
-            <Path d="M33 62 A48 48 0 0 1 62 33" fill="none" stroke="#ffffff" strokeOpacity={0.28} strokeWidth={5} strokeLinecap="round" />
+            <Path d="M33 62 A48 48 0 0 1 62 33" fill="none" stroke={tc('#ffffff')} strokeOpacity={0.28} strokeWidth={5} strokeLinecap="round" />
           </Svg>
           {hasGoal ? (
             <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
-              <DisplayText maxFontSizeMultiplier={1} style={{ fontSize: 32, lineHeight: 40, color: '#ffffff', textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 6 }}>
+              <DisplayText maxFontSizeMultiplier={1} style={{ fontSize: 32, lineHeight: 40, color: tc('#ffffff'), textShadowColor: tc('rgba(0,0,0,0.5)'), textShadowRadius: 6 }}>
                 {percent}
                 <Text style={{ fontSize: 17 }}>%</Text>
               </DisplayText>
@@ -195,7 +196,7 @@ export function WaterOrb({
         </View>
 
         <View className="flex-1">
-          <DisplayText maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 34, lineHeight: 42, color: '#ffffff' }}>
+          <DisplayText maxFontSizeMultiplier={1.1} numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 34, lineHeight: 42, color: tc('#ffffff') }}>
             {formatWater(totalMl)}
           </DisplayText>
           {hasGoal ? (
@@ -225,7 +226,7 @@ export function WaterOrb({
               accessibilityLabel={t('hm.undoLastMl', { ml: lastDrinkMl })}
               className="flex-row items-center self-start rounded-full bg-card-2 active:opacity-70"
               style={{ gap: 5, minHeight: 34, paddingHorizontal: 12, marginTop: 10, opacity: busy ? 0.6 : 1 }}>
-              <SymbolView name={{ ios: 'arrow.uturn.backward', android: 'undo', web: 'undo' }} tintColor="#8fa396" size={13} />
+              <SymbolView name={{ ios: 'arrow.uturn.backward', android: 'undo', web: 'undo' }} tintColor={tc('#8fa396')} size={13} />
               <Text {...COMPACT_TEXT} className="font-bold text-muted" style={{ fontSize: 12 }}>
                 {t('hm.undo')}
               </Text>
@@ -245,7 +246,7 @@ export function WaterOrb({
               accessibilityLabel={`${t(v.name)}, ${t('hm.addWaterA11y', { ml: v.ml })}`}
               className="flex-1 active:opacity-70"
               style={{ opacity: busy ? 0.6 : 1 }}>
-              <View className="items-center" style={{ borderRadius: 16, paddingVertical: 8, paddingHorizontal: 4, backgroundColor: 'rgba(56,189,248,0.1)' }}>
+              <View className="items-center" style={{ borderRadius: 16, paddingVertical: 8, paddingHorizontal: 4, backgroundColor: tc('rgba(56,189,248,0.1)') }}>
                 <VesselIcon kind={v.kind} />
                 <Text {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit className="font-black text-white" style={{ fontSize: 13, marginTop: 4 }}>
                   +{v.ml}

@@ -21,9 +21,10 @@ import {
   type FamilyState,
 } from '@/lib/together-api';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const HAIRLINE = 'rgba(255,255,255,0.07)';
+const BRAND = tc('#3ddc68');
+const HAIRLINE = tc('rgba(255,255,255,0.07)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 /**
@@ -78,12 +79,12 @@ export default function FamilyScreen() {
       value={value}
       onChangeText={set}
       placeholder={placeholder}
-      placeholderTextColor="#6f8577"
+      placeholderTextColor={tc('#6f8577')}
       selectionColor={BRAND}
       cursorColor={BRAND}
       accessibilityLabel={label}
       maxFontSizeMultiplier={1.4}
-      className="rounded-xl border border-white/10 bg-white/5 px-4 text-base text-white"
+      className="rounded-xl border border-white-a10 bg-white-a5 px-4 text-base text-white"
       style={{ minHeight: 52 }}
       {...extra}
     />
@@ -167,8 +168,8 @@ export default function FamilyScreen() {
                 value={f.shareProgress}
                 disabled={busy === 'share'}
                 onValueChange={(v) => void run('share', () => shareFamilyProgress(v, today))}
-                trackColor={{ false: 'rgba(255,255,255,0.15)', true: BRAND }}
-                thumbColor="#ffffff"
+                trackColor={{ false: tc('rgba(255,255,255,0.15)'), true: BRAND }}
+                thumbColor={tc('#ffffff')}
                 accessibilityLabel={t('care.familyShare')}
               />
             </View>

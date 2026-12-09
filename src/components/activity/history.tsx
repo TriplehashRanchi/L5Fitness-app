@@ -6,15 +6,16 @@ import { dayLabel, formatTime, type FormatOptions } from '@/lib/datetime';
 import type { Key, Translate } from '@/lib/i18n';
 import type { History, HistoryDay } from '@/lib/wellness-api';
 import { useLanguage, useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const HAIRLINE = 'rgba(255,255,255,0.07)';
+const HAIRLINE = tc('rgba(255,255,255,0.07)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 /** 135 → "2h 15m", 45 → "45m". */
 export const hoursMinutes = (t: Translate, min: number) =>
   min >= 60 ? t('act.hoursMin', { h: Math.floor(min / 60), m: min % 60 }) : t('act.minutesOnly', { m: min });
 
-const ICON_TINT = '#e8efe9';
+const ICON_TINT = tc('#e8efe9');
 
 /** One all-time number: its name and a line icon above, the number large below. */
 function Stat({ icon, value, unit, label }: { icon: SymbolViewProps['name']; value: string; unit?: string; label: string }) {
@@ -24,7 +25,7 @@ function Stat({ icon, value, unit, label }: { icon: SymbolViewProps['name']; val
     <View
       accessible
       accessibilityLabel={`${label}: ${value}${unit ? ` ${unit}` : ''}`}
-      className="flex-1 rounded-3xl border border-white/5 bg-card"
+      className="flex-1 rounded-3xl border border-white-a5 bg-card"
       style={{ padding: 16 }}>
       <View className="flex-row items-center justify-between">
         <Text {...COMPACT_TEXT} numberOfLines={english ? 1 : 2} className="font-bold uppercase text-muted" style={{ flexShrink: 1, fontSize: 11, letterSpacing: english ? 1.1 : 0 }}>
@@ -111,7 +112,7 @@ export function HistoryDayCard({
 }) {
   const t = useT();
   return (
-    <View className="mx-5 mb-3 rounded-3xl border border-white/5 bg-card" style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 }}>
+    <View className="mx-5 mb-3 rounded-3xl border border-white-a5 bg-card" style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 }}>
       <Pressable
         onPress={onOpen}
         disabled={!onOpen}
@@ -129,7 +130,7 @@ export function HistoryDayCard({
         <Text {...COMPACT_TEXT} className="font-semibold text-muted" style={{ fontSize: 13 }}>
           {hoursMinutes(t, item.totalMinutes)} · {item.totalCalories.toLocaleString(format.locale)} kcal
         </Text>
-        {onOpen ? <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor="#8fa396" size={12} /> : null}
+        {onOpen ? <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor={tc('#8fa396')} size={12} /> : null}
       </Pressable>
       {item.workouts.map((w, i) => (
         <View
@@ -138,7 +139,7 @@ export function HistoryDayCard({
           accessibilityLabel={t('act.workoutRowA11y', { title: w.title, time: formatTime(new Date(w.startedAt), format), minutes: w.durationMin, kcal: w.calories })}
           className="flex-row items-center"
           style={{ gap: 12, paddingVertical: 10, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: HAIRLINE }}>
-          <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(255,255,255,0.04)' }}>
+          <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: tc('rgba(255,255,255,0.12)'), backgroundColor: tc('rgba(255,255,255,0.04)') }}>
             <SymbolView name={{ ios: 'dumbbell', android: 'fitness_center', web: 'fitness_center' }} tintColor={ICON_TINT} size={18} />
           </View>
           <View className="flex-1">

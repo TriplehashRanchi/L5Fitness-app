@@ -14,14 +14,15 @@ import type { Key } from '@/lib/i18n';
 import { DAILY_STEP_GOAL } from '@/lib/steps/summary';
 import { useLanguage, useT } from '@/providers/language-provider';
 import { useProfile } from '@/providers/profile-provider';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const INK = '#050a07';
+const BRAND = tc('#3ddc68');
+const INK = tc('#050a07');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const CHART_HEIGHT = 132;
 const RING = 208;
 const RING_STROKE = 12;
-const HAIRLINE = 'rgba(255,255,255,0.07)';
+const HAIRLINE = tc('rgba(255,255,255,0.07)');
 /** Height of the History box before "Show more": about five days. */
 const HISTORY_BOX = 5 * 48;
 
@@ -33,9 +34,9 @@ type Tier = 'none' | 'ice' | 'low' | 'goal' | 'hot';
 const HOT_AT = 1.4;
 const tierOf = (steps: number | null, goal: number): Tier =>
   steps == null ? 'none' : steps >= goal * HOT_AT ? 'hot' : steps >= goal ? 'goal' : steps >= goal * 0.5 ? 'low' : 'ice';
-const ICE = '#8fd3ff';
-const HOT = '#ff5a36';
-const TIER_COLOR: Record<Tier, string> = { none: 'rgba(255,255,255,0.1)', ice: ICE, low: 'rgba(61,220,104,0.45)', goal: BRAND, hot: HOT };
+const ICE = tc('#8fd3ff');
+const HOT = tc('#ff5a36');
+const TIER_COLOR: Record<Tier, string> = { none: tc('rgba(255,255,255,0.1)'), ice: ICE, low: tc('rgba(61,220,104,0.45)'), goal: BRAND, hot: HOT };
 /** A soft glow around the bars of the best and the quietest days. */
 const TIER_GLOW: Partial<Record<Tier, string>> = { hot: '0 0 10px 2px rgba(255,90,54,0.75)', ice: '0 0 8px 1px rgba(143,211,255,0.5)' };
 
@@ -74,7 +75,7 @@ function StepsRing({ steps, goal, kcal, locale }: { steps: number | null; goal: 
       accessibilityValue={{ min: 0, max: 100, now: Math.round(ratio * 100) }}
       style={{ width: RING, height: RING, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={RING} height={RING} style={{ position: 'absolute' }}>
-        <Circle cx={RING / 2} cy={RING / 2} r={r} stroke="rgba(255,255,255,0.08)" strokeWidth={RING_STROKE} fill="none" />
+        <Circle cx={RING / 2} cy={RING / 2} r={r} stroke={tc('rgba(255,255,255,0.08)')} strokeWidth={RING_STROKE} fill="none" />
         {tier === 'goal' || tier === 'hot' ? (
           // a soft halo for a day that hit the target
           <Circle cx={RING / 2} cy={RING / 2} r={r} stroke={color} strokeOpacity={0.2} strokeWidth={RING_STROKE + 14} fill="none" />
@@ -101,7 +102,7 @@ function StepsRing({ steps, goal, kcal, locale }: { steps: number | null; goal: 
       </Text>
       {kcal != null ? (
         <View className="flex-row items-center" style={{ gap: 5, marginTop: 10 }}>
-          <SymbolView name={{ ios: 'flame.fill', android: 'local_fire_department', web: 'local_fire_department' }} tintColor="#fb923c" size={15} />
+          <SymbolView name={{ ios: 'flame.fill', android: 'local_fire_department', web: 'local_fire_department' }} tintColor={tc('#fb923c')} size={15} />
           <Text {...COMPACT_TEXT} className="text-[15px] font-bold text-white">
             {kcal.toLocaleString(locale)} <Text className="text-xs font-semibold text-muted">kcal</Text>
           </Text>
@@ -133,7 +134,7 @@ function MonthChart({
   return (
     <View>
       <View style={{ height: CHART_HEIGHT }}>
-        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: goalY, borderTopWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.22)' }} />
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: goalY, borderTopWidth: 1, borderStyle: 'dashed', borderColor: tc('rgba(255,255,255,0.22)') }} />
         <Text {...COMPACT_TEXT} className="text-[10px] font-semibold text-muted" style={{ position: 'absolute', right: 0, top: Math.max(0, goalY - 15) }}>
           {short(goal)}
         </Text>
@@ -159,7 +160,7 @@ function MonthChart({
                     maxWidth: 9,
                     height: d.steps == null ? 3 : Math.max(3, Math.round((steps / top) * CHART_HEIGHT)),
                     borderRadius: 5,
-                    backgroundColor: isSelected ? '#ffffff' : TIER_COLOR[tierOf(d.steps, goal)],
+                    backgroundColor: isSelected ? tc('#ffffff') : TIER_COLOR[tierOf(d.steps, goal)],
                     boxShadow: TIER_GLOW[tierOf(d.steps, goal)],
                   }}
                 />
@@ -226,8 +227,8 @@ export default function StepsScreen() {
   ];
 
   return (
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
       <ScrollView
         contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 32, width: '100%', maxWidth: 840, alignSelf: 'center' }}
         refreshControl={<RefreshControl refreshing={history.refreshing} onRefresh={history.refresh} tintColor={BRAND} colors={[BRAND]} />}
@@ -239,7 +240,7 @@ export default function StepsScreen() {
             accessibilityRole="button"
             accessibilityLabel={t('common.back')}
             className="h-11 w-11 items-center justify-center rounded-full bg-card active:opacity-70">
-            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor="white" size={16} />
+            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={tc('white')} size={16} />
           </Pressable>
           <DisplayText
             accessibilityRole="header"
@@ -252,7 +253,7 @@ export default function StepsScreen() {
         </View>
 
         {history.error ? (
-          <View accessibilityRole="alert" className="mx-5 mb-4 mt-2 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3">
+          <View accessibilityRole="alert" className="mx-5 mb-4 mt-2 rounded-2xl border border-accent-a40 bg-accent-a10 px-4 py-3">
             <Text className="text-sm font-semibold text-white">{history.error}</Text>
             <Pressable onPress={history.reload} accessibilityRole="button" className="mt-3 min-h-11 self-start justify-center rounded-full bg-brand px-5 active:opacity-80">
               <Text className="text-sm font-bold text-ink">{t('act.retry')}</Text>
@@ -278,7 +279,7 @@ export default function StepsScreen() {
                   accessibilityState={{ disabled: !canGoBack }}
                   className="h-11 w-11 items-center justify-center rounded-full bg-card active:opacity-70"
                   style={{ opacity: canGoBack ? 1 : 0.3 }}>
-                  <SymbolView name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }} tintColor="white" size={16} />
+                  <SymbolView name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }} tintColor={tc('white')} size={16} />
                 </Pressable>
                 <View className="items-center">
                   <Text {...COMPACT_TEXT} className="text-base font-bold text-white">
@@ -301,14 +302,14 @@ export default function StepsScreen() {
                   accessibilityState={{ disabled: !canGoForward }}
                   className="h-11 w-11 items-center justify-center rounded-full bg-card active:opacity-70"
                   style={{ opacity: canGoForward ? 1 : 0.3 }}>
-                  <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor="white" size={16} />
+                  <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor={tc('white')} size={16} />
                 </Pressable>
               </View>
               <StepsRing steps={shownSteps} goal={goal} kcal={shownSteps == null ? null : kcalOf(shownSteps)} locale={format.locale} />
               {shownTier === 'goal' || shownTier === 'hot' ? (
                 <View
                   className="mt-4 flex-row items-center rounded-full"
-                  style={{ gap: 8, paddingHorizontal: 16, paddingVertical: 9, backgroundColor: shownTier === 'hot' ? 'rgba(255,90,54,0.14)' : 'rgba(61,220,104,0.14)' }}>
+                  style={{ gap: 8, paddingHorizontal: 16, paddingVertical: 9, backgroundColor: shownTier === 'hot' ? tc('rgba(255,90,54,0.14)') : tc('rgba(61,220,104,0.14)') }}>
                   <SymbolView
                     name={shownTier === 'hot' ? { ios: 'flame.fill', android: 'local_fire_department', web: 'local_fire_department' } : { ios: 'checkmark.seal.fill', android: 'verified', web: 'verified' }}
                     tintColor={shownTier === 'hot' ? HOT : BRAND}
@@ -319,7 +320,7 @@ export default function StepsScreen() {
                   </Text>
                 </View>
               ) : (
-                <Text {...COMPACT_TEXT} className="mt-4 text-center text-sm font-semibold" style={{ color: shownTier === 'ice' ? ICE : '#ffffff' }}>
+                <Text {...COMPACT_TEXT} className="mt-4 text-center text-sm font-semibold" style={{ color: shownTier === 'ice' ? ICE : tc('#ffffff') }}>
                   {shownSteps == null
                     ? t('act.noStepsSaved')
                     : t(shownTier === 'ice' ? 'act.quietToGo' : 'act.stepsToGoCount', { n: fmt(goal - shownSteps) })}
@@ -333,7 +334,7 @@ export default function StepsScreen() {
             </View>
 
             {needsConnect ? (
-              <View className="mx-5 mb-4 flex-row items-center gap-3 rounded-3xl border border-white/5 bg-card" style={{ padding: 16 }}>
+              <View className="mx-5 mb-4 flex-row items-center gap-3 rounded-3xl border border-white-a5 bg-card" style={{ padding: 16 }}>
                 <View className="flex-1">
                   <Text {...COMPACT_TEXT} className="text-sm font-bold text-white">
                     {t('act.connectSource', { source: history.sourceName })}
@@ -423,7 +424,7 @@ export default function StepsScreen() {
                       <Text {...COMPACT_TEXT} className={`flex-1 text-sm font-semibold ${d.key === selected ? 'text-brand' : 'text-white'}`} numberOfLines={1}>
                         {dayLabel(d.key, todayKey, format.locale)}
                       </Text>
-                      <Text {...COMPACT_TEXT} className="text-sm font-bold" style={{ color: tier === 'hot' ? HOT : tier === 'ice' ? ICE : '#ffffff' }}>
+                      <Text {...COMPACT_TEXT} className="text-sm font-bold" style={{ color: tier === 'hot' ? HOT : tier === 'ice' ? ICE : tc('#ffffff') }}>
                         {steps == null ? '–' : fmt(steps)}
                       </Text>
                     </Pressable>

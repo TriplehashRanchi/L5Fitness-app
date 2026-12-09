@@ -2,8 +2,9 @@ import { Tabs } from 'expo-router/js-tabs';
 
 import { FloatingTabBar } from '@/components/floating-tab-bar';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const INK = '#050a07';
+const INK = tc('#050a07');
 
 /** Native: a floating pill tab bar (JS tabs with a custom bar). Same four routes as before. */
 export default function AppTabs() {

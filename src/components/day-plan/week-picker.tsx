@@ -4,6 +4,7 @@ import { DisplayText } from '@/components/display-text';
 import { monthYear, WeekArrows } from '@/components/home-header';
 import { addDays, formatWeekday, getWeekDays, isSameDay, toDayKey, type CalendarDay } from '@/lib/datetime';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
@@ -62,7 +63,7 @@ export function WeekPicker({
                   {d.day}
                 </Text>
               </View>
-              <View style={{ width: 5, height: 5, borderRadius: 3, marginTop: -2, backgroundColor: hasDot ? '#3ddc68' : 'transparent' }} />
+              <View style={{ width: 5, height: 5, borderRadius: 3, marginTop: -2, backgroundColor: hasDot ? tc('#3ddc68') : 'transparent' }} />
             </Pressable>
           );
         })}

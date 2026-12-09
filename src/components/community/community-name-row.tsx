@@ -7,6 +7,7 @@ import { NameSheet } from '@/components/community/name-sheet';
 import { messageFrom } from '@/lib/http';
 import { getCommunity, setCommunityName } from '@/lib/together-api';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
@@ -53,8 +54,8 @@ export function CommunityNameRow() {
         accessibilityRole="button"
         accessibilityLabel={`${t('ch.yourName')}. ${name}`}
         className="flex-row items-center active:opacity-70"
-        style={{ gap: 12, minHeight: 60, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)' }}>
-        <SymbolView name={{ ios: 'person.text.rectangle', android: 'badge', web: 'badge' }} tintColor="#3ddc68" size={20} />
+        style={{ gap: 12, minHeight: 60, borderTopWidth: 1, borderTopColor: tc('rgba(255,255,255,0.07)') }}>
+        <SymbolView name={{ ios: 'person.text.rectangle', android: 'badge', web: 'badge' }} tintColor={tc('#3ddc68')} size={20} />
         <View className="flex-1">
           <Text {...COMPACT_TEXT} className="font-bold text-white" style={{ fontSize: 15 }}>
             {t('ch.yourName')}
@@ -63,7 +64,7 @@ export function CommunityNameRow() {
             {name}
           </Text>
         </View>
-        <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor="#5b6b61" size={14} />
+        <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor={tc('#5b6b61')} size={14} />
       </Pressable>
       <NameSheet
         key={editing ? 'edit' : 'closed'}

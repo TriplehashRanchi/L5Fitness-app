@@ -8,25 +8,26 @@ import { DisplayText } from '@/components/display-text';
 import { StoryVideo } from '@/components/story-video';
 import { type Story } from '@/lib/story-api';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const INK = '#050a07';
+const BRAND = tc('#3ddc68');
+const INK = tc('#050a07');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 /** The colours a story is dressed in, on its Home cover and full screen. `soft` is the text colour, faded. */
 export const STORY_COLORS = [
-  { bg: '#F4EBDD', fg: '#1c1710', soft: 'rgba(28,23,16,0.2)' },
-  { bg: '#3ddc68', fg: '#050a07', soft: 'rgba(5,10,7,0.2)' },
-  { bg: '#FFD6E3', fg: '#6d0a33', soft: 'rgba(109,10,51,0.2)' },
-  { bg: '#2456E6', fg: '#ffffff', soft: 'rgba(255,255,255,0.3)' },
-  { bg: '#FF9466', fg: '#2e1005', soft: 'rgba(46,16,5,0.2)' },
-  { bg: '#CDBEFF', fg: '#1f1250', soft: 'rgba(31,18,80,0.2)' },
+  { bg: tc('#F4EBDD'), fg: tc('#1c1710'), soft: tc('rgba(28,23,16,0.2)') },
+  { bg: tc('#3ddc68'), fg: tc('#050a07'), soft: tc('rgba(5,10,7,0.2)') },
+  { bg: tc('#FFD6E3'), fg: tc('#6d0a33'), soft: tc('rgba(109,10,51,0.2)') },
+  { bg: tc('#2456E6'), fg: tc('#ffffff'), soft: tc('rgba(255,255,255,0.3)') },
+  { bg: tc('#FF9466'), fg: tc('#2e1005'), soft: tc('rgba(46,16,5,0.2)') },
+  { bg: tc('#CDBEFF'), fg: tc('#1f1250'), soft: tc('rgba(31,18,80,0.2)') },
 ] as const;
 
 export const storyColor = (index: number) => STORY_COLORS[index % STORY_COLORS.length];
 
 /** A video is watched on black. */
-const VIDEO_COLOR = { bg: '#000000', fg: '#ffffff', soft: 'rgba(255,255,255,0.25)' } as const;
+const VIDEO_COLOR = { bg: tc('#000000'), fg: tc('#ffffff'), soft: tc('rgba(255,255,255,0.25)') } as const;
 
 /** Long enough to read: by the length of the words, between 6 and 15 seconds. */
 const readingMs = (text: string) => Math.min(15_000, Math.max(6_000, text.length * 70));
@@ -48,9 +49,9 @@ function CheerButton({ cheers, cheered, onPress }: { cheers: number; cheered: bo
       accessibilityLabel={`${t(cheered ? 'story.cheered' : 'story.cheer')}. ${t('story.cheers', { n: cheers })}`}
       accessibilityState={{ selected: cheered }}
       className="active:opacity-70">
-      <Animated.View style={[bounce, { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, minWidth: 150, paddingHorizontal: 24, borderRadius: 25, backgroundColor: cheered ? '#ffffff' : '#101010' }]}>
+      <Animated.View style={[bounce, { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, minWidth: 150, paddingHorizontal: 24, borderRadius: 25, backgroundColor: cheered ? tc('#ffffff') : tc('#101010') }]}>
         <SymbolView name={cheered ? { ios: 'heart.fill', android: 'favorite', web: 'favorite' } : { ios: 'heart', android: 'favorite', web: 'favorite' }} tintColor={cheered ? INK : BRAND} size={18} />
-        <Text {...COMPACT_TEXT} style={{ fontSize: 15, fontWeight: '800', color: cheered ? INK : '#ffffff' }}>
+        <Text {...COMPACT_TEXT} style={{ fontSize: 15, fontWeight: '800', color: cheered ? INK : tc('#ffffff') }}>
           {cheers > 0 ? `${t(cheered ? 'story.cheered' : 'story.cheer')} · ${cheers}` : t('story.cheer')}
         </Text>
       </Animated.View>

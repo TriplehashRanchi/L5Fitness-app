@@ -4,9 +4,10 @@ import Svg, { Circle } from 'react-native-svg';
 import { DisplayText } from '@/components/display-text';
 import { fmtKg } from '@/lib/body';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const TRACK = 'rgba(255,255,255,0.08)';
+const BRAND = tc('#3ddc68');
+const TRACK = tc('rgba(255,255,255,0.08)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 const num = (kg: number) => String(parseFloat(kg.toFixed(1)));
@@ -56,10 +57,10 @@ export function WeightRing({ weightKg, progress }: { weightKg: number; progress:
 const BMI_MIN = 15;
 const BMI_MAX = 35;
 const BANDS = [
-  { from: BMI_MIN, to: 18.5, color: '#38bdf8' },
+  { from: BMI_MIN, to: 18.5, color: tc('#38bdf8') },
   { from: 18.5, to: 25, color: BRAND },
-  { from: 25, to: 30, color: '#fbbf24' },
-  { from: 30, to: BMI_MAX, color: '#fb923c' },
+  { from: 25, to: 30, color: tc('#fbbf24') },
+  { from: 30, to: BMI_MAX, color: tc('#fb923c') },
 ];
 
 /** A four-colour bar from 15 to 35 with a marker where this BMI sits. */
@@ -82,9 +83,9 @@ export function BmiScale({ value }: { value: number }) {
             width: 18,
             height: 18,
             borderRadius: 9,
-            backgroundColor: '#ffffff',
+            backgroundColor: tc('#ffffff'),
             borderWidth: 4,
-            borderColor: '#000000',
+            borderColor: tc('#000000'),
           }}
         />
       </View>

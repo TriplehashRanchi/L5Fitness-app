@@ -14,6 +14,7 @@ import { toDayKey, type CalendarDay } from '@/lib/datetime';
 import { SHOW_WORKOUT, TICK_WORKOUT } from '@/lib/features';
 import type { Home } from '@/lib/fitness-api';
 import { useLanguage } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 export { SHOW_WORKOUT };
 
@@ -105,7 +106,7 @@ export function TodayPlanCard({
           <Text {...COMPACT_TEXT} numberOfLines={1} className="text-[13px] font-black text-ink">
             {t('hm.fullPlan')}
           </Text>
-          <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor="#050a07" size={11} />
+          <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor={tc('#050a07')} size={11} />
         </Pressable>
       </View>
       <View className="mt-3">

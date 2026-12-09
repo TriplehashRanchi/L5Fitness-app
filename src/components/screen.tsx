@@ -9,10 +9,11 @@ import { DisplayText } from '@/components/display-text';
 import { KeyboardScroll } from '@/components/keyboard-scroll';
 import { goBack } from '@/lib/navigation';
 import { useLanguage, useT } from '@/providers/language-provider';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const MUTED = '#8fa396';
-const HAIRLINE = 'rgba(255,255,255,0.07)';
+const BRAND = tc('#3ddc68');
+const MUTED = tc('#8fa396');
+const HAIRLINE = tc('rgba(255,255,255,0.07)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 /** A full page in the app's plain style: a back button and a title, then content that scrolls (and pulls down to refresh). */
@@ -38,16 +39,16 @@ export function Screen({
   const insets = useSafeAreaInsets();
   const { t, language } = useLanguage();
   return (
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
       <KeyboardScroll
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={BRAND} colors={[BRAND]} /> : undefined}
         contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + (footer ? 110 : 40), width: '100%', maxWidth: 840, alignSelf: 'center' }}>
         <View className="flex-row items-center gap-3 px-5 pb-2">
-          <Pressable onPress={() => goBack(router)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-11 w-11 items-center justify-center rounded-full border border-white/10 active:opacity-70">
-            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor="white" size={16} />
+          <Pressable onPress={() => goBack(router)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-11 w-11 items-center justify-center rounded-full border border-white-a10 active:opacity-70">
+            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={tc('white')} size={16} />
           </Pressable>
           <DisplayText
             className="flex-1 text-[30px] font-bold tracking-tight text-white"
@@ -62,14 +63,14 @@ export function Screen({
           </Text>
         ) : null}
         {error ? (
-          <View accessibilityRole="alert" className="mx-5 mt-4 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3">
+          <View accessibilityRole="alert" className="mx-5 mt-4 rounded-2xl border border-accent-a40 bg-accent-a10 px-4 py-3">
             <Text className="text-sm text-white">{error}</Text>
           </View>
         ) : null}
         {children}
       </KeyboardScroll>
       {footer ? (
-        <View className="absolute bottom-0 left-0 right-0 px-5" style={{ paddingBottom: insets.bottom + 16, paddingTop: 12, backgroundColor: 'rgba(0,0,0,0.92)' }}>
+        <View className="absolute bottom-0 left-0 right-0 px-5" style={{ paddingBottom: insets.bottom + 16, paddingTop: 12, backgroundColor: tc('rgba(0,0,0,0.92)') }}>
           {footer}
         </View>
       ) : null}
@@ -109,8 +110,8 @@ export function PrimaryButton({ label, onPress, busy, disabled }: { label: strin
       accessibilityRole="button"
       accessibilityState={{ disabled: !!(busy || disabled) }}
       className="h-14 items-center justify-center rounded-full active:opacity-80"
-      style={{ backgroundColor: disabled ? 'rgba(255,255,255,0.1)' : BRAND }}>
-      <Text {...COMPACT_TEXT} className="px-4 text-center text-base font-black" style={{ color: disabled ? MUTED : '#050a07' }} numberOfLines={2} adjustsFontSizeToFit>
+      style={{ backgroundColor: disabled ? tc('rgba(255,255,255,0.1)') : BRAND }}>
+      <Text {...COMPACT_TEXT} className="px-4 text-center text-base font-black" style={{ color: disabled ? MUTED : tc('#050a07') }} numberOfLines={2} adjustsFontSizeToFit>
         {busy ? t('prof.screen.wait') : label}
       </Text>
     </Pressable>
@@ -125,8 +126,8 @@ export function GhostButton({ label, onPress, busy, danger }: { label: string; o
       disabled={busy}
       accessibilityRole="button"
       className="items-center justify-center rounded-full border active:opacity-70"
-      style={{ minHeight: 46, paddingHorizontal: 20, borderColor: danger ? 'rgba(255,90,79,0.5)' : 'rgba(255,255,255,0.15)', backgroundColor: 'rgba(255,255,255,0.05)' }}>
-      <Text {...COMPACT_TEXT} className="text-center font-bold" style={{ fontSize: 14, color: danger ? '#ff5a4f' : '#ffffff' }}>
+      style={{ minHeight: 46, paddingHorizontal: 20, borderColor: danger ? tc('rgba(255,90,79,0.5)') : tc('rgba(255,255,255,0.15)'), backgroundColor: tc('rgba(255,255,255,0.05)') }}>
+      <Text {...COMPACT_TEXT} className="text-center font-bold" style={{ fontSize: 14, color: danger ? tc('#ff5a4f') : tc('#ffffff') }}>
         {label}
       </Text>
     </Pressable>

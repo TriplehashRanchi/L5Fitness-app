@@ -21,14 +21,15 @@ import { AuthCancelled, AuthError } from '@/lib/auth-api';
 import { splitHighlight, type Key } from '@/lib/i18n';
 import { useAuth } from '@/providers/auth-provider';
 import { useLanguage } from '@/providers/language-provider';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
 type Mode = 'login' | 'signup';
 /** What is wrong with each field, as word keys: translated when drawn, so they follow the language. */
 type Errors = Partial<Record<'name' | 'email' | 'password', Key>>;
 
 // Same palette as onboarding.
-const BRAND = '#3ddc68';
-const DIVIDER = 'rgba(255,255,255,0.12)';
+const BRAND = tc('#3ddc68');
+const DIVIDER = tc('rgba(255,255,255,0.12)');
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MIN_PASSWORD = 8;
 
@@ -58,7 +59,7 @@ function AppleMark() {
     <SymbolView
       name={{ ios: 'apple.logo' }}
       size={20}
-      tintColor="#000000"
+      tintColor={tc('#000000')}
       fallback={
         <Image
           source={require('@/assets/images/apple-logo.png')}
@@ -123,17 +124,17 @@ export default function LoginScreen() {
     Alert.alert(t('acc.resetTitle'), t('acc.resetBody'));
 
   return (
-    <View className="flex-1" style={{ backgroundColor: '#050a07' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#050a07') }}>
+      <StatusBar style={STATUS_BAR} />
       {/* Background from the design reference: near-black with a soft green haze at the top and a fainter one at the bottom */}
       <LinearGradient
-        colors={['rgba(46,120,68,0.32)', 'rgba(46,120,68,0.1)', 'rgba(46,120,68,0)']}
+        colors={[tc('rgba(46,120,68,0.32)'), tc('rgba(46,120,68,0.1)'), tc('rgba(46,120,68,0)')]}
         locations={[0, 0.5, 1]}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 420 }}
         pointerEvents="none"
       />
       <LinearGradient
-        colors={['rgba(24,80,42,0)', 'rgba(24,80,42,0.28)']}
+        colors={[tc('rgba(24,80,42,0)'), tc('rgba(24,80,42,0.28)')]}
         style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 300 }}
         pointerEvents="none"
       />
@@ -171,7 +172,7 @@ export default function LoginScreen() {
                 )
               )}
             </DisplayText>
-            <Text maxFontSizeMultiplier={1.3} className="mt-3 text-[15px] text-white/70">
+            <Text maxFontSizeMultiplier={1.3} className="mt-3 text-[15px] text-white-a70">
               {t(isSignup ? 'acc.signUpSub' : 'acc.loginSub')}
             </Text>
           </View>

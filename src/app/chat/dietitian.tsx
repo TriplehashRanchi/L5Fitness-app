@@ -12,8 +12,9 @@ import { DisplayText } from '@/components/display-text';
 import { getMyChat, sendMyMessage, type ChatWindow, type MyChat } from '@/lib/chat-api';
 import { messageFrom } from '@/lib/http';
 import { useLanguage } from '@/providers/language-provider';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
+const BRAND = tc('#3ddc68');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 /**
@@ -47,14 +48,14 @@ export default function DietitianChatScreen() {
   const bottom = insets.bottom;
 
   return (
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
       {waiting ? (
         <View className="flex-1 items-center justify-center px-8" style={{ paddingTop: top, paddingBottom: bottom }}>
           <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-11 w-11 items-center justify-center active:opacity-60" style={{ position: 'absolute', top, left: 16 }}>
-            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor="white" size={18} />
+            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={tc('white')} size={18} />
           </Pressable>
-          <View className="items-center justify-center" style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: 'rgba(61,220,104,0.12)' }}>
+          <View className="items-center justify-center" style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: tc('rgba(61,220,104,0.12)') }}>
             <SymbolView name={{ ios: 'bubble.left.and.bubble.right.fill', android: 'forum', web: 'forum' }} tintColor={BRAND} size={34} />
           </View>
           <DisplayText {...COMPACT_TEXT} className="mt-5 text-center text-[26px] leading-8 tracking-tight text-white" style={indic ? { lineHeight: 38 } : undefined}>
@@ -81,14 +82,14 @@ export default function DietitianChatScreen() {
           emptyTitle={t('hm.sayHello', { name })}
           emptyText={t('hm.chatEmpty')}
           header={(status) => (
-            <View className="flex-row items-center px-4" style={{ gap: 12, paddingTop: top, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.07)' }}>
+            <View className="flex-row items-center px-4" style={{ gap: 12, paddingTop: top, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: tc('rgba(255,255,255,0.07)') }}>
               <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-11 w-11 items-center justify-center active:opacity-60">
-                <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor="white" size={18} />
+                <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={tc('white')} size={18} />
               </Pressable>
               {info ? (
                 <View>
                   <Avatar name={name} image={info.dietitian?.image ?? null} size={44} />
-                  {status.online ? <View style={{ position: 'absolute', right: 0, bottom: 0, width: 13, height: 13, borderRadius: 7, backgroundColor: BRAND, borderWidth: 2, borderColor: '#000000' }} /> : null}
+                  {status.online ? <View style={{ position: 'absolute', right: 0, bottom: 0, width: 13, height: 13, borderRadius: 7, backgroundColor: BRAND, borderWidth: 2, borderColor: tc('#000000') }} /> : null}
                 </View>
               ) : (
                 <ActivityIndicator color={BRAND} />

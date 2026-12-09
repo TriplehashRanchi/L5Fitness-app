@@ -17,9 +17,10 @@ import {
 } from '@/lib/fitness-api';
 import { messageFrom } from '@/lib/http';
 import { useLanguage } from '@/providers/language-provider';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const MUTED = '#8fa396';
+const BRAND = tc('#3ddc68');
+const MUTED = tc('#8fa396');
 
 /** Tile colours for the category grid, in order. */
 const TILE_STYLE = [{ bg: 'bg-card', fg: BRAND }];
@@ -69,7 +70,7 @@ export default function ExploreScreen() {
   return (
     <View className="flex-1 bg-ink">
       <GreenBackground />
-      <StatusBar style="light" />
+      <StatusBar style={STATUS_BAR} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -88,13 +89,13 @@ export default function ExploreScreen() {
             accessibilityRole="button"
             accessibilityLabel={t('common.back')}
             className="mb-4 h-10 w-10 items-center justify-center rounded-full bg-card active:opacity-70">
-            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} size={16} tintColor="white" />
+            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} size={16} tintColor={tc('white')} />
           </Pressable>
           <DisplayText accessibilityRole="header" className="text-[30px] font-bold tracking-tight text-white">{t('acc.findWorkout')}</DisplayText>
           <Text className="mt-2 text-sm leading-5 text-muted">{t('acc.findSub')}</Text>
 
           {/* Search */}
-          <View className="mt-5 h-14 flex-row items-center gap-3 rounded-2xl border border-white/10 bg-card px-5">
+          <View className="mt-5 h-14 flex-row items-center gap-3 rounded-2xl border border-white-a10 bg-card px-5">
             <SymbolView
               name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }}
               size={18}
@@ -104,7 +105,7 @@ export default function ExploreScreen() {
               value={query}
               onChangeText={setQuery}
               placeholder={t('acc.searchPlaceholder')}
-              placeholderTextColor="#6f8577"
+              placeholderTextColor={tc('#6f8577')}
               selectionColor={BRAND}
               cursorColor={BRAND}
               accessibilityLabel={t('acc.searchWorkouts')}
@@ -128,7 +129,7 @@ export default function ExploreScreen() {
         {error ? (
           <View
             accessibilityRole="alert"
-            className="mx-5 mt-5 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3">
+            className="mx-5 mt-5 rounded-2xl border border-accent-a40 bg-accent-a10 px-4 py-3">
             <Text className="text-sm text-white">{error}</Text>
           </View>
         ) : null}
@@ -148,14 +149,14 @@ export default function ExploreScreen() {
                     onPress={() => setQuery(c.name)}
                     accessibilityRole="button"
                     accessibilityLabel={`${c.name}, ${count}`}
-                    className={`w-[48.5%] overflow-hidden rounded-2xl border border-white/5 p-4 active:opacity-80 ${bg}`}
+                    className={`w-[48.5%] overflow-hidden rounded-2xl border border-white-a5 p-4 active:opacity-80 ${bg}`}
                     style={{ minHeight: 132 }}>
                     <SymbolView name={categoryIcon(c.slug)} size={24} tintColor={fg} />
                     <View className="mt-5">
                       <Text
                         maxFontSizeMultiplier={1.3}
                         className="text-base font-semibold"
-                        style={{ color: '#ffffff' }}>
+                        style={{ color: tc('#ffffff') }}>
                         {c.name}
                       </Text>
                       <Text maxFontSizeMultiplier={1.3} className="text-xs font-semibold" style={{ color: MUTED }}>

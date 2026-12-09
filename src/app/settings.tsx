@@ -24,12 +24,17 @@ import { LanguagePicker } from '@/components/language-picker';
 import { useAuth } from '@/providers/auth-provider';
 import { useLanguage, useT } from '@/providers/language-provider';
 import type { Key } from '@/lib/i18n';
+import { LOOK, tc, STATUS_BAR, type ThemeAccent, type ThemeMode } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const MUTED = '#8fa396';
-const HAIRLINE = 'rgba(255,255,255,0.07)';
-const RED = '#ff5a4f';
+const BRAND = tc('#3ddc68');
+const MUTED = tc('#8fa396');
+const HAIRLINE = tc('rgba(255,255,255,0.07)');
+const RED = tc('#ff5a4f');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
+const THEME_MODE_KEY: Record<ThemeMode, Key> = { dark: 'th.mode.dark', grey: 'th.mode.grey', light: 'th.mode.light' };
+const THEME_ACCENT_KEY: Record<ThemeAccent, Key> = {
+  green: 'th.acc.green', orange: 'th.acc.orange', purple: 'th.acc.purple', indigo: 'th.acc.indigo', teal: 'th.acc.teal', rose: 'th.acc.rose', lime: 'th.acc.lime',
+};
 
 // Optional links. Set them in .env to show the rows: they are required by the app stores.
 const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL;
@@ -90,17 +95,17 @@ function Stepper({
       accessibilityLabel={t(name === 'minus' ? 'acc.decrease' : 'acc.increase', { label })}
       hitSlop={6}
       className={`h-9 w-9 items-center justify-center rounded-full active:opacity-70 ${disabled ? 'opacity-30' : ''}`}
-      style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>
+      style={{ backgroundColor: tc('rgba(255,255,255,0.1)') }}>
       <SymbolView
         name={name === 'minus' ? { ios: 'minus', android: 'remove', web: 'remove' } : { ios: 'plus', android: 'add', web: 'add' }}
-        tintColor="white"
+        tintColor={tc('white')}
         size={14}
       />
     </Pressable>
   );
   if (locked) {
     return (
-      <View className={`flex-row items-center gap-3 py-4 ${last ? '' : 'border-b border-white/5'}`}>
+      <View className={`flex-row items-center gap-3 py-4 ${last ? '' : 'border-b border-white-a5'}`}>
         <SymbolView name={icon} tintColor={MUTED} size={18} />
         <View className="flex-1">
           <Text {...COMPACT_TEXT} className="text-base font-semibold text-white">
@@ -120,14 +125,14 @@ function Stepper({
     );
   }
   return (
-    <View className={`py-4 ${last ? '' : 'border-b border-white/5'}`}>
+    <View className={`py-4 ${last ? '' : 'border-b border-white-a5'}`}>
       <View className="flex-row items-center gap-3">
         <SymbolView name={icon} tintColor={MUTED} size={18} />
         <Text {...COMPACT_TEXT} className="flex-1 text-base font-semibold text-white" numberOfLines={language === 'en' ? 1 : 2}>
           {label}
         </Text>
         {/* minus, the value and plus in one pill; the value never wraps */}
-        <View className="flex-row items-center rounded-full border border-white/10" style={{ padding: 3, backgroundColor: 'rgba(255,255,255,0.04)' }}>
+        <View className="flex-row items-center rounded-full border border-white-a10" style={{ padding: 3, backgroundColor: tc('rgba(255,255,255,0.04)') }}>
           {button('minus', onMinus, minusDisabled)}
           <Text
             {...COMPACT_TEXT}
@@ -157,7 +162,7 @@ function Stepper({
                 accessibilityRole="button"
                 accessibilityState={{ selected: isSelected }}
                 accessibilityLabel={t('acc.setTo', { label, value: p.label })}
-                className={`flex-1 items-center justify-center rounded-full border ${isSelected ? 'border-brand bg-brand' : 'border-white/10'} active:opacity-70`}
+                className={`flex-1 items-center justify-center rounded-full border ${isSelected ? 'border-brand bg-brand' : 'border-white-a10'} active:opacity-70`}
                 style={{ minHeight: 32 }}>
                 <Text {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} className={`text-xs font-bold ${isSelected ? 'text-ink' : 'text-muted'}`}>
                   {p.label}
@@ -196,7 +201,7 @@ function Row({
   tone?: 'danger';
   last?: boolean;
 }) {
-  const color = tone === 'danger' ? '#ff6b35' : '#ffffff';
+  const color = tone === 'danger' ? tc('#ff6b35') : tc('#ffffff');
   // Indian text is longer and taller: it may take more lines, with more room between them.
   const english = useLanguage().language === 'en';
   return (
@@ -206,7 +211,7 @@ function Row({
       accessibilityRole={toggle ? 'switch' : onPress ? 'button' : 'text'}
       accessibilityState={toggle ? { checked: toggle.on, disabled: toggle.disabled } : undefined}
       accessibilityLabel={`${title}${value ? `, ${value}` : ''}${detail ? `. ${detail}` : ''}`}
-      className={`flex-row items-center gap-3 active:opacity-70 ${last ? '' : 'border-b border-white/5'}`}
+      className={`flex-row items-center gap-3 active:opacity-70 ${last ? '' : 'border-b border-white-a5'}`}
       style={{ minHeight: 56, paddingVertical: 10 }}>
       <SymbolView name={icon} tintColor={tone === 'danger' ? color : MUTED} size={18} />
       <View className="flex-1">
@@ -229,8 +234,8 @@ function Row({
           value={toggle.on}
           onValueChange={toggle.onChange}
           disabled={toggle.disabled}
-          trackColor={{ false: 'rgba(255,255,255,0.15)', true: BRAND }}
-          thumbColor="#ffffff"
+          trackColor={{ false: tc('rgba(255,255,255,0.15)'), true: BRAND }}
+          thumbColor={tc('#ffffff')}
           ios_backgroundColor="rgba(255,255,255,0.15)"
           accessibilityElementsHidden
           importantForAccessibility="no"
@@ -382,8 +387,8 @@ export default function SettingsScreen() {
   const open = (url: string) => Linking.openURL(url).catch(() => setNotice(t('acc.linkFailed')));
 
   return (
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
       <ScrollView
         contentContainerStyle={{
           paddingTop: insets.top + 16,
@@ -400,12 +405,12 @@ export default function SettingsScreen() {
             hitSlop={10}
             accessibilityRole="button"
             accessibilityLabel={t('common.back')}
-            className="h-11 w-11 items-center justify-center rounded-full border border-white/10 active:opacity-70">
-            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor="white" size={16} />
+            className="h-11 w-11 items-center justify-center rounded-full border border-white-a10 active:opacity-70">
+            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={tc('white')} size={16} />
           </Pressable>
           <DisplayText className="flex-1 text-[30px] font-bold tracking-tight text-white">{t('settings.title')}</DisplayText>
           {saving ? (
-            <View className="flex-row items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1">
+            <View className="flex-row items-center gap-1.5 rounded-full bg-brand-a10 px-3 py-1">
               <ActivityIndicator color={BRAND} size="small" />
               <Text {...COMPACT_TEXT} className="text-xs font-bold text-brand">
                 {t('acc.saving')}
@@ -415,7 +420,7 @@ export default function SettingsScreen() {
         </View>
 
         {notice || error ? (
-          <View accessibilityRole="alert" className="mx-5 mt-4 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3">
+          <View accessibilityRole="alert" className="mx-5 mt-4 rounded-2xl border border-accent-a40 bg-accent-a10 px-4 py-3">
             <Text className="text-sm font-semibold text-white">{notice ?? error}</Text>
           </View>
         ) : null}
@@ -447,6 +452,17 @@ export default function SettingsScreen() {
             {t('lang.detail')}
           </Text>
           <LanguagePicker />
+        </Section>
+
+        {/* Theme: the app's background and colour. Opens its own page. */}
+        <Section title={t('th.title')}>
+          <Row
+            icon={{ ios: 'paintpalette', android: 'palette', web: 'palette' }}
+            title={t('th.row')}
+            value={`${t(THEME_MODE_KEY[LOOK.mode])} · ${t(THEME_ACCENT_KEY[LOOK.accent])}`}
+            onPress={() => router.push('/theme')}
+            last
+          />
         </Section>
 
         <Section title={t('acc.dailyGoals')}>
@@ -653,7 +669,7 @@ export default function SettingsScreen() {
             accessibilityRole="button"
             accessibilityLabel={t('settings.logout')}
             className="mt-2 flex-row items-center justify-center rounded-full border active:opacity-70"
-            style={{ gap: 10, minHeight: 54, paddingHorizontal: 16, paddingVertical: 8, borderColor: 'rgba(255,90,79,0.45)', backgroundColor: 'rgba(255,90,79,0.12)' }}>
+            style={{ gap: 10, minHeight: 54, paddingHorizontal: 16, paddingVertical: 8, borderColor: tc('rgba(255,90,79,0.45)'), backgroundColor: tc('rgba(255,90,79,0.12)') }}>
             <SymbolView name={{ ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout' }} tintColor={RED} size={18} />
             <Text {...COMPACT_TEXT} className="shrink text-center text-base font-black" style={{ color: RED }}>
               {t('settings.logout')}
@@ -666,7 +682,7 @@ export default function SettingsScreen() {
             accessibilityLabel={t('acc.deleteA11y')}
             className="mt-3 flex-row items-center justify-center rounded-full active:opacity-70"
             style={{ gap: 10, minHeight: 54, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: RED }}>
-            <SymbolView name={{ ios: 'trash', android: 'delete', web: 'delete' }} tintColor="#ffffff" size={17} />
+            <SymbolView name={{ ios: 'trash', android: 'delete', web: 'delete' }} tintColor={tc('#ffffff')} size={17} />
             <Text {...COMPACT_TEXT} className="shrink text-center text-base font-black text-white">
               {t('settings.deleteAccount')}
             </Text>

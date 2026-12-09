@@ -9,9 +9,10 @@ import { DisplayText } from '@/components/display-text';
 import { storyColor, StoryViewer } from '@/components/story-viewer';
 import { cheerStory, getStories, type Story } from '@/lib/story-api';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const SEEN_RING = 'rgba(255,255,255,0.22)';
+const BRAND = tc('#3ddc68');
+const SEEN_RING = tc('rgba(255,255,255,0.22)');
 /** A cover is a little taller than wide, like a book. The ring stands just off it. */
 const COVER = { width: 100, height: 132 } as const;
 const RING = { borderWidth: 2.5, borderRadius: 26, padding: 3 } as const;
@@ -32,8 +33,8 @@ function Cover({ story, index, seen, onPress }: { story: Story; index: number; s
           {story.text}
         </Text>
         {story.hasVideo ? (
-          <View className="items-center justify-center rounded-full" style={{ position: 'absolute', left: 8, bottom: 8, width: 30, height: 30, backgroundColor: 'rgba(0,0,0,0.75)' }}>
-            <SymbolView name={{ ios: 'play.fill', android: 'play_arrow', web: 'play_arrow' }} tintColor="#ffffff" size={15} />
+          <View className="items-center justify-center rounded-full" style={{ position: 'absolute', left: 8, bottom: 8, width: 30, height: 30, backgroundColor: tc('rgba(0,0,0,0.75)') }}>
+            <SymbolView name={{ ios: 'play.fill', android: 'play_arrow', web: 'play_arrow' }} tintColor={tc('#ffffff')} size={15} />
           </View>
         ) : null}
         {/* A large quote mark in the corner, as the cover's picture. */}

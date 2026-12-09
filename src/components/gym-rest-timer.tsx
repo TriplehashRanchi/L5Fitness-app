@@ -3,9 +3,10 @@ import { SymbolView } from 'expo-symbols';
 import { Platform, Pressable, Text, Vibration, View } from 'react-native';
 import { DisplayText } from '@/components/display-text';
 import { useLanguage } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const INK = '#050a07';
+const BRAND = tc('#3ddc68');
+const INK = tc('#050a07');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 const PRESETS = [30, 45, 60, 90, 120];
@@ -96,7 +97,7 @@ export function GymRestTimer() {
   const timeDisplay = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 
   return (
-    <View className="mx-5 mb-5 overflow-hidden rounded-3xl border border-white/10 bg-card p-5">
+    <View className="mx-5 mb-5 overflow-hidden rounded-3xl border border-white-a10 bg-card p-5">
       {/* Header bar */}
       <View className="flex-row items-center justify-between">
         <Pressable
@@ -108,7 +109,7 @@ export function GymRestTimer() {
           <View className="h-8 w-8 items-center justify-center rounded-xl bg-card-2">
             <SymbolView
               name={{ ios: 'stopwatch.fill', android: 'timer', web: 'timer' }}
-              tintColor={isRunning ? BRAND : '#8fa396'}
+              tintColor={isRunning ? BRAND : tc('#8fa396')}
               size={18}
             />
           </View>
@@ -118,14 +119,14 @@ export function GymRestTimer() {
                 {t('act.restTimer')}
               </Text>
               {isRunning ? (
-                <View className="flex-row items-center gap-1 rounded-full bg-brand/15 px-2 py-0.5">
+                <View className="flex-row items-center gap-1 rounded-full bg-brand-a15 px-2 py-0.5">
                   <View className="h-1.5 w-1.5 rounded-full bg-brand" />
                   <Text {...COMPACT_TEXT} className="text-[10px] font-semibold text-brand">
                     {t('act.active')}
                   </Text>
                 </View>
               ) : isDone ? (
-                <View className="flex-row items-center gap-1 rounded-full bg-brand/15 px-2 py-0.5">
+                <View className="flex-row items-center gap-1 rounded-full bg-brand-a15 px-2 py-0.5">
                   <Text {...COMPACT_TEXT} className="text-[10px] font-semibold text-brand">
                     {t('act.complete')}
                   </Text>
@@ -150,7 +151,7 @@ export function GymRestTimer() {
                 ? { ios: 'chevron.up', android: 'expand_less', web: 'expand_less' }
                 : { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }
             }
-            tintColor="#8fa396"
+            tintColor={tc('#8fa396')}
             size={16}
           />
         </Pressable>
@@ -158,7 +159,7 @@ export function GymRestTimer() {
 
       {/* When expanded or active */}
       {isExpanded ? (
-        <View className="mt-4 pt-3 border-t border-white/5">
+        <View className="mt-4 pt-3 border-t border-white-a5">
           {/* Large timer display */}
           <View className="items-center py-2">
             <DisplayText
@@ -191,7 +192,7 @@ export function GymRestTimer() {
                   accessibilityRole="button"
                   accessibilityLabel={t('act.secondsRestA11y', { n: secs })}
                   className={`flex-1 items-center rounded-xl py-2 active:opacity-70 ${
-                    selected ? 'bg-brand/20 border border-brand/50' : 'bg-card-2 border border-white/5'
+                    selected ? 'bg-brand-a20 border border-brand-a50' : 'bg-card-2 border border-white-a5'
                   }`}>
                   <Text
                     {...COMPACT_TEXT}
@@ -210,7 +211,7 @@ export function GymRestTimer() {
             <Pressable
               onPress={() => addTime(15)}
               accessibilityRole="button"
-              className="items-center rounded-full border border-white/10 bg-card-2 px-4 py-2.5 active:opacity-70">
+              className="items-center rounded-full border border-white-a10 bg-card-2 px-4 py-2.5 active:opacity-70">
               <Text {...COMPACT_TEXT} className="text-xs font-bold text-muted">
                 {t('act.addSeconds', { n: 15 })}
               </Text>
@@ -220,7 +221,7 @@ export function GymRestTimer() {
               onPress={toggleRun}
               accessibilityRole="button"
               className={`flex-row items-center gap-2 rounded-full px-6 py-2.5 active:opacity-80 ${
-                isDone ? 'bg-accent' : isRunning ? 'bg-card-2 border border-white/15' : 'bg-brand'
+                isDone ? 'bg-accent' : isRunning ? 'bg-card-2 border border-white-a15' : 'bg-brand'
               }`}>
               <SymbolView
                 name={
@@ -230,7 +231,7 @@ export function GymRestTimer() {
                       ? { ios: 'pause.fill', android: 'pause', web: 'pause' }
                       : { ios: 'play.fill', android: 'play_arrow', web: 'play_arrow' }
                 }
-                tintColor={isDone ? '#ffffff' : isRunning ? '#ffffff' : INK}
+                tintColor={isDone ? tc('#ffffff') : isRunning ? tc('#ffffff') : INK}
                 size={14}
               />
               <Text
@@ -243,7 +244,7 @@ export function GymRestTimer() {
             <Pressable
               onPress={resetTimer}
               accessibilityRole="button"
-              className="items-center rounded-full border border-white/10 bg-card-2 px-4 py-2.5 active:opacity-70">
+              className="items-center rounded-full border border-white-a10 bg-card-2 px-4 py-2.5 active:opacity-70">
               <Text {...COMPACT_TEXT} className="text-xs font-bold text-muted">
                 {t('act.reset')}
               </Text>
@@ -252,7 +253,7 @@ export function GymRestTimer() {
         </View>
       ) : (
         /* Compact bar when collapsed */
-        <View className="mt-3 flex-row flex-wrap items-center justify-between gap-2 border-t border-white/5 pt-3">
+        <View className="mt-3 flex-row flex-wrap items-center justify-between gap-2 border-t border-white-a5 pt-3">
           <View className="flex-row gap-2">
             {[30, 60, 90].map((s) => (
               <Pressable
@@ -270,7 +271,7 @@ export function GymRestTimer() {
           <Pressable
             onPress={() => setIsExpanded(true)}
             accessibilityRole="button"
-            className="flex-row items-center gap-1.5 rounded-full bg-brand/10 px-3 py-1.5 active:opacity-70">
+            className="flex-row items-center gap-1.5 rounded-full bg-brand-a10 px-3 py-1.5 active:opacity-70">
             <Text {...COMPACT_TEXT} className="text-xs font-bold text-brand">
               {t('act.openTimer')}
             </Text>

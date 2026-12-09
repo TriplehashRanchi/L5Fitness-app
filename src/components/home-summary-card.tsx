@@ -3,9 +3,10 @@ import { Pressable, Text, View } from 'react-native';
 
 import { DisplayText } from '@/components/display-text';
 import { useLanguage, useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
-const INK = '#050a07';
+const INK = tc('#050a07');
 
 /** Footprints, two soles with toes. */
 function Footprints({ color }: { color: string }) {
@@ -37,7 +38,7 @@ export function StepsTile({ steps, goal, locale, onPress }: { steps: number | nu
       accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={onPress ? `${spoken}. ${t('hm.openStepsHistory')}` : spoken}
       className="flex-1 justify-between rounded-3xl p-4 active:opacity-80"
-      style={{ minHeight: 150, backgroundColor: '#d2f5dd' }}>
+      style={{ minHeight: 150, backgroundColor: tc('#d2f5dd') }}>
       <View className="flex-row items-start justify-between">
         <DisplayText {...COMPACT_TEXT} className="shrink text-lg text-ink">
           {t('hm.steps')}
@@ -50,7 +51,7 @@ export function StepsTile({ steps, goal, locale, onPress }: { steps: number | nu
         <DisplayText {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit className="text-[30px] leading-9 text-ink">
           {count}
         </DisplayText>
-        <Text {...COMPACT_TEXT} className="text-sm font-semibold text-ink/80">
+        <Text {...COMPACT_TEXT} className="text-sm font-semibold text-ink-a80">
           {t('hm.steps')}
         </Text>
       </View>
@@ -68,12 +69,12 @@ export function GoalsTile({ percent }: { percent: number | null }) {
   const inner = TRACK_W - 8; // inside the 4px border
   const fillW = Math.round((inner * value) / 100);
   return (
-    <View className="flex-1 justify-between rounded-3xl p-4" style={{ minHeight: 150, backgroundColor: '#58cf7a' }}>
+    <View className="flex-1 justify-between rounded-3xl p-4" style={{ minHeight: 150, backgroundColor: tc('#58cf7a') }}>
       <View>
         <DisplayText {...COMPACT_TEXT} className="text-lg text-ink">
           {t('hm.myGoals')}
         </DisplayText>
-        <Text {...COMPACT_TEXT} className="mt-1 text-xs font-semibold leading-4 text-ink/80" style={indic ? { lineHeight: 18, marginBottom: 8 } : undefined}>
+        <Text {...COMPACT_TEXT} className="mt-1 text-xs font-semibold leading-4 text-ink-a80" style={indic ? { lineHeight: 18, marginBottom: 8 } : undefined}>
           {t('hm.keepItUp')}
         </Text>
       </View>
@@ -90,8 +91,8 @@ export function GoalsTile({ percent }: { percent: number | null }) {
             height: TRACK_H,
             borderRadius: TRACK_H / 2,
             borderWidth: 4,
-            borderColor: '#f3f8f4',
-            backgroundColor: 'rgba(5,10,7,0.12)',
+            borderColor: tc('#f3f8f4'),
+            backgroundColor: tc('rgba(5,10,7,0.12)'),
           }}>
           <View
             style={{
@@ -101,7 +102,7 @@ export function GoalsTile({ percent }: { percent: number | null }) {
               bottom: 0,
               width: fillW,
               borderRadius: TRACK_H / 2,
-              backgroundColor: 'rgba(255,255,255,0.7)',
+              backgroundColor: tc('rgba(255,255,255,0.7)'),
             }}
           />
           <Text {...COMPACT_TEXT} className="text-center text-xs font-black text-ink">
@@ -172,7 +173,7 @@ function Donut({ items, percent }: { items: SummaryItem[]; percent: number | nul
               width: 24,
               height: 24,
               borderRadius: 12,
-              backgroundColor: 'rgba(143,163,150,0.55)',
+              backgroundColor: tc('rgba(143,163,150,0.55)'),
               alignItems: 'center',
               justifyContent: 'center',
             }}>
@@ -203,7 +204,7 @@ export function HomeSummaryCard({ items, percent }: { items: SummaryItem[]; perc
       accessibilityLabel={`${percent == null ? t('hm.todayProgress') : t('hm.todayProgressPercent', { n: percent })}. ${items
         .map((i) => `${i.label}: ${i.value}`)
         .join('. ')}`}
-      className="mx-5 mb-5 flex-row items-center justify-between gap-2 rounded-3xl border border-white/5 bg-card py-5 pl-5 pr-3">
+      className="mx-5 mb-5 flex-row items-center justify-between gap-2 rounded-3xl border border-white-a5 bg-card py-5 pl-5 pr-3">
       <View className="flex-1 gap-4">
         {items.map((i) => (
           <View key={i.key}>

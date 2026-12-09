@@ -12,6 +12,7 @@ import { Platform } from 'react-native';
 
 import { tr } from '@/lib/i18n';
 import { registerToken, unregisterToken } from '@/lib/notifications-api';
+import { tc } from '@/lib/theme';
 
 type Module = typeof import('expo-notifications');
 
@@ -105,7 +106,7 @@ async function registerNow(): Promise<PushStatus> {
         name: tr('acc.channelGeneral'),
         importance: N.AndroidImportance.MAX,
         vibrationPattern: [0, 250, 250, 250],
-        lightColor: '#3ddc68',
+        lightColor: tc('#3ddc68'),
       });
     }
     let { status, canAskAgain } = await N.getPermissionsAsync();

@@ -5,9 +5,10 @@ import { Pressable, Text, View } from 'react-native';
 import { useDeviceClock } from '@/hooks/use-device-clock';
 import { dayLabel, formatTime, getZonedParts, toDayKey } from '@/lib/datetime';
 import { useLanguage } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const HAIRLINE = 'rgba(255,255,255,0.07)';
+const BRAND = tc('#3ddc68');
+const HAIRLINE = tc('rgba(255,255,255,0.07)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 /** One line in a list of chats: picture, name, the last thing said, when, and how much is new. Plain rows with hairlines, no cards. */
@@ -70,7 +71,7 @@ export function ChatRow({
               </Text>
             </View>
           ) : (
-            <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor="#5b6b61" size={13} />
+            <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor={tc('#5b6b61')} size={13} />
           )}
         </View>
       </View>
@@ -81,8 +82,8 @@ export function ChatRow({
 /** A round picture made of a symbol, for chats that are not with one person. */
 export function SymbolPicture({ name, size = 52, radius }: { name: React.ComponentProps<typeof SymbolView>['name']; size?: number; radius?: number }) {
   return (
-    <View className="items-center justify-center" style={{ width: size, height: size, borderRadius: radius ?? size / 2, backgroundColor: 'rgba(255,255,255,0.08)' }}>
-      <SymbolView name={name} tintColor="#ffffff" size={size * 0.44} />
+    <View className="items-center justify-center" style={{ width: size, height: size, borderRadius: radius ?? size / 2, backgroundColor: tc('rgba(255,255,255,0.08)') }}>
+      <SymbolView name={name} tintColor={tc('#ffffff')} size={size * 0.44} />
     </View>
   );
 }

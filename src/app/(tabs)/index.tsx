@@ -55,8 +55,9 @@ import { useAuth } from '@/providers/auth-provider';
 import { useT } from '@/providers/language-provider';
 import { useProfile } from '@/providers/profile-provider';
 import { DAILY_STEP_GOAL } from '@/lib/steps/summary';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
+const BRAND = tc('#3ddc68');
 
 /** On web the tab bar sits at the top of the page instead of the bottom. */
 const WEB_TOP_BAR = 72;
@@ -246,8 +247,8 @@ export default function HomeScreen() {
   const bottomPadding = insets.bottom + (isWeb ? 0 : BottomTabInset) + 28;
 
   return (
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
 
       <ScrollView
         className="flex-1"
@@ -304,7 +305,7 @@ export default function HomeScreen() {
         {message ? (
           <View
             accessibilityRole="alert"
-            className="mx-5 mb-4 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3">
+            className="mx-5 mb-4 rounded-2xl border border-accent-a40 bg-accent-a10 px-4 py-3">
             <Text className="text-sm font-semibold text-white">{message}</Text>
             {error && !notice ? (
               <Text className="mt-0.5 text-xs text-muted">{t('hm.pullToRetry')}</Text>
@@ -334,9 +335,9 @@ export default function HomeScreen() {
             onPress={() => router.push('/check-in' as never)}
             accessibilityRole="button"
             accessibilityLabel={`${t('home.checkinTitle')} ${t('home.checkinSub')}`}
-            className="mx-5 mb-4 flex-row items-center rounded-2xl border border-white/10 px-4 active:opacity-80"
-            style={{ gap: 12, minHeight: 60, backgroundColor: 'rgba(255,255,255,0.05)' }}>
-            <View className="items-center justify-center rounded-full" style={{ width: 36, height: 36, backgroundColor: 'rgba(61,220,104,0.15)' }}>
+            className="mx-5 mb-4 flex-row items-center rounded-2xl border border-white-a10 px-4 active:opacity-80"
+            style={{ gap: 12, minHeight: 60, backgroundColor: tc('rgba(255,255,255,0.05)') }}>
+            <View className="items-center justify-center rounded-full" style={{ width: 36, height: 36, backgroundColor: tc('rgba(61,220,104,0.15)') }}>
               <Text style={{ fontSize: 18 }}>🙂</Text>
             </View>
             <View className="flex-1">
@@ -353,9 +354,9 @@ export default function HomeScreen() {
             onPress={() => router.push('/wellbeing' as never)}
             accessibilityRole="button"
             accessibilityLabel={`${t('wb.title')}. ${t('wb.homeSub')}`}
-            className="mx-5 mb-4 flex-row items-center rounded-2xl border border-white/10 px-4 active:opacity-80"
-            style={{ gap: 12, minHeight: 60, backgroundColor: 'rgba(255,255,255,0.05)' }}>
-            <View className="items-center justify-center rounded-full" style={{ width: 36, height: 36, backgroundColor: 'rgba(61,220,104,0.15)' }}>
+            className="mx-5 mb-4 flex-row items-center rounded-2xl border border-white-a10 px-4 active:opacity-80"
+            style={{ gap: 12, minHeight: 60, backgroundColor: tc('rgba(255,255,255,0.05)') }}>
+            <View className="items-center justify-center rounded-full" style={{ width: 36, height: 36, backgroundColor: tc('rgba(61,220,104,0.15)') }}>
               <SymbolView name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }} tintColor={BRAND} size={16} />
             </View>
             <View className="flex-1">
@@ -431,7 +432,7 @@ export default function HomeScreen() {
       {!isWeb ? (
         <View
           className="absolute left-0 right-0 top-0"
-          style={{ height: insets.top, pointerEvents: 'none', backgroundColor: 'rgba(0,0,0,0.95)' }}
+          style={{ height: insets.top, pointerEvents: 'none', backgroundColor: tc('rgba(0,0,0,0.95)') }}
         />
       ) : null}
     </View>

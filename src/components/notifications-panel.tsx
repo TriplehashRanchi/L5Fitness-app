@@ -1,3 +1,4 @@
+import { tc, STATUS_BAR } from '@/lib/theme';
 import { useRouter, type Href } from "expo-router";
 import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
@@ -19,15 +20,15 @@ import { useLanguage } from "@/providers/language-provider";
 import { useNotifications } from "@/providers/notifications-provider";
 import { useProfile } from "@/providers/profile-provider";
 
-const BRAND = "#3ddc68";
-const INK = "#050a07";
-const CARD2 = "#12251a";
-const MUTED = "#8fa396";
+const BRAND = tc('#3ddc68');
+const INK = tc('#050a07');
+const CARD2 = tc('#12251a');
+const MUTED = tc('#8fa396');
 /** The second line of a notification: lighter than the usual muted green-grey, so it is easy to read. */
-const SUBTLE = "#c9d3cc";
-const LINE = "rgba(255,255,255,0.08)";
+const SUBTLE = tc('#c9d3cc');
+const LINE = tc('rgba(255,255,255,0.08)');
 /** An unread row is tinted, like the done rows on Activity. */
-const UNREAD_ROW = "rgba(61,220,104,0.07)";
+const UNREAD_ROW = tc('rgba(61,220,104,0.07)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const PAGE = 30;
 
@@ -36,12 +37,12 @@ type Kind = NotificationKind;
 type Sym = { ios: string; android: string; web: string };
 const LOOK: Record<Kind, { colour: string; icon: Sym }> = {
   message: { colour: BRAND, icon: { ios: "bubble.left.fill", android: "chat", web: "chat" } },
-  meals: { colour: "#fb923c", icon: { ios: "fork.knife", android: "restaurant", web: "restaurant" } },
-  workout: { colour: "#f87171", icon: { ios: "dumbbell.fill", android: "fitness_center", web: "fitness_center" } },
-  plan: { colour: "#a3e635", icon: { ios: "calendar", android: "calendar_month", web: "calendar_month" } },
-  session: { colour: "#38bdf8", icon: { ios: "video.fill", android: "videocam", web: "videocam" } },
-  checkin: { colour: "#c084fc", icon: { ios: "heart.text.square.fill", android: "favorite", web: "favorite" } },
-  care: { colour: "#fbbf24", icon: { ios: "person.fill", android: "person", web: "person" } },
+  meals: { colour: tc('#fb923c'), icon: { ios: "fork.knife", android: "restaurant", web: "restaurant" } },
+  workout: { colour: tc('#f87171'), icon: { ios: "dumbbell.fill", android: "fitness_center", web: "fitness_center" } },
+  plan: { colour: tc('#a3e635'), icon: { ios: "calendar", android: "calendar_month", web: "calendar_month" } },
+  session: { colour: tc('#38bdf8'), icon: { ios: "video.fill", android: "videocam", web: "videocam" } },
+  checkin: { colour: tc('#c084fc'), icon: { ios: "heart.text.square.fill", android: "favorite", web: "favorite" } },
+  care: { colour: tc('#fbbf24'), icon: { ios: "person.fill", android: "person", web: "person" } },
   general: { colour: MUTED, icon: { ios: "bell.fill", android: "notifications", web: "notifications" } },
 };
 /** The filter chips, in this order, each shown only when something of that kind is in the list. */
@@ -174,9 +175,9 @@ function Row({
             onPress={onAction.go}
             accessibilityRole="button"
             className="items-center justify-center rounded-full active:opacity-80"
-            style={{ height: 36, paddingHorizontal: 18, backgroundColor: kind === "message" ? BRAND : "transparent", borderWidth: kind === "message" ? 0 : 1, borderColor: "rgba(255,255,255,0.2)" }}
+            style={{ height: 36, paddingHorizontal: 18, backgroundColor: kind === "message" ? BRAND : "transparent", borderWidth: kind === "message" ? 0 : 1, borderColor: tc('rgba(255,255,255,0.2)') }}
           >
-            <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 13, color: kind === "message" ? INK : "#ffffff" }}>
+            <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 13, color: kind === "message" ? INK : tc('#ffffff') }}>
               {onAction.label}
             </Text>
           </Pressable>
@@ -194,14 +195,14 @@ function Chip({ label, count, on, onPress }: { label: string; count?: number; on
       accessibilityRole="tab"
       accessibilityState={{ selected: on }}
       className="flex-row items-center rounded-full active:opacity-70"
-      style={{ height: 36, paddingHorizontal: 14, gap: 6, backgroundColor: on ? "rgba(61,220,104,0.12)" : CARD2, borderWidth: 1, borderColor: on ? BRAND : "transparent" }}
+      style={{ height: 36, paddingHorizontal: 14, gap: 6, backgroundColor: on ? tc('rgba(61,220,104,0.12)') : CARD2, borderWidth: 1, borderColor: on ? BRAND : "transparent" }}
     >
-      <Text {...COMPACT_TEXT} className="font-semibold" style={{ fontSize: 13, color: on ? BRAND : "#ffffff" }}>
+      <Text {...COMPACT_TEXT} className="font-semibold" style={{ fontSize: 13, color: on ? BRAND : tc('#ffffff') }}>
         {label}
       </Text>
       {count ? (
-        <View className="items-center justify-center rounded-full" style={{ minWidth: 20, height: 20, paddingHorizontal: 5, backgroundColor: on ? BRAND : "rgba(255,255,255,0.12)" }}>
-          <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 11, color: on ? INK : "#ffffff" }}>
+        <View className="items-center justify-center rounded-full" style={{ minWidth: 20, height: 20, paddingHorizontal: 5, backgroundColor: on ? BRAND : tc('rgba(255,255,255,0.12)') }}>
+          <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 11, color: on ? INK : tc('#ffffff') }}>
             {count > 99 ? "99+" : count}
           </Text>
         </View>
@@ -366,12 +367,12 @@ function Inbox({ onClose }: { onClose: () => void }) {
           {...COMPACT_TEXT}
           numberOfLines={1}
           adjustsFontSizeToFit={indic}
-          style={{ fontSize: 24, lineHeight: 30, flexShrink: 1, color: on ? "#ffffff" : "rgba(255,255,255,0.32)" }}
+          style={{ fontSize: 24, lineHeight: 30, flexShrink: 1, color: on ? tc('#ffffff') : tc('rgba(255,255,255,0.32)') }}
         >
           {label}
         </DisplayText>
         {count ? (
-          <View className="items-center justify-center rounded-full" style={{ minWidth: 20, height: 20, paddingHorizontal: 5, backgroundColor: on ? BRAND : "rgba(61,220,104,0.35)" }}>
+          <View className="items-center justify-center rounded-full" style={{ minWidth: 20, height: 20, paddingHorizontal: 5, backgroundColor: on ? BRAND : tc('rgba(61,220,104,0.35)') }}>
             <Text {...COMPACT_TEXT} className="font-black" style={{ fontSize: 11, color: INK }}>
               {count > 99 ? "99+" : count}
             </Text>
@@ -382,7 +383,7 @@ function Inbox({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <View className="flex-1" style={{ backgroundColor: "#000000", paddingTop: insets.top + 8 }}>
+    <View className="flex-1" style={{ backgroundColor: tc('#000000'), paddingTop: insets.top + 8 }}>
       <View className="flex-row items-center" style={{ paddingHorizontal: 16, height: 48 }}>
         <Pressable
           onPress={onClose}
@@ -392,7 +393,7 @@ function Inbox({ onClose }: { onClose: () => void }) {
           className="items-center justify-center rounded-full active:opacity-60"
           style={{ width: 40, height: 40, backgroundColor: CARD2 }}
         >
-          <SymbolView name={{ ios: "xmark", android: "close", web: "close" }} tintColor="white" size={14} />
+          <SymbolView name={{ ios: "xmark", android: "close", web: "close" }} tintColor={tc('white')} size={14} />
         </Pressable>
       </View>
 
@@ -436,7 +437,7 @@ function Inbox({ onClose }: { onClose: () => void }) {
           {...COMPACT_TEXT}
           accessibilityRole="alert"
           className="text-white"
-          style={{ fontSize: 13, marginHorizontal: 20, marginBottom: 10, padding: 12, borderRadius: 14, backgroundColor: "rgba(255,107,53,0.14)" }}
+          style={{ fontSize: 13, marginHorizontal: 20, marginBottom: 10, padding: 12, borderRadius: 14, backgroundColor: tc('rgba(255,107,53,0.14)') }}
         >
           {error}
         </Text>
@@ -448,7 +449,7 @@ function Inbox({ onClose }: { onClose: () => void }) {
             onPress={() => go("/today-plan" as Href)}
             accessibilityRole="button"
             className="flex-row items-center active:opacity-80"
-            style={{ marginHorizontal: 20, marginBottom: 12, gap: 12, padding: 14, borderRadius: 20, backgroundColor: "rgba(61,220,104,0.10)", borderWidth: 1, borderColor: "rgba(61,220,104,0.25)" }}
+            style={{ marginHorizontal: 20, marginBottom: 12, gap: 12, padding: 14, borderRadius: 20, backgroundColor: tc('rgba(61,220,104,0.10)'), borderWidth: 1, borderColor: tc('rgba(61,220,104,0.25)') }}
           >
             <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: BRAND }}>
               <SymbolView name={{ ios: "checklist", android: "checklist", web: "checklist" }} tintColor={INK} size={18} />
@@ -471,18 +472,18 @@ function Inbox({ onClose }: { onClose: () => void }) {
           <View style={{ paddingHorizontal: 20 }} accessibilityLabel={t("care.notifLoading")} accessibilityRole="progressbar">
             {[0, 1, 2, 3].map((i) => (
               <View key={i} className="flex-row" style={{ gap: 12, paddingVertical: 14 }}>
-                <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.06)" }} />
+                <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: tc('rgba(255,255,255,0.06)') }} />
                 <View className="flex-1" style={{ gap: 8 }}>
-                  <View style={{ height: 10, width: "30%", borderRadius: 5, backgroundColor: "rgba(255,255,255,0.06)" }} />
-                  <View style={{ height: 12, width: "65%", borderRadius: 6, backgroundColor: "rgba(255,255,255,0.08)" }} />
-                  <View style={{ height: 10, width: "85%", borderRadius: 5, backgroundColor: "rgba(255,255,255,0.05)" }} />
+                  <View style={{ height: 10, width: "30%", borderRadius: 5, backgroundColor: tc('rgba(255,255,255,0.06)') }} />
+                  <View style={{ height: 12, width: "65%", borderRadius: 6, backgroundColor: tc('rgba(255,255,255,0.08)') }} />
+                  <View style={{ height: 10, width: "85%", borderRadius: 5, backgroundColor: tc('rgba(255,255,255,0.05)') }} />
                 </View>
               </View>
             ))}
           </View>
         ) : items && shown.length === 0 ? (
           <View className="items-center" style={{ paddingHorizontal: 32, paddingTop: 48 }}>
-            <View className="items-center justify-center" style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: "rgba(61,220,104,0.12)" }}>
+            <View className="items-center justify-center" style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: tc('rgba(61,220,104,0.12)') }}>
               <SymbolView name={{ ios: "bell.slash", android: "notifications_off", web: "notifications_off" }} tintColor={BRAND} size={26} />
             </View>
             <Text {...COMPACT_TEXT} className="text-center font-bold text-white" style={{ fontSize: 16, marginTop: 14 }}>
@@ -559,7 +560,7 @@ export function NotificationsPanel() {
   const visible = inbox.open;
   return (
     <Modal visible={visible} animationType="slide" statusBarTranslucent presentationStyle="fullScreen" onRequestClose={onClose}>
-      <StatusBar style="light" />
+      <StatusBar style={STATUS_BAR} />
       {visible ? <Inbox onClose={onClose} /> : null}
     </Modal>
   );

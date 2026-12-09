@@ -4,9 +4,10 @@ import { Block, GhostButton, PrimaryButton } from '@/components/screen';
 import { splitHighlight } from '@/lib/i18n';
 import { missionWords, type Mission } from '@/lib/together-api';
 import { useLanguage } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const HAIRLINE = 'rgba(255,255,255,0.07)';
+const BRAND = tc('#3ddc68');
+const HAIRLINE = tc('rgba(255,255,255,0.07)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const fmt = (n: number) => n.toLocaleString();
 
@@ -42,7 +43,7 @@ export function MissionBlock({ m, onJoin, onLeave, busy }: { m: Mission; onJoin:
               {percent}%
             </Text>
           </View>
-          <View className="overflow-hidden rounded-full bg-white/10" style={{ height: 8, marginTop: 8 }}>
+          <View className="overflow-hidden rounded-full bg-white-a10" style={{ height: 8, marginTop: 8 }}>
             <View className="rounded-full bg-brand" style={{ height: 8, width: `${percent}%` }} />
           </View>
           {mine.onBreak ? (
@@ -62,7 +63,7 @@ export function MissionBlock({ m, onJoin, onLeave, busy }: { m: Mission; onJoin:
             <View
               key={`${r.rank}-${r.name}`}
               className="flex-row items-center"
-              style={{ gap: 12, minHeight: 46, borderTopWidth: 1, borderTopColor: HAIRLINE, backgroundColor: r.you ? 'rgba(61,220,104,0.08)' : undefined, paddingHorizontal: r.you ? 8 : 0, borderRadius: r.you ? 10 : 0 }}>
+              style={{ gap: 12, minHeight: 46, borderTopWidth: 1, borderTopColor: HAIRLINE, backgroundColor: r.you ? tc('rgba(61,220,104,0.08)') : undefined, paddingHorizontal: r.you ? 8 : 0, borderRadius: r.you ? 10 : 0 }}>
               <Text {...COMPACT_TEXT} className="font-black text-muted" style={{ width: 26, fontSize: 15 }}>
                 {r.rank}
               </Text>

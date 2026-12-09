@@ -14,6 +14,7 @@ import Svg, { ClipPath, Defs, G, LinearGradient, Path, Stop } from 'react-native
 
 import { BODY_ART } from '@/components/body-avatar-outline';
 import type { Sex } from '@/lib/body';
+import { tc } from '@/lib/theme';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -148,12 +149,12 @@ export function BodyAvatar({
               <Path d={figure.outline} />
             </ClipPath>
             <LinearGradient id="cap" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor="#c9fbff" />
+              <Stop offset="0" stopColor={tc('#c9fbff')} />
               <Stop offset="1" stopColor={color} />
             </LinearGradient>
             <LinearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor="#ffffff" stopOpacity="0.5" />
-              <Stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+              <Stop offset="0" stopColor={tc('#ffffff')} stopOpacity="0.5" />
+              <Stop offset="1" stopColor={tc('#ffffff')} stopOpacity="0" />
             </LinearGradient>
           </Defs>
           <G clipPath="url(#body)">
@@ -162,7 +163,7 @@ export function BodyAvatar({
               <>
                 <AnimatedPath animatedProps={shineProps} fill="url(#shine)" />
                 <AnimatedPath animatedProps={capProps} fill="url(#cap)" />
-                <AnimatedPath animatedProps={lineProps} fill="none" stroke="#ffffff" strokeOpacity={0.9} strokeWidth={2.2 * unit} />
+                <AnimatedPath animatedProps={lineProps} fill="none" stroke={tc('#ffffff')} strokeOpacity={0.9} strokeWidth={2.2 * unit} />
               </>
             ) : null}
           </G>

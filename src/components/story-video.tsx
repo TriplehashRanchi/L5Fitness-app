@@ -4,8 +4,9 @@ import { ActivityIndicator, AppState, Text, View } from 'react-native';
 
 import { getStoryVideo } from '@/lib/story-api';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const FILL = { flex: 1, backgroundColor: '#000000' } as const;
+const FILL = { flex: 1, backgroundColor: tc('#000000') } as const;
 
 /**
  * A page holding nothing but the video, which starts by itself and says how far it is. The web view comes with
@@ -100,7 +101,7 @@ export function StoryVideo({
               {t('story.videoFailed')}
             </Text>
           ) : (
-            <ActivityIndicator color="#ffffff" size="large" />
+            <ActivityIndicator color={tc('#ffffff')} size="large" />
           )}
         </View>
       ) : null}

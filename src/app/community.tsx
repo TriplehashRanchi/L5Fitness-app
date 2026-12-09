@@ -23,9 +23,10 @@ import {
   type MyCommunity,
 } from '@/lib/together-api';
 import { useLanguage } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
-const HAIRLINE = 'rgba(255,255,255,0.07)';
+const HAIRLINE = tc('rgba(255,255,255,0.07)');
 /** How many communities to join show before "See all". */
 const FIND_SHOWN = 3;
 
@@ -180,7 +181,7 @@ export default function CommunityScreen() {
         setRefreshing(false);
       }}>
       {!hub ? (
-        error ? null : <ActivityIndicator color="#3ddc68" style={{ marginTop: 40 }} />
+        error ? null : <ActivityIndicator color={tc('#3ddc68')} style={{ marginTop: 40 }} />
       ) : (
         <>
           {hub.invitations.length ? (

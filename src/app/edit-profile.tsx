@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GREEN_BG, GreenBackground } from '@/components/green-background';
 import { ProfileForm } from '@/components/profile-form';
+import { STATUS_BAR } from '@/lib/theme';
 
 /**
  * Changing the profile uses the same one-question-at-a-time screens as first-time setup, filled in with the
@@ -16,7 +17,7 @@ export default function EditProfileScreen() {
   const { step } = useLocalSearchParams<{ step?: string }>();
   return (
     <View className="flex-1" style={{ backgroundColor: GREEN_BG }}>
-      <StatusBar style="light" />
+      <StatusBar style={STATUS_BAR} />
       <GreenBackground />
       <View className="flex-1" style={{ paddingTop: insets.top + 8 }}>
         <ProfileForm mode="setup" editing startAt={step} onDone={() => router.back()} />

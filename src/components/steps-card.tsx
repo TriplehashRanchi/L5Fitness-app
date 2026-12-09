@@ -7,8 +7,9 @@ import type { useSteps } from '@/hooks/use-steps';
 import { formatWeekday, type CalendarDay } from '@/lib/datetime';
 import { compactSteps, goalPercent } from '@/lib/steps/summary';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
+const BRAND = tc('#3ddc68');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const CHART_HEIGHT = 80;
 
@@ -20,7 +21,7 @@ function ActionButton({ title, onPress, busy }: { title: string; onPress: () => 
       accessibilityRole="button"
       className="min-w-[96px] items-center rounded-full bg-brand px-5 py-2.5 active:opacity-80">
       {busy ? (
-        <ActivityIndicator color="#050a07" size="small" />
+        <ActivityIndicator color={tc('#050a07')} size="small" />
       ) : (
         <Text {...COMPACT_TEXT} className="text-sm font-bold text-ink">
           {title}
@@ -51,7 +52,7 @@ function ConnectPrompt({
   action: { title: string; onPress: () => void; busy?: boolean };
 }) {
   return (
-    <View className="mx-5 mb-5 flex-row items-center gap-4 rounded-3xl border border-brand/30 bg-card p-5">
+    <View className="mx-5 mb-5 flex-row items-center gap-4 rounded-3xl border border-brand-a30 bg-card p-5">
       <View className="h-12 w-12 items-center justify-center rounded-2xl bg-card-2">
         <WalkIcon />
       </View>
@@ -88,7 +89,7 @@ export function StepsCard({
   const number = (n: number) => n.toLocaleString(locale);
 
   if (status === 'loading') {
-    return <View className="mx-5 mb-5 h-72 rounded-3xl border border-white/5 bg-card" accessibilityElementsHidden />;
+    return <View className="mx-5 mb-5 h-72 rounded-3xl border border-white-a5 bg-card" accessibilityElementsHidden />;
   }
 
   if (status === 'unavailable') {
@@ -96,7 +97,7 @@ export function StepsCard({
     // It tells developers why the card is empty in Expo Go and on web.
     if (!__DEV__) return null;
     return (
-      <View className="mx-5 mb-5 rounded-3xl border border-white/10 bg-card p-5">
+      <View className="mx-5 mb-5 rounded-3xl border border-white-a10 bg-card p-5">
         {/* i18n-ignore: developers only, never in a store build */}
         <Text className="text-sm font-bold text-white">Steps are off in this build</Text>
         <Text className="mt-1 text-xs text-muted">
@@ -138,13 +139,13 @@ export function StepsCard({
   const remaining = Math.max(0, goal - steps);
 
   return (
-    <View className="mx-5 mb-5 overflow-hidden rounded-3xl border border-white/5 bg-card p-5">
+    <View className="mx-5 mb-5 overflow-hidden rounded-3xl border border-white-a5 bg-card p-5">
       <View className="flex-row items-center justify-between gap-3">
         <View className="flex-row items-center gap-2">
           <WalkIcon size={18} />
           <Text {...COMPACT_TEXT} className="text-base font-semibold text-white">{t('act.yourSteps')}</Text>
         </View>
-        <View className={`shrink rounded-full px-3 py-1.5 ${goalMet && todaySteps != null ? 'bg-brand/10' : 'bg-card-2'}`}>
+        <View className={`shrink rounded-full px-3 py-1.5 ${goalMet && todaySteps != null ? 'bg-brand-a10' : 'bg-card-2'}`}>
           <Text {...COMPACT_TEXT} className="text-xs font-semibold text-brand">
             {todaySteps == null ? t('act.waitingData') : goalMet ? t('act.goalReachedTick') : t('act.percentOfGoal', { n: percent })}
           </Text>
@@ -156,7 +157,7 @@ export function StepsCard({
       </View>
 
       <View className="flex-row rounded-2xl bg-card-2 py-4">
-        <View className="flex-1 items-center border-r border-white/10 px-2">
+        <View className="flex-1 items-center border-r border-white-a10 px-2">
           <Text {...COMPACT_TEXT} className="text-lg font-semibold text-white">{number(goal)}</Text>
           <Text {...COMPACT_TEXT} className="mt-1 text-center text-xs text-muted">{t('act.dailyGoal')}</Text>
         </View>
@@ -180,11 +181,11 @@ export function StepsCard({
         accessibilityRole="button"
         accessibilityState={{ expanded: showWeek }}
         accessibilityLabel={t(showWeek ? 'act.hideWeekly' : 'act.showWeekly')}
-        className="mt-4 flex-row items-center justify-between border-t border-white/5 pt-4">
+        className="mt-4 flex-row items-center justify-between border-t border-white-a5 pt-4">
         <Text {...COMPACT_TEXT} className="shrink text-sm font-semibold text-white">{t('act.weeklyActivity')}</Text>
         <View className="flex-row items-center gap-2">
           <Text {...COMPACT_TEXT} className="text-xs text-muted">{t('act.stepsCount', { n: number(week.total) })}</Text>
-          <SymbolView name={showWeek ? { ios: 'chevron.up', android: 'expand_less', web: 'expand_less' } : { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }} tintColor="#8fa396" size={14} />
+          <SymbolView name={showWeek ? { ios: 'chevron.up', android: 'expand_less', web: 'expand_less' } : { ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }} tintColor={tc('#8fa396')} size={14} />
         </View>
       </Pressable>
       {showWeek ? <>
@@ -199,7 +200,7 @@ export function StepsCard({
               ? 'bg-brand-dark'
               : bar.isFuture
                 ? 'bg-card-2'
-                : 'bg-white/25';
+                : 'bg-white-a25';
           return (
             <View
               key={bar.key}
@@ -217,7 +218,7 @@ export function StepsCard({
               <View className="w-full justify-end" style={{ height: CHART_HEIGHT }}>
                 {/* dashed goal line */}
                 <View
-                  className="absolute left-0 right-0 border-t border-dashed border-white/20"
+                  className="absolute left-0 right-0 border-t border-dashed border-white-a20"
                   style={{ bottom: Math.round(week.goalRatio * CHART_HEIGHT) }}
                 />
                 <View className={`w-full rounded-t-lg ${fill}`} style={{ height }} />

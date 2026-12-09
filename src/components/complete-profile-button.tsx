@@ -5,6 +5,7 @@ import { Pressable, Text } from 'react-native';
 import type { CoachingStatus } from '@/lib/fitness-api';
 import type { Key } from '@/lib/i18n';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 /** What the diet block says while the profile is not shared (the workout block above it carries the button). */
 export const DIET_AFTER_PROFILE_KEY: Key = 'prof.complete.dietAfter';
@@ -26,7 +27,7 @@ export function CompleteProfileButton({ coaching }: { coaching: CoachingStatus |
       <Text maxFontSizeMultiplier={1.3} className="shrink text-sm font-bold text-ink">
         {t('prof.complete.button')}
       </Text>
-      <SymbolView name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }} tintColor="#050a07" size={12} />
+      <SymbolView name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }} tintColor={tc('#050a07')} size={12} />
     </Pressable>
   );
 }

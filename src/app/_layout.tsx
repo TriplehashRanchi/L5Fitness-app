@@ -1,6 +1,6 @@
 import '@/global.css';
 
-import { DarkTheme, Stack, ThemeProvider, usePathname, useRouter } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
@@ -13,16 +13,21 @@ import { LanguageProvider, useT } from '@/providers/language-provider';
 import { NotificationsProvider } from '@/providers/notifications-provider';
 import { OutboxProvider } from '@/providers/outbox-provider';
 import { ProfileProvider, useProfile } from '@/providers/profile-provider';
+import { applyThemeToStyles, LOOK, tc } from '@/lib/theme';
+
+// The member's theme (background + colour): fill the colour classes right after global.css is loaded.
+applyThemeToStyles();
 
 // Keep the native splash up until we know which screen to show (no flash of the wrong screen).
 SplashScreen.preventAutoHideAsync();
 
-const INK = '#050a07'; // = GREEN_BG
-const BRAND = '#3ddc68';
+const INK = tc('#050a07'); // = GREEN_BG
+const BRAND = tc('#3ddc68');
 
+const BASE_THEME = LOOK.mode === 'light' ? DefaultTheme : DarkTheme;
 const theme = {
-  ...DarkTheme,
-  colors: { ...DarkTheme.colors, background: INK, card: INK },
+  ...BASE_THEME,
+  colors: { ...BASE_THEME.colors, background: INK, card: INK },
 };
 
 /** Between login and the app: finding out whether this member has finished the setup questions. */
@@ -100,6 +105,7 @@ function RootNavigator() {
           <Stack.Protected guard={loggedIn && status === 'ready'}>
             <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} /* i18n-ignore: a route name */ />
             <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="theme" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
             <Stack.Screen name="today-plan" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
             <Stack.Screen name="steps" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
             <Stack.Screen name="explore" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />

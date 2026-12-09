@@ -10,6 +10,7 @@ import { Block, GhostButton, Screen } from '@/components/screen';
 import { messageFrom } from '@/lib/http';
 import { getCommunityDetail, joinMission, leaveMission, leaveOneCommunity, type CommunityDetail } from '@/lib/together-api';
 import { useLanguage } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
@@ -79,7 +80,7 @@ export default function CommunityPage() {
   return (
     <Screen title={c?.name ?? t('ch.community')} error={error}>
       {!data ? (
-        error ? null : <ActivityIndicator color="#3ddc68" style={{ marginTop: 40 }} />
+        error ? null : <ActivityIndicator color={tc('#3ddc68')} style={{ marginTop: 40 }} />
       ) : (
         <>
           <View className="flex-row items-center px-5" style={{ marginTop: 4, gap: 14 }}>
@@ -107,7 +108,7 @@ export default function CommunityPage() {
               {active ? (
                 <>
                   {muted ? (
-                    <Text {...COMPACT_TEXT} className="mb-2 text-[13px] leading-5" style={{ color: '#ffc857' }}>
+                    <Text {...COMPACT_TEXT} className="mb-2 text-[13px] leading-5" style={{ color: tc('#ffc857') }}>
                       {t('ch.mutedNote')}
                     </Text>
                   ) : null}

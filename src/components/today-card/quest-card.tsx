@@ -10,6 +10,7 @@ import { confirmHaptic } from '@/lib/haptics';
 import type { DayItem, Workout } from '@/lib/fitness-api';
 import { SLOT_KEY, SLOT_ORDER, type MealSlot } from '@/lib/wellness-api';
 import { useLanguage } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 /** Points for each thing ticked, and the bonus for finishing the whole day. */
 export const POINTS_EACH = 10;
@@ -87,12 +88,12 @@ function QuestRow({
         paddingRight: 10,
         gap: 12,
         opacity: busy ? 0.6 : 1,
-        backgroundColor: done ? 'rgba(61,220,104,0.09)' : 'rgba(255,255,255,0.035)',
+        backgroundColor: done ? tc('rgba(61,220,104,0.09)') : tc('rgba(255,255,255,0.035)'),
         borderWidth: 1,
-        borderColor: done ? 'rgba(61,220,104,0.22)' : 'transparent',
+        borderColor: done ? tc('rgba(61,220,104,0.22)') : 'transparent',
       }}>
-      <View className="items-center justify-center rounded-xl" style={{ width: 38, height: 38, backgroundColor: done ? 'rgba(61,220,104,0.16)' : 'rgba(255,255,255,0.06)' }}>
-        <SymbolView name={icon} tintColor={done ? BRAND : 'rgba(255,255,255,0.8)'} size={17} />
+      <View className="items-center justify-center rounded-xl" style={{ width: 38, height: 38, backgroundColor: done ? tc('rgba(61,220,104,0.16)') : tc('rgba(255,255,255,0.06)') }}>
+        <SymbolView name={icon} tintColor={done ? BRAND : tc('rgba(255,255,255,0.8)')} size={17} />
       </View>
       <View className="flex-1">
         <Text {...COMPACT_TEXT} numberOfLines={1} className={`text-[15px] font-semibold ${done ? 'text-muted' : 'text-white'}`} style={done ? { textDecorationLine: 'line-through' } : undefined}>
@@ -164,7 +165,7 @@ export function QuestCard({
           accessible
           accessibilityLabel={t('hm.ptsA11y', { n: points })}
           className="flex-row items-center rounded-full"
-          style={{ gap: 4, paddingHorizontal: 9, height: 26, backgroundColor: 'rgba(61,220,104,0.14)' }}>
+          style={{ gap: 4, paddingHorizontal: 9, height: 26, backgroundColor: tc('rgba(61,220,104,0.14)') }}>
           <SymbolView name={{ ios: 'star.fill', android: 'star', web: 'star' }} tintColor={BRAND} size={12} />
           <Text {...COMPACT_TEXT} className="text-[13px] font-black" style={{ color: BRAND }}>
             {t('hm.pts', { n: points })}

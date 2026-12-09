@@ -5,6 +5,7 @@ import { ActivityIndicator, Modal, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 type CameraModule = typeof import('expo-camera');
 type CameraRef = InstanceType<CameraModule['CameraView']>;
@@ -30,7 +31,7 @@ export function loadCamera(): CameraModule | null {
   return camera;
 }
 
-const BRAND = '#3ddc68';
+const BRAND = tc('#3ddc68');
 
 /**
  * Takes the meal photo inside the app. The phone's own camera app makes Android close this app behind it on many
@@ -80,11 +81,11 @@ export function MealCamera({
     }
   };
 
-  const round = { width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(0,0,0,0.55)' } as const;
+  const round = { width: 52, height: 52, borderRadius: 26, backgroundColor: tc('rgba(0,0,0,0.55)') } as const;
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={close} statusBarTranslucent presentationStyle="fullScreen">
-      <View className="flex-1" style={{ backgroundColor: '#000000' }}>
+      <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
         {visible ? (
           <CameraView
             ref={ref}
@@ -99,12 +100,12 @@ export function MealCamera({
 
         <View className="absolute flex-row justify-between" style={{ top: insets.top + 12, left: 20, right: 20 }}>
           <Pressable onPress={close} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('common.close')} className="items-center justify-center active:opacity-70" style={round}>
-            <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} tintColor="#ffffff" size={18} />
+            <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} tintColor={tc('#ffffff')} size={18} />
           </Pressable>
         </View>
 
         {error ? (
-          <View accessibilityRole="alert" className="absolute rounded-2xl px-4 py-3" style={{ left: 20, right: 20, bottom: insets.bottom + 140, backgroundColor: 'rgba(0,0,0,0.75)' }}>
+          <View accessibilityRole="alert" className="absolute rounded-2xl px-4 py-3" style={{ left: 20, right: 20, bottom: insets.bottom + 140, backgroundColor: tc('rgba(0,0,0,0.75)') }}>
             <Text maxFontSizeMultiplier={1.3} className="text-center text-sm font-semibold text-white">
               {error}
             </Text>
@@ -120,9 +121,9 @@ export function MealCamera({
             accessibilityLabel={t('acc.shutterA11y')}
             accessibilityState={{ disabled: !ready || busy, busy }}
             className="items-center justify-center active:opacity-80"
-            style={{ width: 80, height: 80, borderRadius: 40, borderWidth: 4, borderColor: '#ffffff', opacity: ready ? 1 : 0.5 }}>
+            style={{ width: 80, height: 80, borderRadius: 40, borderWidth: 4, borderColor: tc('#ffffff'), opacity: ready ? 1 : 0.5 }}>
             <View className="items-center justify-center" style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: BRAND }}>
-              {busy ? <ActivityIndicator color="#050a07" /> : null}
+              {busy ? <ActivityIndicator color={tc('#050a07')} /> : null}
             </View>
           </Pressable>
           <Pressable
@@ -133,7 +134,7 @@ export function MealCamera({
             accessibilityLabel={t('acc.flipA11y')}
             className="items-center justify-center active:opacity-70"
             style={round}>
-            <SymbolView name={{ ios: 'arrow.triangle.2.circlepath.camera', android: 'flip_camera_android', web: 'flip_camera_android' }} tintColor="#ffffff" size={20} />
+            <SymbolView name={{ ios: 'arrow.triangle.2.circlepath.camera', android: 'flip_camera_android', web: 'flip_camera_android' }} tintColor={tc('#ffffff')} size={20} />
           </Pressable>
         </View>
       </View>

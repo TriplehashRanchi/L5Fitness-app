@@ -8,6 +8,7 @@ import { WorkoutSteps } from '@/components/today-card/workout-steps';
 import type { CoachingStatus, Workout } from '@/lib/fitness-api';
 import { emptyPlanCopy } from '@/lib/plan-copy';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 const DUMBBELL = { ios: 'dumbbell.fill', android: 'fitness_center', web: 'fitness_center' } as const;
 
@@ -23,7 +24,7 @@ export function WorkoutTick({ done, busy, title, onPress }: { done: boolean; bus
       accessibilityLabel={t(done ? 'hm.itemDone' : 'hm.itemNotDone', { slot: t('hm.workout'), title })}
       accessibilityHint={done ? t('hm.tapNotDone') : t('hm.tapDone')}
       className="mt-3 flex-row items-center gap-3 rounded-2xl active:opacity-70"
-      style={{ minHeight: 50, paddingHorizontal: 12, backgroundColor: done ? 'rgba(61,220,104,0.12)' : 'rgba(255,255,255,0.06)', opacity: busy ? 0.6 : 1 }}>
+      style={{ minHeight: 50, paddingHorizontal: 12, backgroundColor: done ? tc('rgba(61,220,104,0.12)') : tc('rgba(255,255,255,0.06)'), opacity: busy ? 0.6 : 1 }}>
       <CheckDot done={done} />
       <Text {...COMPACT_TEXT} className={`flex-1 text-base font-bold ${done ? 'text-brand' : 'text-white'}`} numberOfLines={1}>
         {done ? t('hm.done') : t('hm.markWorkoutDone')}

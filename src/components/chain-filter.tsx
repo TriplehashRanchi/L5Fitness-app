@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { chainPath } from '@/lib/blob-path';
+import { tc } from '@/lib/theme';
 
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const PAD = 5; // gap between a chip and its bead outline
@@ -43,7 +44,7 @@ export function ChainFilter({
       <View style={{ height: BEAD_H, paddingLeft: PAD, paddingRight: PAD, flexDirection: 'row', alignItems: 'center', gap: PAD * 2 - OVERLAP }}>
         {measured ? (
           <Svg width={width} height={BEAD_H} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none">
-            <Path d={chainPath(beads, BEAD_H, WAIST)} fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth={1} />
+            <Path d={chainPath(beads, BEAD_H, WAIST)} fill="none" stroke={tc('rgba(255,255,255,0.14)')} strokeWidth={1} />
           </Svg>
         ) : null}
         {options.map((o) => {
@@ -59,7 +60,7 @@ export function ChainFilter({
               accessibilityRole="button"
               accessibilityLabel={accessibilityLabelFor ? accessibilityLabelFor(o) : o.label}
               accessibilityState={{ selected: isSelected }}
-              style={{ height: CHIP_H, minWidth: 64, borderRadius: CHIP_H / 2, paddingHorizontal: 22, backgroundColor: isSelected ? '#ffffff' : 'transparent' }}
+              style={{ height: CHIP_H, minWidth: 64, borderRadius: CHIP_H / 2, paddingHorizontal: 22, backgroundColor: isSelected ? tc('#ffffff') : 'transparent' }}
               className="items-center justify-center">
               <Text {...COMPACT_TEXT} className={`text-sm font-bold ${isSelected ? 'text-ink' : 'text-muted'}`}>
                 {o.label}

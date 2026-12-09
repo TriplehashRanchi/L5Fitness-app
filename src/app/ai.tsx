@@ -21,11 +21,12 @@ import type { Key, Translate } from '@/lib/i18n';
 import { acquireSocket, releaseSocket } from '@/lib/realtime';
 import { useAuth } from '@/providers/auth-provider';
 import { useLanguage, useT } from '@/providers/language-provider';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const INK = '#050a07';
-const MUTED = '#8fa396';
-const SOFT = 'rgba(255,255,255,0.08)';
+const BRAND = tc('#3ddc68');
+const INK = tc('#050a07');
+const MUTED = tc('#8fa396');
+const SOFT = tc('rgba(255,255,255,0.08)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const MAX_LENGTH = 2000;
 /** How much of the conversation is kept on the phone and sent along with a new question. */
@@ -91,7 +92,7 @@ function Dot({ delay }: { delay: number }) {
     v.value = withDelay(delay, withRepeat(withSequence(withTiming(1, { duration: 380 }), withTiming(0, { duration: 380 }), withTiming(0, { duration: 440 })), -1));
   }, [reduced, delay, v]);
   const style = useAnimatedStyle(() => ({ opacity: 0.3 + v.value * 0.7, transform: [{ translateY: -3 * v.value }] }));
-  return <Animated.View style={[{ width: 7, height: 7, borderRadius: 4, backgroundColor: '#ffffff' }, style]} />;
+  return <Animated.View style={[{ width: 7, height: 7, borderRadius: 4, backgroundColor: tc('#ffffff') }, style]} />;
 }
 
 /** Three dots, one after the other: the coach is thinking and has not written anything yet. */
@@ -114,7 +115,7 @@ function Inline({ text }: { text: string }) {
       {parts.map((p, i) => {
         if (p.startsWith('**') && p.endsWith('**') && p.length > 4) {
           return (
-            <Text key={i} style={{ fontWeight: '700', color: '#ffffff' }}>
+            <Text key={i} style={{ fontWeight: '700', color: tc('#ffffff') }}>
               {p.slice(2, -2)}
             </Text>
           );
@@ -140,7 +141,7 @@ const ACTION_ICON: Record<CoachAction['kind'], SymbolViewProps['name']> = {
   plan: { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' },
   replan: { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' },
 };
-const ACTION_COLOR: Record<CoachAction['kind'], string> = { water: '#38bdf8', weight: '#a78bfa', meal: '#fb923c', plan: BRAND, replan: '#fbbf24' };
+const ACTION_COLOR: Record<CoachAction['kind'], string> = { water: tc('#38bdf8'), weight: tc('#a78bfa'), meal: tc('#fb923c'), plan: BRAND, replan: tc('#fbbf24') };
 
 /** What the coach did, in words. */
 function describeAction(a: CoachAction, t: Translate) {
@@ -177,9 +178,9 @@ function ActionCard({ action, onUndone }: { action: Done; onUndone: () => void }
   };
   const canUndo = action.kind !== 'weight' && action.kind !== 'replan' && !action.undone;
   return (
-    <View className="flex-row items-center" style={{ gap: 10, marginTop: 8, paddingLeft: 12, paddingRight: 6, minHeight: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.06)', opacity: action.undone ? 0.55 : 1 }}>
+    <View className="flex-row items-center" style={{ gap: 10, marginTop: 8, paddingLeft: 12, paddingRight: 6, minHeight: 44, borderRadius: 14, backgroundColor: tc('rgba(255,255,255,0.06)'), opacity: action.undone ? 0.55 : 1 }}>
       <SymbolView name={ACTION_ICON[action.kind]} tintColor={ACTION_COLOR[action.kind]} size={16} />
-      <Text {...COMPACT_TEXT} className="flex-1 text-[14px] font-semibold" style={{ color: '#e9efea', textDecorationLine: action.undone ? 'line-through' : 'none', paddingVertical: 8 }}>
+      <Text {...COMPACT_TEXT} className="flex-1 text-[14px] font-semibold" style={{ color: tc('#e9efea'), textDecorationLine: action.undone ? 'line-through' : 'none', paddingVertical: 8 }}>
         {failed ? t('care.aiUndoFailed') : describeAction(action, t)}
       </Text>
       {action.undone ? (
@@ -215,14 +216,14 @@ function Answer({ text }: { text: string }) {
               <Text {...COMPACT_TEXT} style={{ width: step ? 22 : 12, fontSize: 16, lineHeight: 24, color: BRAND, fontWeight: '700' }}>
                 {step ? `${step[1]}.` : '•'}
               </Text>
-              <Text {...COMPACT_TEXT} selectable className="flex-1" style={{ fontSize: 16, lineHeight: 24, color: '#e9efea' }}>
+              <Text {...COMPACT_TEXT} selectable className="flex-1" style={{ fontSize: 16, lineHeight: 24, color: tc('#e9efea') }}>
                 <Inline text={(bullet ? bullet[1] : step![2]) ?? ''} />
               </Text>
             </View>
           );
         }
         return (
-          <Text key={i} {...COMPACT_TEXT} selectable style={{ fontSize: 16, lineHeight: 24, color: '#e9efea', fontWeight: heading ? '700' : '400' }}>
+          <Text key={i} {...COMPACT_TEXT} selectable style={{ fontSize: 16, lineHeight: 24, color: tc('#e9efea'), fontWeight: heading ? '700' : '400' }}>
             <Inline text={heading ? heading[1] : line} />
           </Text>
         );
@@ -244,18 +245,18 @@ function ideasFor(hour: number, t: Translate): Idea[] {
           ? { title: 'care.aiPlanSnack', ask: 'care.aiAskSnack' }
           : { title: 'care.aiPlanDinner', ask: 'care.aiAskDinner' };
   return [
-    { icon: { ios: 'fork.knife', android: 'restaurant', web: 'restaurant' }, color: '#fb923c', title: t(meal.title), ask: t(meal.ask) },
+    { icon: { ios: 'fork.knife', android: 'restaurant', web: 'restaurant' }, color: tc('#fb923c'), title: t(meal.title), ask: t(meal.ask) },
     { icon: { ios: 'dumbbell.fill', android: 'fitness_center', web: 'fitness_center' }, color: BRAND, title: t('care.aiWorkoutTitle'), ask: t('care.aiWorkoutAsk') },
-    { icon: { ios: 'chart.line.uptrend.xyaxis', android: 'trending_up', web: 'trending_up' }, color: '#38bdf8', title: t('care.aiDayTitle'), ask: t('care.aiDayAsk') },
-    { icon: { ios: 'moon.zzz.fill', android: 'bedtime', web: 'bedtime' }, color: '#a78bfa', title: t('care.aiMissedTitle'), ask: t('care.aiMissedAsk') },
+    { icon: { ios: 'chart.line.uptrend.xyaxis', android: 'trending_up', web: 'trending_up' }, color: tc('#38bdf8'), title: t('care.aiDayTitle'), ask: t('care.aiDayAsk') },
+    { icon: { ios: 'moon.zzz.fill', android: 'bedtime', web: 'bedtime' }, color: tc('#a78bfa'), title: t('care.aiMissedTitle'), ask: t('care.aiMissedAsk') },
   ];
 }
 
 /** Things the coach can do in the app, one tap each, on the empty screen. Without `ask` it opens the camera. */
 const QUICK: { key: string; label: Key; ask?: Key; icon: SymbolViewProps['name']; color: string }[] = [
-  { key: 'snap', label: 'care.aiSnapMeal', icon: { ios: 'camera.fill', android: 'photo_camera', web: 'photo_camera' }, color: '#fb923c' },
-  { key: 'water', label: 'care.aiLogWater', ask: 'care.aiLogWaterAsk', icon: { ios: 'drop.fill', android: 'water_drop', web: 'water_drop' }, color: '#38bdf8' },
-  { key: 'week', label: 'care.aiMyWeek', ask: 'care.aiMyWeekAsk', icon: { ios: 'calendar', android: 'calendar_month', web: 'calendar_month' }, color: '#a78bfa' },
+  { key: 'snap', label: 'care.aiSnapMeal', icon: { ios: 'camera.fill', android: 'photo_camera', web: 'photo_camera' }, color: tc('#fb923c') },
+  { key: 'water', label: 'care.aiLogWater', ask: 'care.aiLogWaterAsk', icon: { ios: 'drop.fill', android: 'water_drop', web: 'water_drop' }, color: tc('#38bdf8') },
+  { key: 'week', label: 'care.aiMyWeek', ask: 'care.aiMyWeekAsk', icon: { ios: 'calendar', android: 'calendar_month', web: 'calendar_month' }, color: tc('#a78bfa') },
 ];
 
 /** Short things to say next, offered under the coach's latest answer. */
@@ -482,13 +483,13 @@ export default function CoachScreen() {
 
   const roundButton = (label: string, icon: SymbolViewProps['name'], onPress: () => void, disabled = false) => (
     <Pressable onPress={onPress} disabled={disabled} hitSlop={8} accessibilityRole="button" accessibilityLabel={label} className="h-11 w-11 items-center justify-center rounded-full active:opacity-60" style={{ backgroundColor: SOFT, opacity: disabled ? 0.4 : 1 }}>
-      <SymbolView name={icon} tintColor="white" size={17} />
+      <SymbolView name={icon} tintColor={tc('white')} size={17} />
     </Pressable>
   );
 
   return (
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
       <KeyboardAvoidingView className="flex-1" behavior="padding">
         {/* Top bar: close on the left, who you are talking to in the middle, a new chat on the right. */}
         <View className="flex-row items-center px-4" style={{ paddingTop: insets.top + 8, paddingBottom: 10 }}>
@@ -552,7 +553,7 @@ export default function CoachScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={t('care.aiAskIdea', { text: idea.ask })}
                   className="active:opacity-70"
-                  style={{ flexBasis: '47%', flexGrow: 1, minHeight: 104, borderRadius: 24, padding: 14, justifyContent: 'space-between', backgroundColor: 'rgba(255,255,255,0.06)' }}>
+                  style={{ flexBasis: '47%', flexGrow: 1, minHeight: 104, borderRadius: 24, padding: 14, justifyContent: 'space-between', backgroundColor: tc('rgba(255,255,255,0.06)') }}>
                   <View className="items-center justify-center" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: `${idea.color}26` }}>
                     <SymbolView name={idea.icon} tintColor={idea.color} size={18} />
                   </View>
@@ -565,7 +566,7 @@ export default function CoachScreen() {
             {/* What the coach can do in the app: one tap each. */}
             <View className="flex-row flex-wrap justify-center" style={{ marginTop: 14, gap: 8 }}>
               {QUICK.map((c) => (
-                <Pressable key={c.key} onPress={() => (c.ask ? void submit(t(c.ask)) : void pickPhoto('camera'))} disabled={messages === null} accessibilityRole="button" className="flex-row items-center rounded-full active:opacity-60" style={{ minHeight: 38, gap: 7, paddingHorizontal: 13, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' }}>
+                <Pressable key={c.key} onPress={() => (c.ask ? void submit(t(c.ask)) : void pickPhoto('camera'))} disabled={messages === null} accessibilityRole="button" className="flex-row items-center rounded-full active:opacity-60" style={{ minHeight: 38, gap: 7, paddingHorizontal: 13, borderWidth: 1, borderColor: tc('rgba(255,255,255,0.14)') }}>
                   <SymbolView name={c.icon} tintColor={c.color} size={14} />
                   <Text {...COMPACT_TEXT} className="text-[13px] font-semibold text-white">
                     {t(c.label)}
@@ -591,7 +592,7 @@ export default function CoachScreen() {
               answered ? (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ marginTop: 14, marginLeft: 38 }} contentContainerStyle={{ gap: 8, paddingRight: 8 }}>
                   {FOLLOW_UPS.map((key) => (
-                    <Pressable key={key} onPress={() => void submit(t(key))} accessibilityRole="button" accessibilityLabel={t('care.aiSayIdea', { text: t(key) })} className="justify-center rounded-full active:opacity-60" style={{ minHeight: 36, paddingHorizontal: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' }}>
+                    <Pressable key={key} onPress={() => void submit(t(key))} accessibilityRole="button" accessibilityLabel={t('care.aiSayIdea', { text: t(key) })} className="justify-center rounded-full active:opacity-60" style={{ minHeight: 36, paddingHorizontal: 14, borderWidth: 1, borderColor: tc('rgba(255,255,255,0.14)') }}>
                       <Text {...COMPACT_TEXT} className="text-[13px] font-semibold text-white">
                         {t(key)}
                       </Text>
@@ -605,11 +606,11 @@ export default function CoachScreen() {
                 // What the member asked: a quiet grey bubble on the right.
                 <View className="items-end" style={{ marginTop: 26, marginBottom: 18, gap: 6 }}>
                   {item.photo ? (
-                    <Image source={{ uri: item.photo.uri }} accessibilityLabel={t('care.aiPhotoA11y')} resizeMode="cover" style={{ width: 200, height: 200, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.08)' }} />
+                    <Image source={{ uri: item.photo.uri }} accessibilityLabel={t('care.aiPhotoA11y')} resizeMode="cover" style={{ width: 200, height: 200, borderRadius: 20, backgroundColor: tc('rgba(255,255,255,0.08)') }} />
                   ) : null}
                   {item.content ? (
-                    <View style={{ maxWidth: '86%', paddingHorizontal: 16, paddingVertical: 11, borderRadius: 22, borderBottomRightRadius: 7, backgroundColor: 'rgba(255,255,255,0.11)' }}>
-                      <Text {...COMPACT_TEXT} selectable style={{ fontSize: 16, lineHeight: 23, color: '#ffffff' }}>
+                    <View style={{ maxWidth: '86%', paddingHorizontal: 16, paddingVertical: 11, borderRadius: 22, borderBottomRightRadius: 7, backgroundColor: tc('rgba(255,255,255,0.11)') }}>
+                      <Text {...COMPACT_TEXT} selectable style={{ fontSize: 16, lineHeight: 23, color: tc('#ffffff') }}>
                         {item.content}
                       </Text>
                     </View>
@@ -625,7 +626,7 @@ export default function CoachScreen() {
                     </Text>
                     {item.state === 'failed' ? (
                       <Pressable onPress={retry} accessibilityRole="button" accessibilityLabel={t('care.aiFailedA11y')} className="min-h-9 justify-center active:opacity-60">
-                        <Text {...COMPACT_TEXT} className="text-[15px] font-semibold leading-6" style={{ color: '#ff8a8a' }}>
+                        <Text {...COMPACT_TEXT} className="text-[15px] font-semibold leading-6" style={{ color: tc('#ff8a8a') }}>
                           {error ?? t('care.aiFailed')} <Text style={{ color: BRAND, fontWeight: '700' }}>{t('common.tryAgain')}</Text>
                         </Text>
                       </Pressable>
@@ -660,7 +661,7 @@ export default function CoachScreen() {
         {off ? null : (
           <View style={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: keyboardOpen ? 8 : insets.bottom + 8, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
             {notice ? (
-              <Text {...COMPACT_TEXT} accessibilityLiveRegion="polite" className="mb-2 px-2 text-[13px] leading-5" style={{ color: '#ff8a8a' }}>
+              <Text {...COMPACT_TEXT} accessibilityLiveRegion="polite" className="mb-2 px-2 text-[13px] leading-5" style={{ color: tc('#ff8a8a') }}>
                 {notice}
               </Text>
             ) : null}
@@ -669,7 +670,7 @@ export default function CoachScreen() {
               <View className="mb-2 flex-row items-center" style={{ gap: 10, paddingLeft: 6 }}>
                 <Image source={{ uri: photo.uri }} accessibilityLabel={t('care.aiPhotoA11y')} style={{ width: 56, height: 56, borderRadius: 14, backgroundColor: SOFT }} />
                 <Pressable onPress={() => setPhoto(null)} disabled={busy} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('care.aiRemovePhoto')} className="h-9 w-9 items-center justify-center rounded-full active:opacity-60" style={{ backgroundColor: SOFT }}>
-                  <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} tintColor="white" size={14} />
+                  <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} tintColor={tc('white')} size={14} />
                 </Pressable>
               </View>
             ) : null}
@@ -689,7 +690,7 @@ export default function CoachScreen() {
               </View>
             ) : null}
             {/* One rounded box: add a photo on the left, the words, then send on the right. */}
-            <View className="flex-row items-end" style={{ minHeight: 54, borderRadius: 27, paddingLeft: 7, paddingRight: 7, paddingVertical: 7, backgroundColor: 'rgba(255,255,255,0.09)', borderWidth: 1, borderColor: text || photo ? 'rgba(61,220,104,0.35)' : 'rgba(255,255,255,0.06)' }}>
+            <View className="flex-row items-end" style={{ minHeight: 54, borderRadius: 27, paddingLeft: 7, paddingRight: 7, paddingVertical: 7, backgroundColor: tc('rgba(255,255,255,0.09)'), borderWidth: 1, borderColor: text || photo ? tc('rgba(61,220,104,0.35)') : tc('rgba(255,255,255,0.06)') }}>
               <Pressable
                 onPress={() => setAttachOpen((o) => !o)}
                 disabled={busy}
@@ -697,8 +698,8 @@ export default function CoachScreen() {
                 accessibilityLabel={t('care.aiAddPhoto')}
                 accessibilityState={{ expanded: attachOpen }}
                 className="items-center justify-center active:opacity-70"
-                style={{ width: 40, height: 40, borderRadius: 20, marginRight: 6, backgroundColor: attachOpen ? 'rgba(61,220,104,0.18)' : 'transparent', opacity: busy ? 0.4 : 1 }}>
-                <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} tintColor={attachOpen ? BRAND : 'white'} size={19} />
+                style={{ width: 40, height: 40, borderRadius: 20, marginRight: 6, backgroundColor: attachOpen ? tc('rgba(61,220,104,0.18)') : 'transparent', opacity: busy ? 0.4 : 1 }}>
+                <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} tintColor={attachOpen ? BRAND : tc('white')} size={19} />
               </Pressable>
               <TextInput
                 value={text}
@@ -712,7 +713,7 @@ export default function CoachScreen() {
                 cursorColor={BRAND}
                 maxFontSizeMultiplier={1.3}
                 className="flex-1"
-                style={{ color: '#ffffff', fontSize: 16, lineHeight: 22, maxHeight: 120, paddingTop: Platform.OS === 'ios' ? 9 : 6, paddingBottom: Platform.OS === 'ios' ? 9 : 6 }}
+                style={{ color: tc('#ffffff'), fontSize: 16, lineHeight: 22, maxHeight: 120, paddingTop: Platform.OS === 'ios' ? 9 : 6, paddingBottom: Platform.OS === 'ios' ? 9 : 6 }}
               />
                 <Pressable
                   onPress={() => void submit()}
@@ -721,7 +722,7 @@ export default function CoachScreen() {
                   accessibilityLabel={t('care.send')}
                   accessibilityState={{ disabled: !canSend }}
                   className="items-center justify-center active:opacity-80"
-                  style={{ width: 40, height: 40, borderRadius: 20, marginLeft: 8, backgroundColor: canSend ? BRAND : 'rgba(255,255,255,0.08)' }}>
+                  style={{ width: 40, height: 40, borderRadius: 20, marginLeft: 8, backgroundColor: canSend ? BRAND : tc('rgba(255,255,255,0.08)') }}>
                   {busy && photo ? <ActivityIndicator size="small" color={INK} /> : <SymbolView name={{ ios: 'arrow.up', android: 'arrow_upward', web: 'arrow_upward' }} tintColor={canSend ? INK : MUTED} size={18} />}
                 </Pressable>
             </View>

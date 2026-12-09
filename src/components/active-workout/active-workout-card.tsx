@@ -8,6 +8,7 @@ import { parseExercises, type Exercise } from '@/components/active-workout/exerc
 import { DisplayText } from '@/components/display-text';
 import { Bar, BRAND, CheckDot, COMPACT_TEXT, HAIRLINE, INK } from '@/components/today-card/ui';
 import { useLanguage } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 /** The blinking dot of the LIVE label. */
 function LiveDot() {
@@ -21,7 +22,7 @@ function LiveDot() {
   return <Animated.View style={[{ width: 8, height: 8, borderRadius: 4, backgroundColor: BRAND }, style]} />;
 }
 
-function Stat({ label, value, unit, color = '#fff' }: { label: string; value: string; unit?: string; color?: string }) {
+function Stat({ label, value, unit, color = tc('#fff') }: { label: string; value: string; unit?: string; color?: string }) {
   const { language } = useLanguage();
   return (
     <View className="flex-1">
@@ -120,15 +121,15 @@ function Row({
       {open ? (
         <View className="pb-5">
           {width > 0 ? <ExercisePhoto pose={ex.pose} width={width} radius={20} animate={!done} /> : null}
-          <Text {...COMPACT_TEXT} className="mt-3 text-[15px] leading-6 text-white/80">
+          <Text {...COMPACT_TEXT} className="mt-3 text-[15px] leading-6 text-white-a80">
             {ex.tip}
           </Text>
           <Pressable
             onPress={onToggleDone}
             accessibilityRole="button"
             accessibilityLabel={t(done ? 'act.markNotDone' : 'act.markDone', { name: ex.name })}
-            className={`mt-4 min-h-12 flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80 ${done ? 'border border-white/15' : 'bg-white'}`}>
-            <SymbolView name={done ? { ios: 'arrow.uturn.backward', android: 'undo', web: 'undo' } : { ios: 'checkmark', android: 'check', web: 'check' }} tintColor={done ? '#fff' : INK} size={15} />
+            className={`mt-4 min-h-12 flex-row items-center justify-center gap-2 rounded-full px-4 active:opacity-80 ${done ? 'border border-white-a15' : 'bg-white'}`}>
+            <SymbolView name={done ? { ios: 'arrow.uturn.backward', android: 'undo', web: 'undo' } : { ios: 'checkmark', android: 'check', web: 'check' }} tintColor={done ? tc('#fff') : INK} size={15} />
             <Text {...COMPACT_TEXT} className={`shrink text-center text-base font-black ${done ? 'text-white' : 'text-ink'}`}>
               {t(done ? 'act.undo' : index + 1 < total ? 'act.doneNext' : 'act.done')}
             </Text>
@@ -204,11 +205,11 @@ export function ActiveWorkoutCard({
 
       <View className="mt-4 flex-row items-center gap-4">
         <Stat label={t('act.time')} value={timeDisplay} color={BRAND} />
-        <View className="h-9 w-px bg-white/10" />
-        <Stat label={t('act.burn')} value={String(kcal)} unit="kcal" color="#fb923c" />
+        <View className="h-9 w-px bg-white-a10" />
+        <Stat label={t('act.burn')} value={String(kcal)} unit="kcal" color={tc('#fb923c')} />
         {exercises.length ? (
           <>
-            <View className="h-9 w-px bg-white/10" />
+            <View className="h-9 w-px bg-white-a10" />
             <Stat label={t('act.moves')} value={`${doneCount}/${exercises.length}`} />
           </>
         ) : null}
@@ -249,7 +250,7 @@ export function ActiveWorkoutCard({
           onPress={onFinish}
           disabled={busy}
           accessibilityRole="button"
-          className={`min-h-14 flex-1 flex-row items-center justify-center gap-2 rounded-full px-3 active:opacity-80 ${allDone || !exercises.length ? 'bg-brand' : 'border border-brand/60'}`}>
+          className={`min-h-14 flex-1 flex-row items-center justify-center gap-2 rounded-full px-3 active:opacity-80 ${allDone || !exercises.length ? 'bg-brand' : 'border border-brand-a60'}`}>
           {busy ? (
             <ActivityIndicator color={allDone || !exercises.length ? INK : BRAND} size="small" />
           ) : (

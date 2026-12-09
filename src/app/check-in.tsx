@@ -15,9 +15,10 @@ import { checkinTips, drinksFrom } from '@/lib/checkin-tips';
 import { getCheckins, saveCheckin, type AlcoholType, type CheckinInput } from '@/lib/progress-api';
 import { useT } from '@/providers/language-provider';
 import { goBack } from '@/lib/navigation';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const INK = '#050a07';
+const BRAND = tc('#3ddc68');
+const INK = tc('#050a07');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 /** The amounts offered; "Other" lets them type their own. */
 const AMOUNTS = [100, 200, 500];
@@ -112,15 +113,15 @@ export default function CheckInScreen() {
   if (saved) return <Saved answers={saved} onDone={() => goBack(router)} onSeeHow={() => router.replace('/wellbeing' as never)} />;
 
   return (
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
       <KeyboardScroll
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 110, width: '100%', maxWidth: 840, alignSelf: 'center' }}>
         <View className="flex-row items-center gap-3 px-5 pb-2">
-          <Pressable onPress={() => goBack(router)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-11 w-11 items-center justify-center rounded-full border border-white/10 active:opacity-70">
-            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor="white" size={16} />
+          <Pressable onPress={() => goBack(router)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-11 w-11 items-center justify-center rounded-full border border-white-a10 active:opacity-70">
+            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={tc('white')} size={16} />
           </Pressable>
           <DisplayText className="flex-1 text-[30px] font-bold tracking-tight text-white">{t('checkin.title')}</DisplayText>
         </View>
@@ -135,7 +136,7 @@ export default function CheckInScreen() {
             </Text>
             <View className="mt-3 flex-row items-center justify-between">
               <Pressable onPress={() => step(-0.5)} accessibilityRole="button" accessibilityLabel={t('acc.halfLess')} className="items-center justify-center rounded-full bg-card-2 active:opacity-70" style={{ width: 56, height: 56 }}>
-                <SymbolView name={{ ios: 'minus', android: 'remove', web: 'remove' }} tintColor="white" size={18} />
+                <SymbolView name={{ ios: 'minus', android: 'remove', web: 'remove' }} tintColor={tc('white')} size={18} />
               </Pressable>
               <View className="items-center">
                 <Text {...COMPACT_TEXT} className="font-black text-white" style={{ fontSize: 44 }}>
@@ -146,7 +147,7 @@ export default function CheckInScreen() {
                 </Text>
               </View>
               <Pressable onPress={() => step(0.5)} accessibilityRole="button" accessibilityLabel={t('acc.halfMore')} className="items-center justify-center rounded-full bg-card-2 active:opacity-70" style={{ width: 56, height: 56 }}>
-                <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} tintColor="white" size={18} />
+                <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} tintColor={tc('white')} size={18} />
               </Pressable>
             </View>
           </View>
@@ -205,7 +206,7 @@ export default function CheckInScreen() {
                   />
                 </View>
                 {custom ? (
-                  <View className="mt-3 flex-row items-center rounded-2xl px-4" style={{ backgroundColor: 'rgba(255,255,255,0.08)', height: 52 }}>
+                  <View className="mt-3 flex-row items-center rounded-2xl px-4" style={{ backgroundColor: tc('rgba(255,255,255,0.08)'), height: 52 }}>
                     <TextInput
                       autoFocus
                       value={ml ? String(ml) : ''}
@@ -216,7 +217,7 @@ export default function CheckInScreen() {
                       keyboardType="number-pad"
                       maxLength={4}
                       placeholder={t('wb.alcoholCustom')}
-                      placeholderTextColor="#6f8577"
+                      placeholderTextColor={tc('#6f8577')}
                       accessibilityLabel={t('wb.alcoholCustom')}
                       className="flex-1 text-lg font-bold text-white"
                     />
@@ -236,14 +237,14 @@ export default function CheckInScreen() {
         </View>
 
         {error ? (
-          <View accessibilityRole="alert" className="mx-5 mt-6 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3">
+          <View accessibilityRole="alert" className="mx-5 mt-6 rounded-2xl border border-accent-a40 bg-accent-a10 px-4 py-3">
             <Text className="text-sm text-white">{error}</Text>
           </View>
         ) : null}
       </KeyboardScroll>
 
-      <View className="absolute bottom-0 left-0 right-0 flex-row gap-3 px-5" style={{ paddingBottom: insets.bottom + 16, paddingTop: 12, backgroundColor: 'rgba(0,0,0,0.92)' }}>
-        <Pressable onPress={() => goBack(router)} accessibilityRole="button" className="h-14 items-center justify-center rounded-full border border-white/15 px-7 active:opacity-70">
+      <View className="absolute bottom-0 left-0 right-0 flex-row gap-3 px-5" style={{ paddingBottom: insets.bottom + 16, paddingTop: 12, backgroundColor: tc('rgba(0,0,0,0.92)') }}>
+        <Pressable onPress={() => goBack(router)} accessibilityRole="button" className="h-14 items-center justify-center rounded-full border border-white-a15 px-7 active:opacity-70">
           <Text {...COMPACT_TEXT} className="text-base font-bold text-white">
             {t('common.skip')}
           </Text>
@@ -254,8 +255,8 @@ export default function CheckInScreen() {
           accessibilityRole="button"
           accessibilityState={{ disabled: busy || !answered }}
           className="h-14 flex-1 items-center justify-center rounded-full active:opacity-80"
-          style={{ backgroundColor: answered ? BRAND : 'rgba(255,255,255,0.1)' }}>
-          {busy ? <ActivityIndicator color={INK} /> : <Text {...COMPACT_TEXT} className="text-base font-black" style={{ color: answered ? INK : '#6f8577' }}>{t('common.save')}</Text>}
+          style={{ backgroundColor: answered ? BRAND : tc('rgba(255,255,255,0.1)') }}>
+          {busy ? <ActivityIndicator color={INK} /> : <Text {...COMPACT_TEXT} className="text-base font-black" style={{ color: answered ? INK : tc('#6f8577') }}>{t('common.save')}</Text>}
         </Pressable>
       </View>
     </View>
@@ -268,8 +269,8 @@ function Saved({ answers, onDone, onSeeHow }: { answers: CheckinInput; onDone: (
   const insets = useSafeAreaInsets();
   const tips = checkinTips(answers);
   return (
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: insets.top + 24, paddingBottom: insets.bottom + 150, width: '100%', maxWidth: 840, alignSelf: 'center' }}>
         <View className="items-center px-5">
           <View className="items-center justify-center rounded-full" style={{ width: 64, height: 64, backgroundColor: BRAND }}>
@@ -284,8 +285,8 @@ function Saved({ answers, onDone, onSeeHow }: { answers: CheckinInput; onDone: (
         </Text>
         <View className="mt-3 gap-3 px-5">
           {tips.map((key) => (
-            <View key={key} className="flex-row gap-3 rounded-2xl px-4 py-4" style={{ backgroundColor: key === 'wb.tipAlcoholHeavy' ? 'rgba(251,191,36,0.12)' : 'rgba(255,255,255,0.06)' }}>
-              <View style={{ width: 6, borderRadius: 3, backgroundColor: key === 'wb.tipGood' ? BRAND : '#fbbf24' }} />
+            <View key={key} className="flex-row gap-3 rounded-2xl px-4 py-4" style={{ backgroundColor: key === 'wb.tipAlcoholHeavy' ? tc('rgba(251,191,36,0.12)') : tc('rgba(255,255,255,0.06)') }}>
+              <View style={{ width: 6, borderRadius: 3, backgroundColor: key === 'wb.tipGood' ? BRAND : tc('#fbbf24') }} />
               <Text {...COMPACT_TEXT} className="flex-1 text-[15px] leading-6 text-white">
                 {t(key)}
               </Text>
@@ -293,13 +294,13 @@ function Saved({ answers, onDone, onSeeHow }: { answers: CheckinInput; onDone: (
           ))}
         </View>
       </ScrollView>
-      <View className="absolute bottom-0 left-0 right-0 gap-3 px-5" style={{ paddingBottom: insets.bottom + 16, paddingTop: 12, backgroundColor: 'rgba(0,0,0,0.92)' }}>
+      <View className="absolute bottom-0 left-0 right-0 gap-3 px-5" style={{ paddingBottom: insets.bottom + 16, paddingTop: 12, backgroundColor: tc('rgba(0,0,0,0.92)') }}>
         <Pressable onPress={onSeeHow} accessibilityRole="button" className="h-14 items-center justify-center rounded-full active:opacity-80" style={{ backgroundColor: BRAND }}>
           <Text {...COMPACT_TEXT} className="text-base font-black" style={{ color: INK }}>
             {t('wb.seeHow')}
           </Text>
         </Pressable>
-        <Pressable onPress={onDone} accessibilityRole="button" className="h-12 items-center justify-center rounded-full border border-white/15 active:opacity-70">
+        <Pressable onPress={onDone} accessibilityRole="button" className="h-12 items-center justify-center rounded-full border border-white-a15 active:opacity-70">
           <Text {...COMPACT_TEXT} className="text-base font-bold text-white">
             {t('wb.done')}
           </Text>
@@ -318,8 +319,8 @@ function Chip({ on, label, a11y, onPress, big }: { on: boolean; label: string; a
       accessibilityState={{ checked: on }}
       accessibilityLabel={a11y}
       className={`items-center justify-center rounded-full active:opacity-80 ${big ? 'h-12 flex-1' : 'h-10 px-4'}`}
-      style={{ backgroundColor: on ? BRAND : 'rgba(255,255,255,0.08)' }}>
-      <Text {...COMPACT_TEXT} className={`${big ? 'text-base' : 'text-sm'} font-bold`} style={{ color: on ? INK : 'white' }}>
+      style={{ backgroundColor: on ? BRAND : tc('rgba(255,255,255,0.08)') }}>
+      <Text {...COMPACT_TEXT} className={`${big ? 'text-base' : 'text-sm'} font-bold`} style={{ color: on ? INK : tc('white') }}>
         {label}
       </Text>
     </Pressable>

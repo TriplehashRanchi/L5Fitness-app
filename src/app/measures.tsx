@@ -28,10 +28,11 @@ import {
 } from '@/lib/progress-api';
 import { goBack } from '@/lib/navigation';
 import { useLanguage } from '@/providers/language-provider';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const INK = '#050a07';
-const HAIRLINE = 'rgba(255,255,255,0.07)';
+const BRAND = tc('#3ddc68');
+const INK = tc('#050a07');
+const HAIRLINE = tc('rgba(255,255,255,0.07)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const DAY_MS = 86_400_000;
 const KINDS = Object.keys(MEASURE_SPEC) as MeasureKind[];
@@ -46,8 +47,8 @@ function Chip({ label, chosen, onPress }: { label: string; chosen: boolean; onPr
       accessibilityState={{ selected: chosen }}
       className="justify-center active:opacity-70"
       // Colours written outright: left to a class, an unset style value can blank them on a phone.
-      style={{ minHeight: 38, paddingHorizontal: 15, borderRadius: 19, borderWidth: 1, borderColor: chosen ? BRAND : 'rgba(255,255,255,0.14)', backgroundColor: chosen ? BRAND : 'rgba(255,255,255,0.05)' }}>
-      <Text {...COMPACT_TEXT} style={{ fontSize: 13, fontWeight: '700', color: chosen ? INK : '#ffffff' }}>
+      style={{ minHeight: 38, paddingHorizontal: 15, borderRadius: 19, borderWidth: 1, borderColor: chosen ? BRAND : tc('rgba(255,255,255,0.14)'), backgroundColor: chosen ? BRAND : tc('rgba(255,255,255,0.05)') }}>
+      <Text {...COMPACT_TEXT} style={{ fontSize: 13, fontWeight: '700', color: chosen ? INK : tc('#ffffff') }}>
         {label}
       </Text>
     </Pressable>
@@ -57,19 +58,19 @@ function Chip({ label, chosen, onPress }: { label: string; chosen: boolean; onPr
 /** One big number to type, with its unit under it. */
 function BigNumber({ value, onChange, placeholder, unit, label }: { value: string; onChange: (typed: string) => void; placeholder: string; unit: string; label: string }) {
   return (
-    <View className="flex-1 items-center" style={{ paddingVertical: 12, paddingHorizontal: 8, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.06)' }}>
+    <View className="flex-1 items-center" style={{ paddingVertical: 12, paddingHorizontal: 8, borderRadius: 20, backgroundColor: tc('rgba(255,255,255,0.06)') }}>
       <TextInput
         value={value}
         onChangeText={onChange}
         keyboardType="decimal-pad"
         placeholder={placeholder}
-        placeholderTextColor="#56635b"
+        placeholderTextColor={tc('#56635b')}
         selectionColor={BRAND}
         cursorColor={BRAND}
         maxLength={6}
         accessibilityLabel={label}
         maxFontSizeMultiplier={1.2}
-        style={{ alignSelf: 'stretch', textAlign: 'center', minHeight: 56, padding: 0, fontSize: 38, fontWeight: '900', color: '#ffffff' }}
+        style={{ alignSelf: 'stretch', textAlign: 'center', minHeight: 56, padding: 0, fontSize: 38, fontWeight: '900', color: tc('#ffffff') }}
       />
       <Text {...COMPACT_TEXT} className="font-semibold text-muted" style={{ fontSize: 13 }}>
         {unit}
@@ -176,14 +177,14 @@ export default function MeasuresScreen() {
   };
 
   return (
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 110, width: '100%', maxWidth: 840, alignSelf: 'center' }}>
         <View className="flex-row items-center gap-3 px-5 pb-2">
-          <Pressable onPress={() => goBack(router)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-11 w-11 items-center justify-center rounded-full border border-white/10 active:opacity-70">
-            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor="white" size={16} />
+          <Pressable onPress={() => goBack(router)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-11 w-11 items-center justify-center rounded-full border border-white-a10 active:opacity-70">
+            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={tc('white')} size={16} />
           </Pressable>
           <DisplayText className="flex-1 text-[30px] font-bold tracking-tight text-white">{t('care.measureTitle')}</DisplayText>
         </View>
@@ -192,7 +193,7 @@ export default function MeasuresScreen() {
         </Text>
 
         {loadError ? (
-          <View accessibilityRole="alert" className="mx-5 mt-4 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3">
+          <View accessibilityRole="alert" className="mx-5 mt-4 rounded-2xl border border-accent-a40 bg-accent-a10 px-4 py-3">
             <Text className="text-sm text-white">{loadError}</Text>
           </View>
         ) : null}
@@ -231,8 +232,8 @@ export default function MeasuresScreen() {
                 <Text {...COMPACT_TEXT} className="text-white" style={{ fontSize: 13 }}>
                   {dayLabel(m.day, today, format.locale)}
                 </Text>
-                <View className="rounded-full px-2.5 py-0.5" style={{ backgroundColor: m.verified ? 'rgba(61,220,104,0.15)' : 'rgba(255,255,255,0.08)' }}>
-                  <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 11, color: m.verified ? BRAND : '#c4d0c8' }}>
+                <View className="rounded-full px-2.5 py-0.5" style={{ backgroundColor: m.verified ? tc('rgba(61,220,104,0.15)') : tc('rgba(255,255,255,0.08)') }}>
+                  <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 11, color: m.verified ? BRAND : tc('#c4d0c8') }}>
                     {m.edited ? t('care.measureEdited', { origin: t(ORIGIN_LABEL_KEY[m.origin]) }) : t(ORIGIN_LABEL_KEY[m.origin])}
                   </Text>
                 </View>
@@ -284,8 +285,8 @@ export default function MeasuresScreen() {
                 accessibilityRole="button"
                 className="flex-row items-center justify-center active:opacity-60"
                 style={{ gap: 7, minHeight: 46, marginTop: 4 }}>
-                <SymbolView name={{ ios: 'trash', android: 'delete', web: 'delete' }} tintColor="#ff5a4f" size={15} />
-                <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 14, color: '#ff5a4f' }}>
+                <SymbolView name={{ ios: 'trash', android: 'delete', web: 'delete' }} tintColor={tc('#ff5a4f')} size={15} />
+                <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 14, color: tc('#ff5a4f') }}>
                   {t('care.delete')}
                 </Text>
               </Pressable>
@@ -331,9 +332,9 @@ export default function MeasuresScreen() {
         ) : null}
 
         {/* The day: today, or earlier for a lab report. */}
-        <View className="flex-row items-center justify-between" style={{ marginTop: 14, minHeight: 56, paddingHorizontal: 8, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.06)' }}>
+        <View className="flex-row items-center justify-between" style={{ marginTop: 14, minHeight: 56, paddingHorizontal: 8, borderRadius: 18, backgroundColor: tc('rgba(255,255,255,0.06)') }}>
           <Pressable onPress={() => setDay((d) => shift(d, -1))} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('care.measureEarlier')} className="h-10 w-10 items-center justify-center active:opacity-60">
-            <SymbolView name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }} tintColor="white" size={16} />
+            <SymbolView name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }} tintColor={tc('white')} size={16} />
           </Pressable>
           <View className="flex-1 flex-row items-center justify-center" style={{ gap: 8 }}>
             <SymbolView name={{ ios: 'calendar', android: 'calendar_today', web: 'calendar_today' }} tintColor={BRAND} size={16} />
@@ -342,7 +343,7 @@ export default function MeasuresScreen() {
             </Text>
           </View>
           <Pressable onPress={() => setDay((d) => (d >= today ? d : shift(d, 1)))} disabled={day >= today} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('care.measureLater')} className="h-10 w-10 items-center justify-center active:opacity-60" style={{ opacity: day >= today ? 0.25 : 1 }}>
-            <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor="white" size={16} />
+            <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor={tc('white')} size={16} />
           </Pressable>
         </View>
 
@@ -350,18 +351,18 @@ export default function MeasuresScreen() {
           value={note}
           onChangeText={setNote}
           placeholder={t('care.noteOptional')}
-          placeholderTextColor="#6f8577"
+          placeholderTextColor={tc('#6f8577')}
           selectionColor={BRAND}
           cursorColor={BRAND}
           maxLength={200}
           maxFontSizeMultiplier={1.4}
           accessibilityLabel={t('meal.note')}
-          style={{ minHeight: 52, marginTop: 10, paddingHorizontal: 16, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.06)', color: '#ffffff', fontSize: 15 }}
+          style={{ minHeight: 52, marginTop: 10, paddingHorizontal: 16, borderRadius: 18, backgroundColor: tc('rgba(255,255,255,0.06)'), color: tc('#ffffff'), fontSize: 15 }}
         />
 
         {spec.clinical ? (
           <View className="flex-row" style={{ gap: 8, marginTop: 12 }}>
-            <SymbolView name={{ ios: 'info.circle', android: 'info', web: 'info' }} tintColor="#8fa396" size={14} style={{ marginTop: 2 }} />
+            <SymbolView name={{ ios: 'info.circle', android: 'info', web: 'info' }} tintColor={tc('#8fa396')} size={14} style={{ marginTop: 2 }} />
             <Text {...COMPACT_TEXT} className="flex-1 text-muted" style={{ fontSize: 12, lineHeight: 17 }}>
               {t('care.measureReportNote')}
             </Text>

@@ -26,8 +26,9 @@ import { ApiError } from '@/lib/http';
 import { goBack } from '@/lib/navigation';
 import { useLanguage } from '@/providers/language-provider';
 import { useProfile } from '@/providers/profile-provider';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
+const BRAND = tc('#3ddc68');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 /** A mute "until unmuted" is stored as a time this far away. */
 const FOREVER_MS = 50 * 365 * 24 * 3_600_000;
@@ -99,13 +100,13 @@ export default function CommunityChatScreen() {
   const top = insets.top + 8;
   const back = (
     <Pressable onPress={() => goBack(router)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-11 w-11 items-center justify-center active:opacity-60">
-      <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor="white" size={18} />
+      <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={tc('white')} size={18} />
     </Pressable>
   );
 
   return (
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
       {gone && !staff ? (
         <View className="flex-1 px-4" style={{ paddingTop: top, paddingBottom: insets.bottom }}>
           {back}
@@ -138,7 +139,7 @@ export default function CommunityChatScreen() {
           emptyTitle={t('ch.groupEmpty')}
           emptyText={cannotWrite === 'staff' ? t('ch.readOnlyStaff') : t('ch.groupEmptyText')}
           header={() => (
-            <View className="flex-row items-center px-4" style={{ gap: 8, paddingTop: top, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.07)' }}>
+            <View className="flex-row items-center px-4" style={{ gap: 8, paddingTop: top, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: tc('rgba(255,255,255,0.07)') }}>
               {back}
               <Pressable
                 onPress={openAbout}
@@ -168,7 +169,7 @@ export default function CommunityChatScreen() {
                       {t('ch.manage')}
                     </Text>
                   ) : (
-                    <SymbolView name={{ ios: 'info.circle', android: 'info', web: 'info' }} tintColor="#8fa396" size={20} />
+                    <SymbolView name={{ ios: 'info.circle', android: 'info', web: 'info' }} tintColor={tc('#8fa396')} size={20} />
                   )
                 ) : null}
               </Pressable>

@@ -10,8 +10,9 @@ import { DisplayText } from '@/components/display-text';
 import { getStaffGroups, type StaffGroup } from '@/lib/chat-api';
 import { messageFrom } from '@/lib/http';
 import { useLanguage } from '@/providers/language-provider';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
+const BRAND = tc('#3ddc68');
 const REFRESH_MS = 20_000;
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
@@ -53,11 +54,11 @@ export default function StaffGroupsScreen() {
   };
 
   return (
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 24, paddingHorizontal: 20, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
         <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="-ml-3 h-11 w-11 items-center justify-center active:opacity-60">
-          <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor="white" size={18} />
+          <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={tc('white')} size={18} />
         </Pressable>
         <DisplayText {...COMPACT_TEXT} accessibilityRole="header" className="mt-2 text-[30px] leading-9 tracking-tight text-white" style={indic ? { lineHeight: 44 } : undefined}>
           {t('ch.groups')}

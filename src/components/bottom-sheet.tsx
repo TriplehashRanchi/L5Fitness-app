@@ -5,6 +5,7 @@ import Animated, { FadeIn, SlideInDown, useAnimatedStyle, useSharedValue, withSp
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
@@ -41,7 +42,7 @@ function Panel({ title, subtitle, onClose, children, footer }: Props) {
     // 'padding' on both: inside a modal the window does not shrink for the keyboard, so the sheet is lifted.
     <KeyboardAvoidingView behavior="padding" className="flex-1">
       <View className="flex-1 justify-end">
-        <Animated.View entering={FadeIn.duration(180)} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(0,0,0,0.7)' }}>
+        <Animated.View entering={FadeIn.duration(180)} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: tc('rgba(0,0,0,0.7)') }}>
           <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={t('common.close')} className="flex-1" />
         </Animated.View>
         <Animated.View entering={SlideInDown.duration(280)} style={{ width: '100%', maxWidth: 560, alignSelf: 'center', maxHeight: height * 0.9 }}>
@@ -49,11 +50,11 @@ function Panel({ title, subtitle, onClose, children, footer }: Props) {
             accessibilityViewIsModal
             style={[
               dragged,
-              { flexShrink: 1, backgroundColor: '#111111', borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, borderBottomWidth: 0, borderColor: 'rgba(255,255,255,0.1)' },
+              { flexShrink: 1, backgroundColor: tc('#111111'), borderTopLeftRadius: 28, borderTopRightRadius: 28, borderWidth: 1, borderBottomWidth: 0, borderColor: tc('rgba(255,255,255,0.1)') },
             ]}>
             <View {...pan.panHandlers}>
               <View className="items-center" style={{ paddingTop: 10, paddingBottom: 6 }}>
-                <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.22)' }} />
+                <View style={{ width: 40, height: 5, borderRadius: 3, backgroundColor: tc('rgba(255,255,255,0.22)') }} />
               </View>
               <View className="flex-row items-center" style={{ gap: 12, paddingHorizontal: 20, paddingBottom: 12 }}>
                 <View className="flex-1">
@@ -72,8 +73,8 @@ function Panel({ title, subtitle, onClose, children, footer }: Props) {
                   accessibilityRole="button"
                   accessibilityLabel={t('common.close')}
                   className="items-center justify-center rounded-full active:opacity-60"
-                  style={{ width: 34, height: 34, backgroundColor: 'rgba(255,255,255,0.08)' }}>
-                  <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} tintColor="white" size={13} />
+                  style={{ width: 34, height: 34, backgroundColor: tc('rgba(255,255,255,0.08)') }}>
+                  <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} tintColor={tc('white')} size={13} />
                 </Pressable>
               </View>
             </View>

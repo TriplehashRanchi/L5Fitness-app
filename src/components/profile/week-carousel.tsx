@@ -9,12 +9,13 @@ import { useDeviceClock } from '@/hooks/use-device-clock';
 import { fmtKg } from '@/lib/body';
 import type { Report } from '@/lib/progress-api';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const TRACK = 'rgba(255,255,255,0.1)';
-const HAIRLINE = 'rgba(255,255,255,0.08)';
-const INK = '#050a07';
-const MUTED = '#8fa396';
+const BRAND = tc('#3ddc68');
+const TRACK = tc('rgba(255,255,255,0.1)');
+const HAIRLINE = tc('rgba(255,255,255,0.08)');
+const INK = tc('#050a07');
+const MUTED = tc('#8fa396');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const DASH = '–';
 const DAY_MS = 86_400_000;
@@ -35,9 +36,9 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 /** Each thing counted keeps its own colour, in the ring and in the key under it. */
 const KINDS = {
   steps: { color: BRAND, icon: { ios: 'figure.walk', android: 'directions_walk', web: 'directions_walk' } },
-  checkins: { color: '#38bdf8', icon: { ios: 'heart.fill', android: 'favorite', web: 'favorite' } },
-  actions: { color: '#fbbf24', icon: { ios: 'checklist', android: 'checklist', web: 'checklist' } },
-  meals: { color: '#fb7185', icon: { ios: 'fork.knife', android: 'restaurant', web: 'restaurant' } },
+  checkins: { color: tc('#38bdf8'), icon: { ios: 'heart.fill', android: 'favorite', web: 'favorite' } },
+  actions: { color: tc('#fbbf24'), icon: { ios: 'checklist', android: 'checklist', web: 'checklist' } },
+  meals: { color: tc('#fb7185'), icon: { ios: 'fork.knife', android: 'restaurant', web: 'restaurant' } },
 } satisfies Record<string, { color: string; icon: SymbolViewProps['name'] }>;
 
 /** One thing counted in the week. `share` is 0 to 1; null means nothing was logged. */
@@ -84,7 +85,7 @@ function Key({ kind, label, share, value }: Stat) {
     <View className="flex-row items-center" style={{ gap: 8, paddingVertical: 4 }}>
       <SymbolView name={icon} tintColor={color} size={15} />
       <View className="flex-1">
-        <Text {...COMPACT_TEXT} style={{ fontSize: 14, lineHeight: 18, fontWeight: '800', color: share == null ? MUTED : '#ffffff' }} numberOfLines={1} adjustsFontSizeToFit>
+        <Text {...COMPACT_TEXT} style={{ fontSize: 14, lineHeight: 18, fontWeight: '800', color: share == null ? MUTED : tc('#ffffff') }} numberOfLines={1} adjustsFontSizeToFit>
           {value}
         </Text>
         <Text {...COMPACT_TEXT} className="text-muted" style={{ fontSize: 10, lineHeight: 13 }} numberOfLines={1}>
@@ -124,7 +125,7 @@ function Journey({ values, at, width, onPick }: { values: (number | null)[]; at:
         {here ? (
           <>
             <Circle cx={x(here.i)} cy={y(here.v)} r={6} fill={BRAND} opacity={0.25} />
-            <Circle cx={x(here.i)} cy={y(here.v)} r={3} fill="#ffffff" />
+            <Circle cx={x(here.i)} cy={y(here.v)} r={3} fill={tc('#ffffff')} />
           </>
         ) : null}
       </Svg>
@@ -143,9 +144,9 @@ function Choice({ text, label, chosen, onPress }: { text: string; label: string;
       accessibilityState={{ selected: chosen }}
       className="flex-1 items-center justify-center active:opacity-70"
       // Colours are written here outright: left to a class, an unset style value can blank them on a phone.
-      style={{ minHeight: 34, paddingHorizontal: 1, borderRadius: 17, borderWidth: 1, borderColor: chosen ? BRAND : 'rgba(255,255,255,0.22)', backgroundColor: chosen ? BRAND : 'rgba(255,255,255,0.08)' }}>
+      style={{ minHeight: 34, paddingHorizontal: 1, borderRadius: 17, borderWidth: 1, borderColor: chosen ? BRAND : tc('rgba(255,255,255,0.22)'), backgroundColor: chosen ? BRAND : tc('rgba(255,255,255,0.08)') }}>
       {/* Small enough for "Week 14" in a fifth of a narrow phone; longer words shrink further. */}
-      <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 11.5, fontWeight: '800', color: chosen ? INK : '#ffffff' }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+      <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 11.5, fontWeight: '800', color: chosen ? INK : tc('#ffffff') }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
         {text}
       </Text>
     </Pressable>
@@ -259,10 +260,10 @@ export function WeekCarousel({ report }: { report: Report }) {
                 accessibilityLabel={[title, dates, weight, spokenChange, ...stats.map((x) => `${x.label}: ${x.value}`)].filter(Boolean).join('. ')}
                 style={{ width: cardWidth }}>
                 <LinearGradient
-                  colors={['rgba(255,255,255,0.11)', 'rgba(255,255,255,0.035)']}
+                  colors={[tc('rgba(255,255,255,0.11)'), tc('rgba(255,255,255,0.035)')]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 0.6, y: 1 }}
-                  style={{ flex: 1, padding: CARD_PAD, borderRadius: 22, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>
+                  style={{ flex: 1, padding: CARD_PAD, borderRadius: 22, borderWidth: 1, borderColor: tc('rgba(255,255,255,0.1)') }}>
                   {/* The dates (the week's name is on its button) and the weight, with how it moved beside it. */}
                   <Text {...COMPACT_TEXT} className="font-semibold text-muted" style={{ fontSize: 12, lineHeight: 17 }}>
                     {dates}
@@ -277,11 +278,11 @@ export function WeekCarousel({ report }: { report: Report }) {
                     </DisplayText>
                     {change ? (
                       // Plain, not green: whether a rise or a fall is wanted depends on the goal.
-                      <View className="flex-row items-center rounded-full" style={{ gap: 4, minHeight: 26, maxWidth: '50%', paddingHorizontal: 10, backgroundColor: 'rgba(255,255,255,0.1)' }}>
+                      <View className="flex-row items-center rounded-full" style={{ gap: 4, minHeight: 26, maxWidth: '50%', paddingHorizontal: 10, backgroundColor: tc('rgba(255,255,255,0.1)') }}>
                         {diff ? (
                           <SymbolView
                             name={diff < 0 ? { ios: 'arrow.down', android: 'arrow_downward', web: 'arrow_downward' } : { ios: 'arrow.up', android: 'arrow_upward', web: 'arrow_upward' }}
-                            tintColor="white"
+                            tintColor={tc('white')}
                             size={11}
                           />
                         ) : null}

@@ -10,12 +10,13 @@ import { splitHighlight } from '@/lib/i18n';
 import { progressLineKey } from '@/lib/today-tasks';
 import { formatWater } from '@/lib/water';
 import { useLanguage } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const WATER = '#38bdf8';
-const STEPS = '#fbbf24';
-const MEALS = '#fb923c';
-const TRACK = 'rgba(255,255,255,0.08)';
+const BRAND = tc('#3ddc68');
+const WATER = tc('#38bdf8');
+const STEPS = tc('#fbbf24');
+const MEALS = tc('#fb923c');
+const TRACK = tc('rgba(255,255,255,0.08)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 function Ring({ percent, size = 104 }: { percent: number; size?: number }) {
@@ -55,7 +56,7 @@ function Stat({ icon, color, value, label, ratio }: { icon: SymbolViewProps['nam
   const indic = useLanguage().language !== 'en';
   return (
     <View className="flex-1 items-center" accessible accessibilityLabel={`${label}: ${value}`}>
-      <SymbolView name={icon} tintColor="#e8efe9" size={18} />
+      <SymbolView name={icon} tintColor={tc('#e8efe9')} size={18} />
       <Text {...COMPACT_TEXT} className="font-bold text-white" style={{ fontSize: 14, marginTop: 6 }} numberOfLines={1} adjustsFontSizeToFit={indic}>
         {value}
       </Text>
@@ -103,7 +104,7 @@ export function DaySummary({
   const part = (v: number, goal: number) => (goal > 0 ? v / goal : 0);
 
   return (
-    <View className={plain ? 'mx-5 mb-2' : 'mx-5 mb-4 rounded-3xl border border-white/5 bg-card'} style={plain ? { paddingTop: 6, paddingBottom: 14 } : { padding: 18 }}>
+    <View className={plain ? 'mx-5 mb-2' : 'mx-5 mb-4 rounded-3xl border border-white-a5 bg-card'} style={plain ? { paddingTop: 6, paddingBottom: 14 } : { padding: 18 }}>
       <View
         className="flex-row items-center"
         style={{ gap: 18 }}
@@ -136,7 +137,7 @@ export function DaySummary({
         {action}
       </View>
 
-      <View className="flex-row" style={{ marginTop: slim ? 14 : 18, paddingTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)' }}>
+      <View className="flex-row" style={{ marginTop: slim ? 14 : 18, paddingTop: 16, borderTopWidth: 1, borderTopColor: tc('rgba(255,255,255,0.07)') }}>
         {hideWorkout ? null : (
         <Stat
           icon={{ ios: 'dumbbell', android: 'fitness_center', web: 'fitness_center' }}

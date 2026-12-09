@@ -1,11 +1,12 @@
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
+import { tc } from '@/lib/theme';
 
-const INK = '#050a07';
-const HOODIE = '#aeb8b1';
-const HOODIE_DARK = '#8b968f';
-const SKIN = '#f0d2b6';
-const SHOE = '#f3f8f4';
-const BRAND = '#3ddc68';
+const INK = tc('#050a07');
+const HOODIE = tc('#aeb8b1');
+const HOODIE_DARK = tc('#8b968f');
+const SKIN = tc('#f0d2b6');
+const SHOE = tc('#f3f8f4');
+const BRAND = tc('#3ddc68');
 
 /** Height / width of the drawing. */
 export const ATHLETE_RATIO = 1.35;

@@ -18,11 +18,12 @@ import type { Home } from '@/lib/fitness-api';
 import type { Key } from '@/lib/i18n';
 import { useT } from '@/providers/language-provider';
 import { useProfile } from '@/providers/profile-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const INK = '#050a07';
-const CARD = '#f4f7f4';
-const SUB = '#5d6d62';
+const BRAND = tc('#3ddc68');
+const INK = tc('#050a07');
+const CARD = tc('#f4f7f4');
+const SUB = tc('#5d6d62');
 
 type Slot = 'breakfast' | 'lunch' | 'snack' | 'dinner';
 const SLOT_KEY: Record<Slot, Key> = { breakfast: 'meal.breakfast', lunch: 'meal.lunch', snack: 'meal.snack', dinner: 'meal.dinner' };
@@ -108,14 +109,14 @@ export function AddMealBar({ diet: day }: { diet?: Home['diet'] }) {
       accessibilityRole="button"
       accessibilityLabel={`${top}. ${title}. ${t('act.addMealA11y')}`}
       className="mt-4 flex-row items-center rounded-full active:opacity-85"
-      style={{ minHeight: 68, paddingLeft: 10, paddingRight: 8, gap: 12, backgroundColor: CARD, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 }}>
-      <View className="items-center justify-center rounded-full" style={{ width: 46, height: 46, backgroundColor: 'rgba(5,10,7,0.06)' }}>
+      style={{ minHeight: 68, paddingLeft: 10, paddingRight: 8, gap: 12, backgroundColor: CARD, shadowColor: tc('#000'), shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 }}>
+      <View className="items-center justify-center rounded-full" style={{ width: 46, height: 46, backgroundColor: tc('rgba(5,10,7,0.06)') }}>
         {dietType ? (
           <Text style={{ fontSize: 24 }} maxFontSizeMultiplier={1}>
             {DIET_ICON[dietType]}
           </Text>
         ) : (
-          <SymbolView name={{ ios: 'fork.knife', android: 'restaurant', web: 'restaurant' }} tintColor="#1f9c48" size={20} />
+          <SymbolView name={{ ios: 'fork.knife', android: 'restaurant', web: 'restaurant' }} tintColor={tc('#1f9c48')} size={20} />
         )}
       </View>
       <View className="flex-1">

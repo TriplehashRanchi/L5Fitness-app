@@ -14,10 +14,11 @@ import {
 } from '@/lib/foods-api';
 import { en, type Key } from '@/lib/i18n';
 import { useLanguage } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const SOFT = 'rgba(255,255,255,0.08)';
-const HAIRLINE = 'rgba(255,255,255,0.07)';
+const BRAND = tc('#3ddc68');
+const SOFT = tc('rgba(255,255,255,0.08)');
+const HAIRLINE = tc('rgba(255,255,255,0.07)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const OILS: Oil[] = ['light', 'usual', 'heavy'];
 const COCONUTS: Coconut[] = ['none', 'usual', 'extra'];
@@ -29,8 +30,8 @@ function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () 
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
       className="items-center justify-center rounded-full active:opacity-80"
-      style={{ minHeight: 36, paddingHorizontal: 14, backgroundColor: on ? '#1a8f40' : SOFT }}>
-      <Text {...COMPACT_TEXT} className="font-semibold" style={{ fontSize: 13, color: on ? '#ffffff' : 'rgba(255,255,255,0.65)' }}>
+      style={{ minHeight: 36, paddingHorizontal: 14, backgroundColor: on ? tc('#1a8f40') : SOFT }}>
+      <Text {...COMPACT_TEXT} className="font-semibold" style={{ fontSize: 13, color: on ? tc('#ffffff') : tc('rgba(255,255,255,0.65)') }}>
         {label}
       </Text>
     </Pressable>
@@ -74,7 +75,7 @@ export function FoodPicker({
         onChangeText={setQuery}
         editable={!disabled}
         placeholder={t('meal.search')}
-        placeholderTextColor="#6f8577"
+        placeholderTextColor={tc('#6f8577')}
         selectionColor={BRAND}
         cursorColor={BRAND}
         autoCorrect={false}
@@ -131,8 +132,8 @@ export function FoodPicker({
                 accessibilityRole="button"
                 accessibilityLabel={t('acc.removeItem', { name: nameOf(food, language) })}
                 className="h-9 w-9 items-center justify-center rounded-full active:opacity-70"
-                style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}>
-                <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} tintColor="white" size={13} />
+                style={{ backgroundColor: tc('rgba(255,255,255,0.08)') }}>
+                <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} tintColor={tc('white')} size={13} />
               </Pressable>
             </View>
 
@@ -144,8 +145,8 @@ export function FoodPicker({
                   accessibilityRole="button"
                   accessibilityLabel={`${t('meal.howMany')}: −`}
                   className="h-10 w-10 items-center justify-center rounded-full active:opacity-70"
-                  style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>
-                  <SymbolView name={{ ios: 'minus', android: 'remove', web: 'remove' }} tintColor="white" size={14} />
+                  style={{ backgroundColor: tc('rgba(255,255,255,0.1)') }}>
+                  <SymbolView name={{ ios: 'minus', android: 'remove', web: 'remove' }} tintColor={tc('white')} size={14} />
                 </Pressable>
                 <Text {...COMPACT_TEXT} accessibilityLabel={`${t('meal.howMany')}: ${item.count}`} className="text-center font-black text-white" style={{ minWidth: 44, fontSize: 20 }}>
                   {item.count}
@@ -155,8 +156,8 @@ export function FoodPicker({
                   accessibilityRole="button"
                   accessibilityLabel={`${t('meal.howMany')}: +`}
                   className="h-10 w-10 items-center justify-center rounded-full active:opacity-70"
-                  style={{ backgroundColor: 'rgba(255,255,255,0.1)' }}>
-                  <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} tintColor="white" size={14} />
+                  style={{ backgroundColor: tc('rgba(255,255,255,0.1)') }}>
+                  <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} tintColor={tc('white')} size={14} />
                 </Pressable>
               </View>
               <View className="flex-1 flex-row flex-wrap" style={{ gap: 6 }}>
@@ -206,7 +207,7 @@ export function FoodPicker({
       })}
 
       {items.length ? (
-        <View style={{ marginTop: 14, padding: 14, borderRadius: 20, backgroundColor: 'rgba(61,220,104,0.1)' }}>
+        <View style={{ marginTop: 14, padding: 14, borderRadius: 20, backgroundColor: tc('rgba(61,220,104,0.1)') }}>
           <Text {...COMPACT_TEXT} accessibilityRole="summary" className="font-black" style={{ color: BRAND, fontSize: 18 }}>
             {t('meal.estimate', { min: total.kcalMin, max: total.kcalMax })}
           </Text>

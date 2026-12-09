@@ -40,11 +40,12 @@ import { requestCancel } from '@/lib/membership-api';
 import { PAUSE_REASON_KEY, requestRestart, startPause, type BodyProfile, type PauseReason, type WeightEntry } from '@/lib/wellness-api';
 import { useAuth } from '@/providers/auth-provider';
 import { useProfile } from '@/providers/profile-provider';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const INK = '#050a07';
-const MUTED = '#8fa396';
-const HAIRLINE = 'rgba(255,255,255,0.07)';
+const BRAND = tc('#3ddc68');
+const INK = tc('#050a07');
+const MUTED = tc('#8fa396');
+const HAIRLINE = tc('rgba(255,255,255,0.07)');
 const WEB_TOP_BAR = 72;
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
@@ -72,7 +73,7 @@ function Card({
           {title}
         </Text>
         {status ? (
-          <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 13, color: statusColor ?? '#ffffff', flexShrink: 1, maxWidth: '55%', textAlign: 'right' }}>
+          <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 13, color: statusColor ?? tc('#ffffff'), flexShrink: 1, maxWidth: '55%', textAlign: 'right' }}>
             {status}
           </Text>
         ) : null}
@@ -108,7 +109,7 @@ function Row({ icon, label, value, tone, first }: { icon: SymbolViewProps['name'
       <Text {...COMPACT_TEXT} className="flex-1 text-muted" style={{ fontSize: 15 }} numberOfLines={2}>
         {label}
       </Text>
-      <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 15, color: tone ?? '#ffffff', flexShrink: 1, maxWidth: '55%', textAlign: 'right' }} numberOfLines={2}>
+      <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 15, color: tone ?? tc('#ffffff'), flexShrink: 1, maxWidth: '55%', textAlign: 'right' }} numberOfLines={2}>
         {value}
       </Text>
     </View>
@@ -330,8 +331,8 @@ export default function ProfileScreen() {
   const name = user?.name ?? t('prof.me.athlete');
 
   return (
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
@@ -350,9 +351,9 @@ export default function ProfileScreen() {
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={t('settings.title')}
-            className="items-center justify-center rounded-full border border-white/10 bg-card active:opacity-70"
+            className="items-center justify-center rounded-full border border-white-a10 bg-card active:opacity-70"
             style={{ width: 46, height: 46 }}>
-            <SymbolView name={{ ios: 'gearshape.fill', android: 'settings', web: 'settings' }} tintColor="white" size={19} />
+            <SymbolView name={{ ios: 'gearshape.fill', android: 'settings', web: 'settings' }} tintColor={tc('white')} size={19} />
           </Pressable>
         </View>
 
@@ -375,7 +376,7 @@ export default function ProfileScreen() {
                 </Text>
               </View>
               {profile ? (
-                <View className="justify-center rounded-full" style={{ height: 26, paddingHorizontal: 12, backgroundColor: 'rgba(255,255,255,0.1)' }}>
+                <View className="justify-center rounded-full" style={{ height: 26, paddingHorizontal: 12, backgroundColor: tc('rgba(255,255,255,0.1)') }}>
                   <Text {...COMPACT_TEXT} className="font-bold text-white" style={{ fontSize: 12 }}>
                     {t(GOAL_KEY[profile.goal])}
                   </Text>
@@ -387,9 +388,9 @@ export default function ProfileScreen() {
                 onPress={() => router.push('/edit-profile')}
                 accessibilityRole="button"
                 accessibilityLabel={t('prof.me.edit')}
-                className="flex-row items-center justify-center rounded-full border border-white/15 active:opacity-70"
-                style={{ gap: 8, minHeight: 44, paddingHorizontal: 22, marginTop: 16, backgroundColor: 'rgba(255,255,255,0.06)' }}>
-                <SymbolView name={{ ios: 'pencil', android: 'edit', web: 'edit' }} tintColor="white" size={13} />
+                className="flex-row items-center justify-center rounded-full border border-white-a15 active:opacity-70"
+                style={{ gap: 8, minHeight: 44, paddingHorizontal: 22, marginTop: 16, backgroundColor: tc('rgba(255,255,255,0.06)') }}>
+                <SymbolView name={{ ios: 'pencil', android: 'edit', web: 'edit' }} tintColor={tc('white')} size={13} />
                 <Text {...COMPACT_TEXT} className="font-bold text-white" style={{ fontSize: 14 }}>
                   {t('profile.editProfile')}
                 </Text>
@@ -458,8 +459,8 @@ export default function ProfileScreen() {
                 <Pressable
                   onPress={() => router.push('/check-in' as never)}
                   accessibilityRole="button"
-                  className="flex-1 items-center justify-center rounded-full border border-white/15 px-3 py-1.5 active:opacity-70"
-                  style={{ minHeight: 48, backgroundColor: 'rgba(255,255,255,0.06)' }}>
+                  className="flex-1 items-center justify-center rounded-full border border-white-a15 px-3 py-1.5 active:opacity-70"
+                  style={{ minHeight: 48, backgroundColor: tc('rgba(255,255,255,0.06)') }}>
                   <Text {...COMPACT_TEXT} className="text-center font-bold text-white" style={{ fontSize: 15 }}>
                     {t('profile.dailyCheckin')}
                   </Text>
@@ -482,7 +483,7 @@ export default function ProfileScreen() {
                         : t('prof.mem.active')
                       : t(membership.next ? 'prof.mem.soon' : 'prof.mem.ended')
                   }
-                  statusColor={running && m.daysLeft > 14 ? BRAND : '#ffc857'}>
+                  statusColor={running && m.daysLeft > 14 ? BRAND : tc('#ffc857')}>
                   <Text {...COMPACT_TEXT} className="font-black text-white" style={{ fontSize: 20 }}>
                     {m.planName}
                   </Text>
@@ -517,8 +518,8 @@ export default function ProfileScreen() {
                       <Pressable
                         onPress={() => setCancelAsk(true)}
                         accessibilityRole="button"
-                        className="items-center justify-center rounded-full border border-white/15 active:opacity-70"
-                        style={{ minHeight: 44, marginTop: 14, backgroundColor: 'rgba(255,255,255,0.06)' }}>
+                        className="items-center justify-center rounded-full border border-white-a15 active:opacity-70"
+                        style={{ minHeight: 44, marginTop: 14, backgroundColor: tc('rgba(255,255,255,0.06)') }}>
                         <Text {...COMPACT_TEXT} className="font-bold text-white" style={{ fontSize: 14 }}>
                           {t('prof.mem.wantCancel')}
                         </Text>
@@ -580,7 +581,7 @@ export default function ProfileScreen() {
             </Card>
 
             {bmiValue != null && band ? (
-              <Card icon={{ ios: 'heart', android: 'favorite', web: 'favorite' }} title="BMI" status={t(band.key)} statusColor={band.tone === 'ok' ? BRAND : '#fb923c'}>
+              <Card icon={{ ios: 'heart', android: 'favorite', web: 'favorite' }} title="BMI" status={t(band.key)} statusColor={band.tone === 'ok' ? BRAND : tc('#fb923c')}>
                 <DisplayText {...COMPACT_TEXT} className="text-white" style={{ fontSize: 36, lineHeight: 42, marginBottom: 8 }}>
                   {bmiValue}
                 </DisplayText>
@@ -606,8 +607,8 @@ export default function ProfileScreen() {
                 <Pressable
                   onPress={() => router.push('/measures' as never)}
                   accessibilityRole="button"
-                  className="flex-1 items-center justify-center rounded-full border border-white/15 px-3 py-1.5 active:opacity-70"
-                  style={{ minHeight: 48, backgroundColor: 'rgba(255,255,255,0.06)' }}>
+                  className="flex-1 items-center justify-center rounded-full border border-white-a15 px-3 py-1.5 active:opacity-70"
+                  style={{ minHeight: 48, backgroundColor: tc('rgba(255,255,255,0.06)') }}>
                   <Text {...COMPACT_TEXT} className="text-center font-bold text-white" style={{ fontSize: 15 }}>
                     {t('prof.waist.all')}
                   </Text>
@@ -636,7 +637,7 @@ export default function ProfileScreen() {
               icon={{ ios: 'cross.case', android: 'medical_services', web: 'medical_services' }}
               title={t('profile.healthCheck')}
               status={profile.reviewReasons.length > 0 ? t('prof.health.willReview') : profile.screeningReviewedAt ? t('prof.health.reviewed') : null}
-              statusColor={profile.reviewReasons.length > 0 ? '#ffc857' : BRAND}>
+              statusColor={profile.reviewReasons.length > 0 ? tc('#ffc857') : BRAND}>
               <Row first icon={{ ios: 'pills', android: 'medication', web: 'medication' }} label={t('prof.health.medicines')} value={answer(profile.takesMedication, t)} />
               {profile.sex === 'female' ? (
                 <Row
@@ -661,9 +662,9 @@ export default function ProfileScreen() {
                 onPress={() => router.push({ pathname: '/edit-profile', params: { step: 'screening' } } as never)}
                 accessibilityRole="button"
                 accessibilityLabel={t('prof.health.updateLabel')}
-                className="flex-row items-center justify-center rounded-full border border-white/15 active:opacity-70"
-                style={{ gap: 8, minHeight: 44, marginTop: 14, backgroundColor: 'rgba(255,255,255,0.06)' }}>
-                <SymbolView name={{ ios: 'pencil', android: 'edit', web: 'edit' }} tintColor="white" size={13} />
+                className="flex-row items-center justify-center rounded-full border border-white-a15 active:opacity-70"
+                style={{ gap: 8, minHeight: 44, marginTop: 14, backgroundColor: tc('rgba(255,255,255,0.06)') }}>
+                <SymbolView name={{ ios: 'pencil', android: 'edit', web: 'edit' }} tintColor={tc('white')} size={13} />
                 <Text {...COMPACT_TEXT} className="font-bold text-white" style={{ fontSize: 14 }}>
                   {t('prof.health.update')}
                 </Text>
@@ -676,7 +677,7 @@ export default function ProfileScreen() {
                 icon={{ ios: 'pause.circle', android: 'pause_circle', web: 'pause_circle' }}
                 title={t('profile.pausePlan')}
                 status={pause ? t(pause.status === 'restart_requested' ? 'prof.pause.waiting' : 'prof.pause.paused') : null}
-                statusColor="#ffc857">
+                statusColor={tc('#ffc857')}>
                 {pause ? (
                   <>
                     <Text {...COMPACT_TEXT} className="text-muted" style={{ fontSize: 14, lineHeight: 21 }}>
@@ -715,9 +716,9 @@ export default function ProfileScreen() {
                         setPauseOpen(true);
                       }}
                       accessibilityRole="button"
-                      className="flex-row items-center justify-center rounded-full border border-white/15 active:opacity-70"
-                      style={{ gap: 8, minHeight: 48, marginTop: 14, backgroundColor: 'rgba(255,255,255,0.06)' }}>
-                      <SymbolView name={{ ios: 'pause.fill', android: 'pause', web: 'pause' }} tintColor="white" size={13} />
+                      className="flex-row items-center justify-center rounded-full border border-white-a15 active:opacity-70"
+                      style={{ gap: 8, minHeight: 48, marginTop: 14, backgroundColor: tc('rgba(255,255,255,0.06)') }}>
+                      <SymbolView name={{ ios: 'pause.fill', android: 'pause', web: 'pause' }} tintColor={tc('white')} size={13} />
                       <Text {...COMPACT_TEXT} className="font-bold text-white" style={{ fontSize: 15 }}>
                         {t('profile.pausePlan')}
                       </Text>
@@ -777,8 +778,8 @@ export default function ProfileScreen() {
       <Modal visible={sheet} transparent animationType="fade" onRequestClose={() => setSheet(false)}>
         {/* The card moves up when the keyboard opens, so the box and Save stay in sight. */}
         <KeyboardAvoidingView behavior="padding" className="flex-1">
-        <View className="flex-1 items-center justify-center px-6" style={{ backgroundColor: 'rgba(0,0,0,0.75)' }}>
-          <View accessibilityViewIsModal className="w-full rounded-3xl border border-white/10 bg-card" style={{ maxWidth: 420, padding: 20 }}>
+        <View className="flex-1 items-center justify-center px-6" style={{ backgroundColor: tc('rgba(0,0,0,0.75)') }}>
+          <View accessibilityViewIsModal className="w-full rounded-3xl border border-white-a10 bg-card" style={{ maxWidth: 420, padding: 20 }}>
             <View className="flex-row items-center justify-between">
               <DisplayText {...COMPACT_TEXT} accessibilityRole="header" className="flex-1 text-white" style={{ fontSize: language === 'en' ? 22 : 20, lineHeight: 28 }}>
                 {t('profile.logWeight')}
@@ -789,8 +790,8 @@ export default function ProfileScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t('common.close')}
                 className="items-center justify-center rounded-full active:opacity-60"
-                style={{ width: 34, height: 34, backgroundColor: 'rgba(255,255,255,0.08)' }}>
-                <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} tintColor="white" size={12} />
+                style={{ width: 34, height: 34, backgroundColor: tc('rgba(255,255,255,0.08)') }}>
+                <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} tintColor={tc('white')} size={12} />
               </Pressable>
             </View>
 
@@ -801,7 +802,7 @@ export default function ProfileScreen() {
                 accessibilityLabel={t('prof.log.less')}
                 className="items-center justify-center rounded-full bg-card-2 active:opacity-70"
                 style={{ width: 56, height: 56 }}>
-                <SymbolView name={{ ios: 'minus', android: 'remove', web: 'remove' }} tintColor="white" size={18} />
+                <SymbolView name={{ ios: 'minus', android: 'remove', web: 'remove' }} tintColor={tc('white')} size={18} />
               </Pressable>
               <View className="flex-1 flex-row items-baseline justify-center" style={{ gap: 6 }}>
                 <TextInput
@@ -812,7 +813,7 @@ export default function ProfileScreen() {
                   }}
                   keyboardType="decimal-pad"
                   placeholder="0.0"
-                  placeholderTextColor="#6f8577"
+                  placeholderTextColor={tc('#6f8577')}
                   selectionColor={BRAND}
                   cursorColor={BRAND}
                   maxLength={5}
@@ -831,7 +832,7 @@ export default function ProfileScreen() {
                 accessibilityLabel={t('prof.log.more')}
                 className="items-center justify-center rounded-full bg-card-2 active:opacity-70"
                 style={{ width: 56, height: 56 }}>
-                <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} tintColor="white" size={18} />
+                <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} tintColor={tc('white')} size={18} />
               </Pressable>
             </View>
 

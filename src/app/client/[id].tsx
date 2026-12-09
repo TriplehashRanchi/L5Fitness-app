@@ -49,8 +49,9 @@ import {
   type MealSlot,
   type PlanDay,
 } from '@/lib/wellness-api';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
+const BRAND = tc('#3ddc68');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 /** Why a health check needs a look, by the words the server sends (L5Fitness-api: profile.controller.js). */
@@ -212,12 +213,12 @@ export default function ClientScreen() {
   return (
     <View className="flex-1 bg-ink">
       <GreenBackground />
-      <StatusBar style="light" />
+      <StatusBar style={STATUS_BAR} />
       <KeyboardAvoidingView className="flex-1" behavior="padding">
         <KeyboardScroll avoid={false} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: insets.top + 16, paddingBottom: insets.bottom + 40, width: '100%', maxWidth: 840, alignSelf: 'center' }}>
           <View className="flex-row items-center gap-3 px-5">
             <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-10 w-10 items-center justify-center rounded-full bg-card active:opacity-70">
-              <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor="white" size={16} />
+              <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={tc('white')} size={16} />
             </Pressable>
             <DisplayText className="flex-1 text-2xl font-bold text-white" numberOfLines={1}>{name}</DisplayText>
             {detail ? (
@@ -226,14 +227,14 @@ export default function ClientScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t('care.clientChatWith', { name })}
                 className="h-11 flex-row items-center gap-2 rounded-full bg-brand px-4 active:opacity-80">
-                <SymbolView name={{ ios: 'bubble.left.fill', android: 'chat', web: 'chat' }} tintColor="#050a07" size={15} />
+                <SymbolView name={{ ios: 'bubble.left.fill', android: 'chat', web: 'chat' }} tintColor={tc('#050a07')} size={15} />
                 <Text maxFontSizeMultiplier={1.3} className="text-sm font-black text-ink">{t('care.clientChat')}</Text>
               </Pressable>
             ) : null}
           </View>
 
           {error ? (
-            <View accessibilityRole="alert" className="mx-5 mt-4 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3">
+            <View accessibilityRole="alert" className="mx-5 mt-4 rounded-2xl border border-accent-a40 bg-accent-a10 px-4 py-3">
               <Text className="text-sm text-white">{error}</Text>
             </View>
           ) : null}
@@ -242,7 +243,7 @@ export default function ClientScreen() {
           {detail && p ? (
             <>
               {/* Who they are */}
-              <View className="mx-5 mt-5 rounded-3xl border border-white/5 bg-card p-5">
+              <View className="mx-5 mt-5 rounded-3xl border border-white-a5 bg-card p-5">
                 <View className="flex-row items-center gap-4">
                   <Avatar name={name} image={detail.client.image} size={60} />
                   <View className="flex-1">
@@ -280,7 +281,7 @@ export default function ClientScreen() {
 
               {/* Safety first: health answers to review, and the plan's pause. */}
               {p.reviewReasons.length > 0 || detail.pause || p.takesMedication || p.hasInjury || p.hasRestriction || p.pregnancyStatus === 'pregnant' || p.pregnancyStatus === 'breastfeeding' ? (
-                <View className="mx-5 mt-5 rounded-3xl border p-5" style={{ borderColor: 'rgba(255,200,87,0.35)', backgroundColor: 'rgba(255,200,87,0.07)' }}>
+                <View className="mx-5 mt-5 rounded-3xl border p-5" style={{ borderColor: tc('rgba(255,200,87,0.35)'), backgroundColor: tc('rgba(255,200,87,0.07)') }}>
                   {detail.pause ? (
                     <View className="mb-4">
                       <Text {...COMPACT_TEXT} className="text-base font-bold text-white">
@@ -318,8 +319,8 @@ export default function ClientScreen() {
                         onPress={() => safety(() => reviewScreening(id))}
                         disabled={safetyBusy}
                         accessibilityRole="button"
-                        className="mt-3 items-center justify-center self-start rounded-full border border-white/15 active:opacity-70"
-                        style={{ minHeight: 42, paddingHorizontal: 20, backgroundColor: 'rgba(255,255,255,0.06)' }}>
+                        className="mt-3 items-center justify-center self-start rounded-full border border-white-a15 active:opacity-70"
+                        style={{ minHeight: 42, paddingHorizontal: 20, backgroundColor: tc('rgba(255,255,255,0.06)') }}>
                         <Text {...COMPACT_TEXT} className="text-sm font-bold text-white">{t('care.clientMarkReviewed')}</Text>
                       </Pressable>
                     </>
@@ -333,19 +334,19 @@ export default function ClientScreen() {
                 <Pressable
                   onPress={() => { setSafetyError(null); setPauseOpen(true); }}
                   accessibilityRole="button"
-                  className="mx-5 mt-3 flex-row items-center justify-center self-start rounded-full border border-white/15 active:opacity-70"
-                  style={{ gap: 8, minHeight: 40, paddingHorizontal: 18, backgroundColor: 'rgba(255,255,255,0.06)' }}>
-                  <SymbolView name={{ ios: 'pause.fill', android: 'pause', web: 'pause' }} tintColor="white" size={12} />
+                  className="mx-5 mt-3 flex-row items-center justify-center self-start rounded-full border border-white-a15 active:opacity-70"
+                  style={{ gap: 8, minHeight: 40, paddingHorizontal: 18, backgroundColor: tc('rgba(255,255,255,0.06)') }}>
+                  <SymbolView name={{ ios: 'pause.fill', android: 'pause', web: 'pause' }} tintColor={tc('white')} size={12} />
                   <Text {...COMPACT_TEXT} className="text-sm font-bold text-white">{t('care.clientPausePlan')}</Text>
                 </Pressable>
               ) : null}
 
-              <View className="mx-5 mt-5 rounded-3xl border border-white/5 bg-card p-5">
+              <View className="mx-5 mt-5 rounded-3xl border border-white-a5 bg-card p-5">
                 <Text className="mb-4 text-base font-bold text-white">{t('care.clientWeightProgress')}</Text>
                 <WeightChart history={detail.weightHistory} targetKg={p?.targetWeightKg} locale={format.locale} />
               </View>
 
-              <View className="mx-5 mt-5 rounded-3xl border border-white/5 bg-card p-5">
+              <View className="mx-5 mt-5 rounded-3xl border border-white-a5 bg-card p-5">
                 <Text className="mb-3 text-base font-bold text-white">{t('care.clientRecentWorkouts')}</Text>
                 {detail.recentWorkouts.length === 0 ? (
                   <Text {...COMPACT_TEXT} className="text-sm text-muted">{t('care.clientNoWorkouts')}</Text>
@@ -376,7 +377,7 @@ export default function ClientScreen() {
               </View>
 
               {notice ? (
-                <View accessibilityRole="alert" className="mx-5 mt-4 rounded-2xl border border-brand/30 bg-card px-4 py-3">
+                <View accessibilityRole="alert" className="mx-5 mt-4 rounded-2xl border border-brand-a30 bg-card px-4 py-3">
                   <Text className="text-sm text-white">{notice}</Text>
                 </View>
               ) : null}
@@ -394,8 +395,8 @@ export default function ClientScreen() {
                       <View className="gap-2">
                         {slotItems.map((item) => (
                           <View key={item.id} className="flex-row items-center gap-3 rounded-2xl bg-card p-4">
-                            <View className={`h-6 w-6 items-center justify-center rounded-full ${item.done ? 'bg-brand' : 'border-2 border-white/25'}`} accessibilityLabel={item.done ? t('care.clientCompleted') : t('care.clientNotCompleted')}>
-                              {item.done ? <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} tintColor="#050a07" size={12} /> : null}
+                            <View className={`h-6 w-6 items-center justify-center rounded-full ${item.done ? 'bg-brand' : 'border-2 border-white-a25'}`} accessibilityLabel={item.done ? t('care.clientCompleted') : t('care.clientNotCompleted')}>
+                              {item.done ? <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} tintColor={tc('#050a07')} size={12} /> : null}
                             </View>
                             <View className="flex-1">
                               <Text {...COMPACT_TEXT} className="text-base font-bold text-white">{item.title}</Text>
@@ -403,7 +404,7 @@ export default function ClientScreen() {
                               {item.calories != null ? <Text {...COMPACT_TEXT} className="text-xs text-brand">{item.calories} kcal</Text> : null}
                             </View>
                             <Pressable onPress={() => setToDelete(item)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('care.clientDeleteItem', { title: item.title })} className="h-10 w-10 items-center justify-center rounded-full active:bg-card-2">
-                              <SymbolView name={{ ios: 'trash', android: 'delete', web: 'delete' }} tintColor="#8fa396" size={18} />
+                              <SymbolView name={{ ios: 'trash', android: 'delete', web: 'delete' }} tintColor={tc('#8fa396')} size={18} />
                             </Pressable>
                           </View>
                         ))}
@@ -413,7 +414,7 @@ export default function ClientScreen() {
                 })}
 
                 {adding ? (
-                  <View className="gap-4 rounded-3xl border border-white/5 bg-card p-5">
+                  <View className="gap-4 rounded-3xl border border-white-a5 bg-card p-5">
                     <Text className="text-base font-bold text-white">{t('care.clientAddTo', { day: dayLabel(day, todayKey, format.locale) })}</Text>
                     <View className="flex-row flex-wrap gap-2">
                       {SLOT_ORDER.map((s) => (
@@ -433,7 +434,7 @@ export default function ClientScreen() {
                           value={f.value}
                           onChangeText={f.set}
                           placeholder={f.ph}
-                          placeholderTextColor="#6f8577"
+                          placeholderTextColor={tc('#6f8577')}
                           selectionColor={BRAND}
                           cursorColor={BRAND}
                           maxLength={f.max}
@@ -441,26 +442,26 @@ export default function ClientScreen() {
                           keyboardType={f.kb}
                           accessibilityLabel={f.label}
                           style={{ minHeight: f.multiline ? 72 : 48, textAlignVertical: f.multiline ? 'top' : 'center', paddingVertical: f.multiline ? 10 : 0 }}
-                          className="rounded-2xl border border-white/10 bg-card-2 px-4 text-base text-white"
+                          className="rounded-2xl border border-white-a10 bg-card-2 px-4 text-base text-white"
                         />
                       </View>
                     ))}
                     <View className="flex-row gap-3">
-                      <Pressable onPress={() => { setAdding(false); setNotice(null); }} disabled={busy} accessibilityRole="button" className="flex-1 items-center rounded-full border border-white/15 py-3 active:opacity-70">
+                      <Pressable onPress={() => { setAdding(false); setNotice(null); }} disabled={busy} accessibilityRole="button" className="flex-1 items-center rounded-full border border-white-a15 py-3 active:opacity-70">
                         <Text className="text-center font-bold text-white">{t('common.cancel')}</Text>
                       </Pressable>
                       <Pressable onPress={save} disabled={busy} accessibilityRole="button" className="flex-1 items-center rounded-full bg-brand py-3 active:opacity-80">
-                        {busy ? <ActivityIndicator color="#050a07" /> : <Text className="text-center font-bold text-ink">{t('care.clientAddToPlan')}</Text>}
+                        {busy ? <ActivityIndicator color={tc('#050a07')} /> : <Text className="text-center font-bold text-ink">{t('care.clientAddToPlan')}</Text>}
                       </Pressable>
                     </View>
                   </View>
                 ) : (
                   <View className="flex-row gap-3">
                     <Pressable onPress={() => { setAdding(true); setNotice(null); }} accessibilityRole="button" className="flex-1 flex-row items-center justify-center gap-2 rounded-full bg-brand py-3.5 active:opacity-80">
-                      <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} tintColor="#050a07" size={16} />
+                      <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} tintColor={tc('#050a07')} size={16} />
                       <Text {...COMPACT_TEXT} className="shrink text-center font-bold text-ink">{t('care.clientAddItem')}</Text>
                     </Pressable>
-                    <Pressable onPress={copyYesterday} disabled={busy} accessibilityRole="button" className="flex-1 items-center justify-center rounded-full border border-white/15 bg-card py-3.5 active:opacity-70">
+                    <Pressable onPress={copyYesterday} disabled={busy} accessibilityRole="button" className="flex-1 items-center justify-center rounded-full border border-white-a15 bg-card py-3.5 active:opacity-70">
                       <Text {...COMPACT_TEXT} className="px-2 text-center font-bold text-white">{t('care.clientCopyPrevious')}</Text>
                     </Pressable>
                   </View>

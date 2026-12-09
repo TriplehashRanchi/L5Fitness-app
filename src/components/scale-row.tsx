@@ -1,8 +1,9 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
+const BRAND = tc('#3ddc68');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 /**
@@ -39,8 +40,8 @@ export function ScaleRow({
               accessibilityLabel={t('prof.scale.option', { question, n })}
               accessibilityState={{ selected: on }}
               className="items-center justify-center rounded-full active:opacity-70"
-              style={{ width: 52, height: 52, backgroundColor: on ? BRAND : 'rgba(255,255,255,0.08)' }}>
-              <Text {...COMPACT_TEXT} className="font-black" style={{ fontSize: 18, color: on ? '#050a07' : '#ffffff' }}>
+              style={{ width: 52, height: 52, backgroundColor: on ? BRAND : tc('rgba(255,255,255,0.08)') }}>
+              <Text {...COMPACT_TEXT} className="font-black" style={{ fontSize: 18, color: on ? tc('#050a07') : tc('#ffffff') }}>
                 {n}
               </Text>
             </Pressable>

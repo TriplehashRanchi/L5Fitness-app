@@ -8,6 +8,7 @@ import { DisplayText } from '@/components/display-text';
 import { BRAND, COMPACT_TEXT, TRACK } from '@/components/today-card/ui';
 import type { Translate } from '@/lib/i18n';
 import { useLanguage } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 const SIZE = 76;
 const STROKE = 8;
@@ -26,7 +27,7 @@ function Ring({ percent }: { percent: number }) {
   return (
     <View style={{ width: SIZE, height: SIZE }} className="items-center justify-center">
       <Svg width={SIZE} height={SIZE}>
-        <Circle cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} stroke={TRACK} strokeWidth={STROKE} fill={done ? 'rgba(61,220,104,0.12)' : 'none'} />
+        <Circle cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} stroke={TRACK} strokeWidth={STROKE} fill={done ? tc('rgba(61,220,104,0.12)') : 'none'} />
         <AnimatedCircle
           cx={SIZE / 2}
           cy={SIZE / 2}

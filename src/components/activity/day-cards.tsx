@@ -17,33 +17,34 @@ import { calorieSummary, orderedItems, progressLineKey } from '@/lib/today-tasks
 import { formatWater } from '@/lib/water';
 import { SLOT_KEY, type MealSlot } from '@/lib/wellness-api';
 import { useLanguage, useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 /** The Activity tab's colours: the app's own (black page, black cards with a thin line, brand green, the meal, water and steps colours). */
 export const THEME = {
-  bg: '#000000',
-  card: '#000000',
-  card2: '#141a16',
-  line: 'rgba(255,255,255,0.10)',
-  lime: '#3ddc68',
-  onBrand: '#050a07',
-  limeText: '#0f3b1c',
-  limeTint: 'rgba(61,220,104,0.14)',
-  doneRow: 'rgba(61,220,104,0.07)',
-  ink: '#FFFFFF',
-  muted: '#8fa396',
-  outline: 'rgba(143,163,150,0.5)',
-  orange: '#fb923c',
-  orangeIcon: '#fb923c',
-  orangeText: '#fb923c',
-  orangeTint: 'rgba(251,146,60,0.15)',
-  steps: '#fbbf24',
-  stepsTint: 'rgba(251,191,36,0.15)',
-  stepsTrack: 'rgba(255,255,255,0.08)',
-  blue: '#38bdf8',
-  blueTint: 'rgba(56,189,248,0.15)',
-  blueText: '#8fa396',
-  blueEmpty: 'rgba(56,189,248,0.22)',
-  green: '#3ddc68',
+  bg: tc('#000000'),
+  card: tc('#000000'),
+  card2: tc('#141a16'),
+  line: tc('rgba(255,255,255,0.10)'),
+  lime: tc('#3ddc68'),
+  onBrand: tc('#050a07'),
+  limeText: tc('#0f3b1c'),
+  limeTint: tc('rgba(61,220,104,0.14)'),
+  doneRow: tc('rgba(61,220,104,0.07)'),
+  ink: tc('#FFFFFF'),
+  muted: tc('#8fa396'),
+  outline: tc('rgba(143,163,150,0.5)'),
+  orange: tc('#fb923c'),
+  orangeIcon: tc('#fb923c'),
+  orangeText: tc('#fb923c'),
+  orangeTint: tc('rgba(251,146,60,0.15)'),
+  steps: tc('#fbbf24'),
+  stepsTint: tc('rgba(251,191,36,0.15)'),
+  stepsTrack: tc('rgba(255,255,255,0.08)'),
+  blue: tc('#38bdf8'),
+  blueTint: tc('rgba(56,189,248,0.15)'),
+  blueText: tc('#8fa396'),
+  blueEmpty: tc('rgba(56,189,248,0.22)'),
+  green: tc('#3ddc68'),
 } as const;
 
 const C = THEME;
@@ -128,7 +129,7 @@ function Hero({ day, percent, title, action }: { day: MyDay; percent: number; ti
       accessibilityValue={{ min: 0, max: 100, now: percent }}>
       <View style={{ width: size, height: size }} className="items-center justify-center">
         <Svg width={size} height={size} style={{ position: 'absolute' }}>
-          <Circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(5,10,7,0.16)" strokeWidth={stroke} fill="none" />
+          <Circle cx={size / 2} cy={size / 2} r={r} stroke={tc('rgba(5,10,7,0.16)')} strokeWidth={stroke} fill="none" />
           {shown > 0 ? (
             <Circle
               cx={size / 2}
@@ -391,7 +392,7 @@ function WaterPart({ day, busy, lastDrinkMl, onDrink, onUndo }: { day: MyDay; bu
               accessibilityRole="button"
               accessibilityLabel={t('hm.addGlassA11y', { ml: glass })}
               className="items-center justify-center active:opacity-70"
-              style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: reached ? 'rgba(56,189,248,0.35)' : C.blue, opacity: busy ? 0.6 : 1 }}>
+              style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: reached ? tc('rgba(56,189,248,0.35)') : C.blue, opacity: busy ? 0.6 : 1 }}>
               <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} tintColor={C.onBrand} size={14} weight="bold" />
             </Pressable>
           </View>
@@ -509,11 +510,11 @@ export function MonthPlanCard({ onPress }: { onPress: () => void }) {
       accessibilityLabel={`${t('mo.title')}. ${t('mo.homeSub')}`}
       className="mx-5 mb-4 flex-row items-center active:opacity-85"
       style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: 26, paddingVertical: 16, paddingLeft: 18, paddingRight: 16, gap: 14 }}>
-      <View className="items-center justify-center" style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: 'rgba(198,244,50,0.16)' }}>
+      <View className="items-center justify-center" style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: tc('rgba(198,244,50,0.16)') }}>
         <SymbolView name={{ ios: 'calendar', android: 'calendar_month', web: 'calendar_month' }} tintColor={C.lime} size={19} />
       </View>
       <View className="flex-1">
-        <Text {...COMPACT_TEXT} numberOfLines={1} className="font-semibold" style={{ fontSize: 16, color: '#FFFFFF' }}>
+        <Text {...COMPACT_TEXT} numberOfLines={1} className="font-semibold" style={{ fontSize: 16, color: tc('#FFFFFF') }}>
           {t('mo.title')}
         </Text>
         <Text {...COMPACT_TEXT} numberOfLines={1} style={{ fontSize: 13, marginTop: 1, color: C.muted }}>

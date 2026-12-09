@@ -8,10 +8,11 @@ import { useDeviceClock } from '@/hooks/use-device-clock';
 import { fmtKg, GOAL_KEY } from '@/lib/body';
 import { CONTEXT_LABEL_KEY, MEASURE_SPEC, readingText, type Measure, type Report } from '@/lib/progress-api';
 import { useLanguage, useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const TRACK = 'rgba(255,255,255,0.1)';
-const HAIRLINE = 'rgba(255,255,255,0.08)';
+const BRAND = tc('#3ddc68');
+const TRACK = tc('rgba(255,255,255,0.1)');
+const HAIRLINE = tc('rgba(255,255,255,0.08)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const DASH = '–';
 
@@ -39,7 +40,7 @@ function Figure({ label, value, note, accent, third }: { label: string; value: s
       <Text {...COMPACT_TEXT} className="text-muted" style={{ fontSize: 12, lineHeight: 17 }}>
         {label}
       </Text>
-      <DisplayText {...COMPACT_TEXT} style={{ fontSize: 24, lineHeight: 30, marginTop: 2, color: accent ? BRAND : '#ffffff' }} numberOfLines={1} adjustsFontSizeToFit>
+      <DisplayText {...COMPACT_TEXT} style={{ fontSize: 24, lineHeight: 30, marginTop: 2, color: accent ? BRAND : tc('#ffffff') }} numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </DisplayText>
       {note ? (

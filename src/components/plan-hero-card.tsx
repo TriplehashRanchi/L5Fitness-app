@@ -6,8 +6,9 @@ import Svg, { Circle, ClipPath, Defs, G, Path } from 'react-native-svg';
 import { AthleteIllustration, ATHLETE_RATIO } from '@/components/athlete-illustration';
 import { DisplayText } from '@/components/display-text';
 import { useLanguage } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
+const BRAND = tc('#3ddc68');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const RADIUS = 28;
 const NOTCH_DEPTH = 18;
@@ -118,7 +119,7 @@ export function PlanHeroCard({
                 cy={size.h * 0.6}
                 r={r}
                 fill="none"
-                stroke={i % 2 === 0 ? 'rgba(5,10,7,0.08)' : 'rgba(255,255,255,0.18)'}
+                stroke={i % 2 === 0 ? tc('rgba(5,10,7,0.08)') : tc('rgba(255,255,255,0.18)')}
                 strokeWidth={26}
               />
             ))}
@@ -154,7 +155,7 @@ export function PlanHeroCard({
         <DisplayText {...COMPACT_TEXT} className="text-[21px] leading-7 tracking-tight text-ink" numberOfLines={1} adjustsFontSizeToFit style={indic ? { lineHeight: 30 } : undefined}>
           {t('hm.todayPlan')}
         </DisplayText>
-        <Text {...COMPACT_TEXT} className="mt-0.5 text-[13px] font-semibold leading-5 text-ink/80" numberOfLines={indic ? 2 : 1}>
+        <Text {...COMPACT_TEXT} className="mt-0.5 text-[13px] font-semibold leading-5 text-ink-a80" numberOfLines={indic ? 2 : 1}>
           {subtitle}
         </Text>
       </View>

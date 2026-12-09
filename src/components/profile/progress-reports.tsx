@@ -8,13 +8,14 @@ import { DisplayText } from '@/components/display-text';
 import { messageFrom } from '@/lib/http';
 import { downloadSummary, type SummaryState } from '@/lib/progress-api';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const INK = '#050a07';
-const MUTED = '#8fa396';
-const TRACK = 'rgba(255,255,255,0.12)';
-const PDF_RED = '#ff2116';
-const HAIRLINE = 'rgba(255,255,255,0.08)';
+const BRAND = tc('#3ddc68');
+const INK = tc('#050a07');
+const MUTED = tc('#8fa396');
+const TRACK = tc('rgba(255,255,255,0.12)');
+const PDF_RED = tc('#ff2116');
+const HAIRLINE = tc('rgba(255,255,255,0.08)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 const TOTAL = 90;
@@ -89,21 +90,21 @@ function DayRing({ day }: { day: number }) {
  * "PDF" label across the left edge. The same shape in grey until the report is ready.
  */
 function PdfIcon({ ready }: { ready: boolean }) {
-  const edge = ready ? PDF_RED : '#46504a';
-  const line = ready ? '#7d7d7d' : '#39423d';
+  const edge = ready ? PDF_RED : tc('#46504a');
+  const line = ready ? tc('#7d7d7d') : tc('#39423d');
   return (
     <View style={{ width: 48, height: 57 }}>
       <Svg width={48} height={57} viewBox="58 38 241 286">
         <Path
           d="M116 46 H226 Q238 46 246 54 L284 92 Q292 100 292 112 V289 Q292 316 264 316 H116 Q89 316 89 289 V73 Q89 46 116 46 Z"
-          fill={ready ? '#ffffff' : 'transparent'}
+          fill={ready ? tc('#ffffff') : 'transparent'}
           stroke={edge}
           strokeWidth={12}
           strokeLinejoin="round"
         />
         <Path d="M116 94 H226 M116 114 H264 M116 133 H264 M116 152 H264 M116 171 H264" stroke={line} strokeWidth={5} />
         <Rect x={58} y={204} width={173} height={77} rx={7} fill={edge} />
-        <SvgText x={144.5} y={261} textAnchor="middle" fontSize={56} fontWeight="600" fill={ready ? '#ffffff' : MUTED}>
+        <SvgText x={144.5} y={261} textAnchor="middle" fontSize={56} fontWeight="600" fill={ready ? tc('#ffffff') : MUTED}>
           PDF
         </SvgText>
       </Svg>
@@ -160,7 +161,7 @@ export function ProgressReports({ started, summaries, todayKey, locale }: { star
           {day > 0 && !next ? (
             <View
               className="items-center justify-center rounded-full bg-brand"
-              style={{ position: 'absolute', right: -2, bottom: 0, width: 30, height: 30, borderWidth: 3, borderColor: '#000000' }}>
+              style={{ position: 'absolute', right: -2, bottom: 0, width: 30, height: 30, borderWidth: 3, borderColor: tc('#000000') }}>
               <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} tintColor={INK} size={14} />
             </View>
           ) : null}
@@ -201,14 +202,14 @@ export function ProgressReports({ started, summaries, todayKey, locale }: { star
               style={{ gap: 12, minHeight: 60 }}>
               <PdfIcon ready={s.ready} />
               <View className="flex-1">
-                <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 15, lineHeight: 21, color: s.ready || isNext ? '#ffffff' : '#c3d0c8' }}>
+                <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 15, lineHeight: 21, color: s.ready || isNext ? tc('#ffffff') : tc('#c3d0c8') }}>
                   {title}
                 </Text>
                 <Text {...COMPACT_TEXT} className={s.ready ? 'font-semibold text-brand' : 'text-muted'} style={{ fontSize: 12, lineHeight: 18, marginTop: 2 }}>
                   {status}
                 </Text>
                 {countdown ? (
-                  <Text {...COMPACT_TEXT} className="font-semibold" style={{ fontSize: 12, lineHeight: 18, color: isNext ? '#ffffff' : MUTED }}>
+                  <Text {...COMPACT_TEXT} className="font-semibold" style={{ fontSize: 12, lineHeight: 18, color: isNext ? tc('#ffffff') : MUTED }}>
                     {countdown}
                   </Text>
                 ) : null}

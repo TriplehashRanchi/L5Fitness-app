@@ -9,6 +9,7 @@ import { Avatar } from '@/components/avatar';
 import { ChatThread, statusLine } from '@/components/chat/chat-thread';
 import { getClientChat, sendClientMessage, type ChatWindow } from '@/lib/chat-api';
 import { useT } from '@/providers/language-provider';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
@@ -24,8 +25,8 @@ export default function ClientChatScreen() {
   const peer = useMemo(() => ({ name: title, image: image || null }), [title, image]);
 
   return (
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
       <ChatThread
         role="dietitian"
         peer={peer}
@@ -35,13 +36,13 @@ export default function ClientChatScreen() {
         emptyTitle={t('care.chatNoMessages')}
         emptyText={t('care.chatSayHello', { name: title })}
         header={(status) => (
-          <View className="flex-row items-center px-4" style={{ gap: 12, paddingTop: insets.top + 8, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.07)' }}>
+          <View className="flex-row items-center px-4" style={{ gap: 12, paddingTop: insets.top + 8, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: tc('rgba(255,255,255,0.07)') }}>
             <Pressable onPress={() => router.back()} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-11 w-11 items-center justify-center active:opacity-60">
-              <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor="white" size={18} />
+              <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={tc('white')} size={18} />
             </Pressable>
             <View>
               <Avatar name={title} image={image || null} size={40} />
-              {status.online ? <View style={{ position: 'absolute', right: 0, bottom: 0, width: 12, height: 12, borderRadius: 6, backgroundColor: '#3ddc68', borderWidth: 2, borderColor: '#000000' }} /> : null}
+              {status.online ? <View style={{ position: 'absolute', right: 0, bottom: 0, width: 12, height: 12, borderRadius: 6, backgroundColor: tc('#3ddc68'), borderWidth: 2, borderColor: tc('#000000') }} /> : null}
             </View>
             <View className="flex-1">
               <Text {...COMPACT_TEXT} accessibilityRole="header" numberOfLines={1} className="text-lg font-bold text-white">

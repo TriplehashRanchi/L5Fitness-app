@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 
 import { SymbolPicture } from '@/components/chat/chat-row';
+import { tc } from '@/lib/theme';
 
 const GROUP_ICON = { ios: 'person.3.fill', android: 'groups', web: 'groups' } as const;
 
@@ -21,7 +22,7 @@ export function CommunityPicture({ image, imageKey, size = 52 }: { image?: strin
   return (
     <Image
       source={{ uri: image, cacheKey: imageKey ?? undefined }}
-      style={{ width: size, height: size, borderRadius: radius, backgroundColor: 'rgba(255,255,255,0.08)' }}
+      style={{ width: size, height: size, borderRadius: radius, backgroundColor: tc('rgba(255,255,255,0.08)') }}
       contentFit="cover"
       transition={150}
       cachePolicy="disk"

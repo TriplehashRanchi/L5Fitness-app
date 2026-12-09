@@ -1,0 +1,267 @@
+/**
+ * The app's look: a background (black, grey or white) and an accent colour, chosen on the Theme page.
+ *
+ * The screens are written in the original black + green colours. `tc()` turns any of those colours into
+ * the chosen look, so a screen only has to wrap its colours: `color: tc('#3ddc68')`.
+ *  - Green (#3ddc68 and every green tint) becomes the chosen accent.
+ *  - Grey: near-black surfaces become soft dark greys. White stays white.
+ *  - White: black and white swap (white page, dark pills and text), bright colours get a little deeper.
+ *  - Other colours (water blue, meals orange, steps yellow, red) keep their meaning.
+ *
+ * The look is read once, synchronously, when the app starts. Changing it saves and restarts the app,
+ * so every screen (and every colour worked out when a file loads) picks it up.
+ */
+import { reloadAppAsync } from 'expo';
+import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
+import { Uniwind } from 'uniwind';
+
+export type ThemeMode = 'dark' | 'grey' | 'light';
+export type ThemeAccent = 'green' | 'orange' | 'purple' | 'indigo' | 'teal' | 'rose' | 'lime';
+export type Look = { mode: ThemeMode; accent: ThemeAccent };
+
+export const THEME_MODES: ThemeMode[] = ['dark', 'grey', 'light'];
+export const THEME_ACCENTS: ThemeAccent[] = ['green', 'orange', 'purple', 'indigo', 'teal', 'rose', 'lime'];
+export const DEFAULT_LOOK: Look = { mode: 'dark', accent: 'orange' };
+
+const KEY = 'l5.look';
+
+/** Accent on a black or grey page: [brand, brand dark]. Text on a filled accent button is dark. */
+const BRAND_DARK: Record<ThemeAccent, [string, string]> = {
+  green: ['#3ddc68', '#24b24c'],
+  orange: ['#ff8a3d', '#e5692a'],
+  purple: ['#b48cff', '#8f63f0'],
+  indigo: ['#7c8cff', '#5865f2'],
+  teal: ['#2dd4bf', '#14b8a6'],
+  rose: ['#ff6b9a', '#e94c80'],
+  lime: ['#b5f23d', '#8fd11f'],
+};
+/** Accent on a white page: deeper, so it reads on white. Text on a filled accent button is white. */
+const BRAND_LIGHT: Record<ThemeAccent, [string, string]> = {
+  green: ['#16a34a', '#15803d'],
+  orange: ['#ea580c', '#c2410c'],
+  purple: ['#7c3aed', '#6d28d9'],
+  indigo: ['#4f46e5', '#4338ca'],
+  teal: ['#0d9488', '#0f766e'],
+  rose: ['#db2777', '#be185d'],
+  lime: ['#4d7c0f', '#3f6212'],
+};
+/** Page colour for the grey background, with a hint of the accent. */
+const GREY_PAGE: Record<ThemeAccent, string> = {
+  green: '#1d211f', orange: '#211f1d', purple: '#1f1e22', indigo: '#1d1f22', teal: '#1c2120', rose: '#221e1f', lime: '#1f211c',
+};
+/** Page colour for the white background. */
+const WHITE_PAGE: Record<ThemeAccent, string> = {
+  green: '#f1f3f2', orange: '#f3f2f1', purple: '#f2f2f4', indigo: '#f1f2f5', teal: '#f1f3f3', rose: '#f4f2f3', lime: '#f2f3f0',
+};
+
+function isMode(v: unknown): v is ThemeMode {
+  return typeof v === 'string' && (THEME_MODES as string[]).includes(v);
+}
+function isAccent(v: unknown): v is ThemeAccent {
+  return typeof v === 'string' && (THEME_ACCENTS as string[]).includes(v);
+}
+
+function readLook(): Look {
+  try {
+    const raw = Platform.OS === 'web' ? globalThis.localStorage?.getItem(KEY) : SecureStore.getItem(KEY);
+    if (!raw) return DEFAULT_LOOK;
+    const v = JSON.parse(raw) as Partial<Look>;
+    return { mode: isMode(v.mode) ? v.mode : DEFAULT_LOOK.mode, accent: isAccent(v.accent) ? v.accent : DEFAULT_LOOK.accent };
+  } catch {
+    return DEFAULT_LOOK;
+  }
+}
+
+/** The look this run of the app uses. Fixed until the app restarts. */
+export const LOOK: Look = readLook();
+
+/** Save a new look and restart the app so every screen uses it. */
+export async function setLook(look: Look): Promise<void> {
+  const raw = JSON.stringify(look);
+  if (Platform.OS === 'web') globalThis.localStorage?.setItem(KEY, raw);
+  else await SecureStore.setItemAsync(KEY, raw);
+  if (Platform.OS === 'web') globalThis.location?.reload();
+  else await reloadAppAsync('theme'); // i18n-ignore: a log reason, never shown
+}
+
+/** The accent's main colour in a given look (for the Theme page's swatches). */
+export function accentColour(accent: ThemeAccent, mode: ThemeMode = LOOK.mode): string {
+  return (mode === 'light' ? BRAND_LIGHT : BRAND_DARK)[accent][0];
+}
+
+/** The main colours of any look, for previewing one before it is applied (the Theme page). */
+export function lookColours(look: Look) {
+  const light = look.mode === 'light';
+  return {
+    page: look.mode === 'dark' ? '#050a07' : look.mode === 'grey' ? GREY_PAGE[look.accent] : WHITE_PAGE[look.accent],
+    card: look.mode === 'dark' ? '#000000' : look.mode === 'grey' ? '#2a2c2b' : '#ffffff',
+    text: light ? '#0b0f0d' : '#ffffff',
+    muted: light ? '#5f6a64' : '#8f9a94',
+    line: light ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.1)',
+    brand: accentColour(look.accent, look.mode),
+    onBrand: light ? '#ffffff' : '#050a07',
+  };
+}
+
+/** Status bar icons: dark on the white background, light otherwise. */
+export const STATUS_BAR: 'light' | 'dark' = LOOK.mode === 'light' ? 'dark' : 'light';
+
+// ── colour maths ──────────────────────────────────────────────────────────────────────────────
+
+type RGB = [number, number, number];
+
+function hexToRgb(hex: string): RGB {
+  const v = hex.replace('#', '');
+  return [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16)) as RGB;
+}
+function toHex2(n: number) {
+  return Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+}
+function rgbToHsl([r, g, b]: RGB): [number, number, number] {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, s, l];
+}
+function hslToRgb(h: number, s: number, l: number): RGB {
+  const k = (n: number) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return [f(0) * 255, f(8) * 255, f(4) * 255];
+}
+
+const INK: RGB = [5, 10, 7];
+const same = (a: RGB, b: RGB) => a.every((v, i) => Math.round(v) === b[i]);
+
+/** Swap green for the accent; leave other hues alone. */
+function swapAccent(rgb: RGB): { rgb: RGB; isBrand: boolean } {
+  const pal = (LOOK.mode === 'light' ? BRAND_LIGHT : BRAND_DARK)[LOOK.accent];
+  if (same(rgb, [61, 220, 104])) return { rgb: hexToRgb(pal[0]), isBrand: true };
+  if (same(rgb, [36, 178, 76])) return { rgb: hexToRgb(pal[1]), isBrand: true };
+  const [h, s, l] = rgbToHsl(rgb);
+  if (LOOK.accent === 'green' || h < 100 || h > 170 || s <= 0.04) return { rgb, isBrand: false };
+  const [bh, bs] = rgbToHsl(hexToRgb(BRAND_DARK[LOOK.accent][0]));
+  const s2 = s > 0.25 ? Math.min(1, s * (bs / 0.7)) : s; // vivid greens take the accent's strength, greys keep theirs
+  return { rgb: hslToRgb(bh, s2, l), isBrand: false };
+}
+
+/** White background: mirror neutrals (black <-> white), deepen bright colours. */
+function toLight(rgb: RGB, hasAlpha: boolean): RGB {
+  if (same(rgb, INK)) return hexToRgb(WHITE_PAGE[LOOK.accent]);
+  if (hasAlpha && same(rgb, [0, 0, 0])) return rgb; // shadows and dimming stay dark
+  const [h, s, l] = rgbToHsl(rgb);
+  if (s < 0.22 || l < 0.12 || (l > 0.9 && s < 0.6)) {
+    const l2 = 0.035 + (1 - l) * 0.935;
+    return hslToRgb(h, Math.min(s, 0.12), l2);
+  }
+  const lum = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  if (lum > 140) {
+    const k = 140 / lum;
+    return [rgb[0] * k, rgb[1] * k, rgb[2] * k];
+  }
+  return rgb;
+}
+
+/** Grey background: the page becomes dark grey, near-black cards a little lighter. */
+function toGrey(rgb: RGB, hasAlpha: boolean): RGB {
+  if (same(rgb, INK)) return hexToRgb(GREY_PAGE[LOOK.accent]);
+  if (hasAlpha) return rgb;
+  const [h, s, l] = rgbToHsl(rgb);
+  if (l >= 0.16) return rgb;
+  return hslToRgb(h, Math.min(s, 0.2), 0.165 + l * 0.6); // keep a hint of a tinted card's colour
+}
+
+function convert(rgb: RGB, hasAlpha: boolean): RGB {
+  // The page colour (ink) first: it has a faint green tint that must not be swapped for the accent.
+  if (same(rgb, INK)) {
+    if (hasAlpha) return rgb; // see-through ink dims what is behind a sheet: keep it dark
+    if (LOOK.mode === 'grey') return hexToRgb(GREY_PAGE[LOOK.accent]);
+    if (LOOK.mode === 'light') return hexToRgb(WHITE_PAGE[LOOK.accent]);
+    return rgb;
+  }
+  const swapped = swapAccent(rgb);
+  if (swapped.isBrand) return swapped.rgb;
+  if (LOOK.mode === 'light') return toLight(swapped.rgb, hasAlpha);
+  if (LOOK.mode === 'grey') return toGrey(swapped.rgb, hasAlpha);
+  return swapped.rgb;
+}
+
+const NAMED: Record<string, string> = { white: '#ffffff', black: '#000000' };
+const cache = new Map<string, string>();
+
+/**
+ * Theme colour: give the colour as it looks in the original black + green app; get it back in the
+ * chosen look. Keeps the format (#rgb/#rrggbb stay 6-digit hex so `${c}26` still works, rgba stays rgba).
+ */
+export function tc(colour: string): string {
+  const hit = cache.get(colour);
+  if (hit !== undefined) return hit;
+  let out = colour;
+  const c = (NAMED[colour] ?? colour).trim();
+  let m: RegExpMatchArray | null;
+  if ((m = c.match(/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i))) {
+    let v = m[1];
+    if (v.length === 3) v = v.split('').map((x) => x + x).join('');
+    const alpha = v.length === 8 ? v.slice(6) : '';
+    const [r, g, b] = convert(hexToRgb(v.slice(0, 6)), alpha !== '');
+    out = `#${toHex2(r)}${toHex2(g)}${toHex2(b)}${alpha}`;
+  } else if ((m = c.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+%?)\s*)?\)$/i))) {
+    const [r, g, b] = convert([+m[1], +m[2], +m[3]], m[4] !== undefined);
+    out = m[4] !== undefined
+      ? `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${m[4]})`
+      : `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
+  }
+  cache.set(colour, out);
+  return out;
+}
+
+// ── Tailwind colour classes ───────────────────────────────────────────────────────────────────
+// Classes like bg-brand / text-white read CSS variables at runtime, so we set those to the look.
+// Classes with opacity (bg-white/10) are fixed when the app is built, so the code uses named tokens
+// instead (bg-white-a10), declared in global.css and filled here.
+
+const BASE: Record<string, string> = {
+  brand: '#3ddc68',
+  'brand-dark': '#24b24c',
+  'brand-deep': '#1a8f40',
+  'brand-light': '#78ffa0',
+  ink: '#050a07',
+  card: '#0b1a11',
+  'card-2': '#12251a',
+  muted: '#8fa396',
+  accent: '#ff6b35',
+  white: '#ffffff',
+  black: '#000000',
+};
+/** Opacity tokens used in class names, e.g. 'white-a10' = white at 10%. Keep in step with global.css. */
+export const ALPHA_TOKENS = [
+  'white-a5', 'white-a10', 'white-a15', 'white-a20', 'white-a25', 'white-a45', 'white-a50', 'white-a55', 'white-a60',
+  'white-a70', 'white-a80', 'white-a85', 'black-a70', 'black-a75', 'black-a80', 'brand-a10', 'brand-a15', 'brand-a20',
+  'brand-a30', 'brand-a50', 'brand-a60', 'accent-a10', 'accent-a40', 'ink-a80',
+];
+
+function rgbaOf(hex: string, pct: number) {
+  const [r, g, b] = hexToRgb(hex);
+  return `rgba(${r},${g},${b},${pct / 100})`;
+}
+
+export function themeCssVariables(): Record<string, string> {
+  const vars: Record<string, string> = {};
+  for (const [name, hex] of Object.entries(BASE)) vars[`--color-${name}`] = tc(hex);
+  for (const token of ALPHA_TOKENS) {
+    const [, name, pct] = token.match(/^(.*)-a(\d+)$/)!;
+    vars[`--color-${token}`] = tc(rgbaOf(BASE[name], Number(pct)));
+  }
+  return vars;
+}
+
+/** Call once, right after global.css is loaded. */
+export function applyThemeToStyles() {
+  const vars = themeCssVariables();
+  for (const theme of ['light', 'dark'] as const) Uniwind.updateCSSVariables(theme, vars);
+}

@@ -14,11 +14,12 @@ import { getWellbeing, writeWellbeingRead, type Wellbeing, type WellbeingDay, ty
 import { saveWellbeingSeen } from '@/lib/storage';
 import { useAuth } from '@/providers/auth-provider';
 import { useLanguage } from '@/providers/language-provider';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const AMBER = '#fbbf24';
-const INK = '#050a07';
-const MUTED = '#8fa396';
+const BRAND = tc('#3ddc68');
+const AMBER = tc('#fbbf24');
+const INK = tc('#050a07');
+const MUTED = tc('#8fa396');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 type Metric = {
@@ -133,15 +134,15 @@ export default function WellbeingScreen() {
   const last14 = data?.days.slice(-14) ?? [];
 
   return (
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
       <ScrollView
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={BRAND} colors={[BRAND]} progressViewOffset={insets.top} />}
         contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 40, width: '100%', maxWidth: 840, alignSelf: 'center' }}>
         <View className="flex-row items-center gap-3 px-5 pb-2">
-          <Pressable onPress={() => goBack(router)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-11 w-11 items-center justify-center rounded-full border border-white/10 active:opacity-70">
-            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor="white" size={16} />
+          <Pressable onPress={() => goBack(router)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-11 w-11 items-center justify-center rounded-full border border-white-a10 active:opacity-70">
+            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={tc('white')} size={16} />
           </Pressable>
           <DisplayText accessibilityRole="header" className="flex-1 text-[28px] font-bold tracking-tight text-white">
             {t('wb.title')}
@@ -199,7 +200,7 @@ export default function WellbeingScreen() {
             <View className="mt-3 gap-2 px-5">
               {data.links.length ? (
                 data.links.map((l) => (
-                  <View key={l.kind} className="flex-row items-start gap-3 rounded-2xl px-4 py-3" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
+                  <View key={l.kind} className="flex-row items-start gap-3 rounded-2xl px-4 py-3" style={{ backgroundColor: tc('rgba(255,255,255,0.05)') }}>
                     <SymbolView name={{ ios: 'link', android: 'link', web: 'link' }} tintColor={BRAND} size={14} style={{ marginTop: 4 }} />
                     <Text {...COMPACT_TEXT} className="flex-1 text-sm leading-6 text-white">
                       {t(LINK_KEY[l.kind], { a: l.a, b: l.b })}
@@ -223,7 +224,7 @@ export default function WellbeingScreen() {
 function ReadCard({ read, reading, failed, needed, upTo }: { read: WellbeingRead | null; reading: boolean; failed: boolean; needed: number; upTo: string }) {
   const { t } = useLanguage();
   return (
-    <View className="mx-5 mt-6 rounded-3xl px-5 py-5" style={{ backgroundColor: 'rgba(61,220,104,0.08)', borderWidth: 1, borderColor: 'rgba(61,220,104,0.25)' }}>
+    <View className="mx-5 mt-6 rounded-3xl px-5 py-5" style={{ backgroundColor: tc('rgba(61,220,104,0.08)'), borderWidth: 1, borderColor: tc('rgba(61,220,104,0.25)') }}>
       <View className="flex-row items-center gap-2">
         <SymbolView name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }} tintColor={BRAND} size={16} />
         <Text {...COMPACT_TEXT} className="text-sm font-bold uppercase tracking-widest text-brand">
@@ -256,7 +257,7 @@ function ReadCard({ read, reading, failed, needed, upTo }: { read: WellbeingRead
                   <Text {...COMPACT_TEXT} className="text-[15px] font-bold text-white">
                     {p.title}
                   </Text>
-                  <Text {...COMPACT_TEXT} className="mt-1 text-sm leading-6 text-white/80">
+                  <Text {...COMPACT_TEXT} className="mt-1 text-sm leading-6 text-white-a80">
                     {p.text}
                   </Text>
                 </View>
@@ -310,13 +311,13 @@ function MetricRow({ metric, days, thisWeek, lastWeek, dateText }: { metric: Met
   const before = shown(lastWeek);
   const spoken = days.map((d) => t('wb.dayValue', { date: dateText(d.day), value: d[metric.key] == null ? t('wb.noAnswer') : String(d[metric.key]) })).join(', ');
   return (
-    <View className="py-4" style={{ borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' }}>
+    <View className="py-4" style={{ borderBottomWidth: 1, borderBottomColor: tc('rgba(255,255,255,0.06)') }}>
       <View className="flex-row items-start justify-between gap-3">
         <Text {...COMPACT_TEXT} className="text-[15px] font-semibold text-white">
           {t(metric.label)}
         </Text>
         <View className="items-end">
-          <Text {...COMPACT_TEXT} className="text-[15px] font-bold" style={{ color: now ? 'white' : MUTED }}>
+          <Text {...COMPACT_TEXT} className="text-[15px] font-bold" style={{ color: now ? tc('white') : MUTED }}>
             {now ?? t('wb.noAnswers')}
           </Text>
           {before ? (
@@ -332,9 +333,9 @@ function MetricRow({ metric, days, thisWeek, lastWeek, dateText }: { metric: Met
           return (
             <View key={d.day} className="flex-1 items-center justify-end" style={{ height: 44 }}>
               {v == null ? (
-                <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.15)' }} />
+                <View style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: tc('rgba(255,255,255,0.15)') }} />
               ) : (
-                <View style={{ width: '100%', maxWidth: 14, borderRadius: 4, height: Math.max(4, (Math.min(v, top) / top) * 44), backgroundColor: v === 0 ? 'rgba(255,255,255,0.2)' : color }} />
+                <View style={{ width: '100%', maxWidth: 14, borderRadius: 4, height: Math.max(4, (Math.min(v, top) / top) * 44), backgroundColor: v === 0 ? tc('rgba(255,255,255,0.2)') : color }} />
               )}
             </View>
           );

@@ -16,8 +16,9 @@ import { getUnreadChats } from '@/lib/chat-api';
 import { useNewChatMessages } from '@/lib/realtime';
 import { listClients, type ClientSummary } from '@/lib/wellness-api';
 import { useProfile } from '@/providers/profile-provider';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
+const BRAND = tc('#3ddc68');
 const WEB_TOP_BAR = 72;
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
@@ -82,7 +83,7 @@ export function ClientsList() {
   return (
     <View className="flex-1 bg-ink">
       <GreenBackground />
-      <StatusBar style="light" />
+      <StatusBar style={STATUS_BAR} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         refreshControl={
@@ -105,14 +106,14 @@ export function ClientsList() {
         }}>
         <PageHeading title={t('care.clientsTitle')} subtitle={t('care.clientsSubtitle')} />
         <View className="px-5">
-          <View className="mt-5 h-14 flex-row items-center gap-3 rounded-2xl border border-white/10 bg-card px-5">
-            <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={18} tintColor="#8fa396" />
+          <View className="mt-5 h-14 flex-row items-center gap-3 rounded-2xl border border-white-a10 bg-card px-5">
+            <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={18} tintColor={tc('#8fa396')} />
             <TextInput
               value={query}
               onChangeText={setQuery}
               accessibilityLabel={t('care.clientsSearch')}
               placeholder={t('care.clientsSearchHint')}
-              placeholderTextColor="#6f8577"
+              placeholderTextColor={tc('#6f8577')}
               selectionColor={BRAND}
               cursorColor={BRAND}
               autoCapitalize="none"
@@ -124,7 +125,7 @@ export function ClientsList() {
         </View>
 
         {error ? (
-          <View accessibilityRole="alert" className="mx-5 mt-4 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3">
+          <View accessibilityRole="alert" className="mx-5 mt-4 rounded-2xl border border-accent-a40 bg-accent-a10 px-4 py-3">
             <Text className="text-sm text-white">{error}</Text>
           </View>
         ) : null}
@@ -136,9 +137,9 @@ export function ClientsList() {
               onPress={() => router.push('/chat/admin')}
               accessibilityRole="button"
               accessibilityLabel={adminUnread ? t('care.clientsMessageAdminUnread', { n: adminUnread }) : t('care.clientsMessageAdmin')}
-              className="flex-row items-center gap-4 rounded-3xl border border-white/5 bg-card p-4 active:opacity-80">
-              <View className="items-center justify-center" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(56,189,248,0.15)' }}>
-                <SymbolView name={{ ios: 'checkmark.shield.fill', android: 'verified_user', web: 'verified_user' }} tintColor="#38bdf8" size={24} />
+              className="flex-row items-center gap-4 rounded-3xl border border-white-a5 bg-card p-4 active:opacity-80">
+              <View className="items-center justify-center" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: tc('rgba(56,189,248,0.15)') }}>
+                <SymbolView name={{ ios: 'checkmark.shield.fill', android: 'verified_user', web: 'verified_user' }} tintColor={tc('#38bdf8')} size={24} />
               </View>
               <View className="flex-1">
                 <Text {...COMPACT_TEXT} numberOfLines={1} className="text-base font-bold text-white">
@@ -155,7 +156,7 @@ export function ClientsList() {
                   </Text>
                 </View>
               ) : null}
-              <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor="#8fa396" size={14} />
+              <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor={tc('#8fa396')} size={14} />
             </Pressable>
           ) : null}
           {/* Every community group's chat: staff read along, cheer members on and remove what should not be there. */}
@@ -164,8 +165,8 @@ export function ClientsList() {
               onPress={() => router.push('/chat/groups')}
               accessibilityRole="button"
               accessibilityLabel={t('ch.groups')}
-              className="flex-row items-center gap-4 rounded-3xl border border-white/5 bg-card p-4 active:opacity-80">
-              <View className="items-center justify-center" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(61,220,104,0.15)' }}>
+              className="flex-row items-center gap-4 rounded-3xl border border-white-a5 bg-card p-4 active:opacity-80">
+              <View className="items-center justify-center" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: tc('rgba(61,220,104,0.15)') }}>
                 <SymbolView name={{ ios: 'person.3.fill', android: 'groups', web: 'groups' }} tintColor={BRAND} size={24} />
               </View>
               <View className="flex-1">
@@ -176,7 +177,7 @@ export function ClientsList() {
                   {t('ch.groupsSub')}
                 </Text>
               </View>
-              <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor="#8fa396" size={14} />
+              <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor={tc('#8fa396')} size={14} />
             </Pressable>
           ) : null}
           {clients === null && !error ? (
@@ -185,7 +186,7 @@ export function ClientsList() {
             </View>
           ) : null}
           {clients?.length === 0 ? (
-            <View className="items-center rounded-3xl border border-white/10 bg-card px-6 py-10">
+            <View className="items-center rounded-3xl border border-white-a10 bg-card px-6 py-10">
               <Text className="text-base font-bold text-white">{query ? t('care.clientsNoMatch') : t('care.clientsNone')}</Text>
               <Text className="mt-1 text-center text-sm text-muted">
                 {query ? t('care.clientsTryAnother') : t('care.clientsWillAssign')}
@@ -200,7 +201,7 @@ export function ClientsList() {
                 onPress={() => router.push({ pathname: '/client/[id]', params: { id: c.id } })}
                 accessibilityRole="button"
                 accessibilityLabel={`${c.name}, ${t(GOAL_KEY[c.goal])}`}
-                className="flex-row items-center gap-4 rounded-3xl border border-white/5 bg-card p-4 active:opacity-80">
+                className="flex-row items-center gap-4 rounded-3xl border border-white-a5 bg-card p-4 active:opacity-80">
                 <Avatar name={c.name || c.email} image={c.image} size={52} />
                 <View className="flex-1">
                   <Text {...COMPACT_TEXT} numberOfLines={1} className="text-base font-bold text-white">
@@ -212,22 +213,22 @@ export function ClientsList() {
                   {c.pauseStatus || c.needsReview || c.lifecycle === 'at_risk' || c.openCases > 0 ? (
                     <View className="mt-1 flex-row flex-wrap gap-1.5">
                       {c.pauseStatus ? (
-                        <View className="rounded-full px-2 py-0.5" style={{ backgroundColor: 'rgba(255,200,87,0.15)' }}>
-                          <Text {...COMPACT_TEXT} className="text-[11px] font-bold" style={{ color: '#ffc857' }}>
+                        <View className="rounded-full px-2 py-0.5" style={{ backgroundColor: tc('rgba(255,200,87,0.15)') }}>
+                          <Text {...COMPACT_TEXT} className="text-[11px] font-bold" style={{ color: tc('#ffc857') }}>
                             {c.pauseStatus === 'restart_requested' ? t('care.clientReadyRestart') : t('care.clientsPaused')}
                           </Text>
                         </View>
                       ) : null}
                       {c.lifecycle === 'at_risk' || c.openCases > 0 ? (
-                        <View className="rounded-full px-2 py-0.5" style={{ backgroundColor: 'rgba(255,90,95,0.15)' }}>
-                          <Text {...COMPACT_TEXT} className="text-[11px] font-bold" style={{ color: '#ff5a5f' }}>
+                        <View className="rounded-full px-2 py-0.5" style={{ backgroundColor: tc('rgba(255,90,95,0.15)') }}>
+                          <Text {...COMPACT_TEXT} className="text-[11px] font-bold" style={{ color: tc('#ff5a5f') }}>
                             {c.openCases > 0 ? t(c.openCases === 1 ? 'care.clientsCaseOne' : 'care.clientsCaseMany', { n: c.openCases }) : t('care.clientsAtRisk')}
                           </Text>
                         </View>
                       ) : null}
                       {c.needsReview ? (
-                        <View className="rounded-full px-2 py-0.5" style={{ backgroundColor: 'rgba(255,200,87,0.15)' }}>
-                          <Text {...COMPACT_TEXT} className="text-[11px] font-bold" style={{ color: '#ffc857' }}>{t('care.clientsReviewHealth')}</Text>
+                        <View className="rounded-full px-2 py-0.5" style={{ backgroundColor: tc('rgba(255,200,87,0.15)') }}>
+                          <Text {...COMPACT_TEXT} className="text-[11px] font-bold" style={{ color: tc('#ffc857') }}>{t('care.clientsReviewHealth')}</Text>
                         </View>
                       ) : null}
                     </View>

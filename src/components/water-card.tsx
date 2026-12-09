@@ -4,8 +4,9 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import type { WaterToday } from '@/lib/fitness-api';
 import { formatWater, waterPercent, WATER_PRESETS_ML } from '@/lib/water';
 import { useLanguage } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const WATER = '#38bdf8';
+const WATER = tc('#38bdf8');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 /** Today's water: total against the goal, quick-add buttons, and undo of the last drink. */
@@ -23,13 +24,13 @@ export function WaterCard({
 }) {
   const { t, language } = useLanguage();
   const indic = language !== 'en';
-  if (!water) return <View className="mx-5 mb-5 h-44 rounded-3xl border border-white/5 bg-card" accessibilityElementsHidden />;
+  if (!water) return <View className="mx-5 mb-5 h-44 rounded-3xl border border-white-a5 bg-card" accessibilityElementsHidden />;
 
   const percent = waterPercent(water.totalMl, water.goalMl);
   const goalMet = water.totalMl >= water.goalMl;
 
   return (
-    <View className="mx-5 mb-5 rounded-3xl border border-white/5 bg-card p-5">
+    <View className="mx-5 mb-5 rounded-3xl border border-white-a5 bg-card p-5">
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center gap-2">
           <SymbolView

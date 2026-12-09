@@ -25,9 +25,10 @@ import { getActivity, type ActivityRange } from '@/lib/fitness-api';
 import { getHistory, type HistoryDay } from '@/lib/wellness-api';
 import type { Key } from '@/lib/i18n';
 import { useLanguage, useT } from '@/providers/language-provider';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const INK = '#050a07';
+const BRAND = tc('#3ddc68');
+const INK = tc('#050a07');
 const WEB_TOP_BAR = 72;
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
@@ -55,7 +56,7 @@ function ModeSwitch({ value, onChange }: { value: Mode; onChange: (m: Mode) => v
             hitSlop={{ top: 6, bottom: 6 }}
             className={`flex-row items-center justify-center rounded-full active:opacity-70 ${on ? 'bg-brand' : ''}`}
             style={{ minHeight: 38, paddingHorizontal: 14, gap: 6 }}>
-            <SymbolView name={m.icon as never} tintColor={on ? INK : '#8fa396'} size={14} />
+            <SymbolView name={m.icon as never} tintColor={on ? INK : tc('#8fa396')} size={14} />
             <Text {...COMPACT_TEXT} className={`font-bold ${on ? 'text-ink' : 'text-muted'}`} style={{ fontSize: 13 }}>
               {t(m.labelKey)}
             </Text>
@@ -211,7 +212,7 @@ export default function LogsScreen() {
       <WeekPicker selected={selected} today={today} firstWeekday={firstWeekday} locale={format.locale} onSelect={setPicked} marked={logged} />
 
       {dayMessage ? (
-        <View accessibilityRole="alert" className="mx-5 mb-4 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3">
+        <View accessibilityRole="alert" className="mx-5 mb-4 rounded-2xl border border-accent-a40 bg-accent-a10 px-4 py-3">
           <Text className="text-sm font-semibold text-white">{dayMessage}</Text>
           {day.error && !day.notice ? <Text className="mt-0.5 text-xs text-muted">{t('act.pullToRefresh')}</Text> : null}
           {day.error && !day.data ? (
@@ -229,7 +230,7 @@ export default function LogsScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('act.backToToday')}
           className="mx-5 mb-3 self-start justify-center rounded-full active:opacity-70"
-          style={{ minHeight: 36, paddingHorizontal: 14, backgroundColor: 'rgba(61,220,104,0.15)' }}>
+          style={{ minHeight: 36, paddingHorizontal: 14, backgroundColor: tc('rgba(61,220,104,0.15)') }}>
           <Text {...COMPACT_TEXT} className="font-bold text-brand" style={{ fontSize: 13 }}>
             {t('common.today')}
           </Text>
@@ -310,7 +311,7 @@ export default function LogsScreen() {
       )}
 
       {error && mode === 'history' && SHOW_WORKOUT ? (
-        <View accessibilityRole="alert" className="mx-5 mt-4 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3">
+        <View accessibilityRole="alert" className="mx-5 mt-4 rounded-2xl border border-accent-a40 bg-accent-a10 px-4 py-3">
           <Text className="text-sm font-semibold text-white">{error}</Text>
           <Text className="mt-0.5 text-xs text-muted">{t('act.pullToRefresh')}</Text>
         </View>
@@ -319,8 +320,8 @@ export default function LogsScreen() {
   );
 
   return (
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
       <FlatList
         ref={listRef}
         data={mode === 'history' && SHOW_WORKOUT ? filteredDays : []}
@@ -357,7 +358,7 @@ export default function LogsScreen() {
             )
           ) : (
             <View className="mx-5 items-center" style={{ paddingHorizontal: 24, paddingVertical: 32 }}>
-              <View className="items-center justify-center" style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(61,220,104,0.12)' }}>
+              <View className="items-center justify-center" style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: tc('rgba(61,220,104,0.12)') }}>
                 <SymbolView name={{ ios: 'figure.run', android: 'directions_run', web: 'directions_run' }} tintColor={BRAND} size={28} />
               </View>
               <Text {...COMPACT_TEXT} className="font-bold text-white" style={{ fontSize: 18, marginTop: 14 }}>

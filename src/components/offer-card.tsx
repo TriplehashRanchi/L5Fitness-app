@@ -16,16 +16,17 @@ import { splitHighlight, type Key } from '@/lib/i18n';
 import { useAuth } from '@/providers/auth-provider';
 import { useLanguage, useT } from '@/providers/language-provider';
 import { useProfile } from '@/providers/profile-provider';
+import { tc } from '@/lib/theme';
 
-const GOLD = '#ffd66b';
-const INK = '#050a07';
-const MUTED = '#8fa396';
+const GOLD = tc('#ffd66b');
+const INK = tc('#050a07');
+const MUTED = tc('#8fa396');
 /** Fountain-pen blue, for everything "written" on the cheque. */
-const PEN = '#1b2a6b';
-const PRINT = 'rgba(5,10,7,0.55)';
-const RULE = 'rgba(5,10,7,0.35)';
-const STAMP_RED = '#c8372d';
-const STAMP_GREEN = '#1f8a45';
+const PEN = tc('#1b2a6b');
+const PRINT = tc('rgba(5,10,7,0.55)');
+const RULE = tc('rgba(5,10,7,0.35)');
+const STAMP_RED = tc('#c8372d');
+const STAMP_GREEN = tc('#1f8a45');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const DAY_MS = 86_400_000;
 
@@ -81,7 +82,7 @@ function Stamp({ label, color, k }: { label: string; color: string; k: number })
   return (
     <Animated.View
       pointerEvents="none"
-      style={[{ position: 'absolute', left: '33%', top: '61%', ...(indic ? { maxWidth: '64%' } : null), borderWidth: 3 * k, borderColor: color, borderRadius: 8 * k, paddingHorizontal: 12 * k, paddingVertical: 2 * k, backgroundColor: 'rgba(255,248,220,0.35)' }, style]}>
+      style={[{ position: 'absolute', left: '33%', top: '61%', ...(indic ? { maxWidth: '64%' } : null), borderWidth: 3 * k, borderColor: color, borderRadius: 8 * k, paddingHorizontal: 12 * k, paddingVertical: 2 * k, backgroundColor: tc('rgba(255,248,220,0.35)') }, style]}>
       <Text maxFontSizeMultiplier={1} numberOfLines={indic ? 1 : undefined} adjustsFontSizeToFit={indic} style={{ color, fontSize: (indic ? 16 : 19) * k, fontWeight: '900', letterSpacing: indic ? 0 : 2 * k, ...(indic ? { lineHeight: 25 * k } : null) }}>
         {label}
       </Text>
@@ -116,17 +117,17 @@ function Cheque({ payee, date, stamp, stampColor }: { payee: string; date: strin
           accessibilityLabel={t('hm.certA11y', { name: payee, goal: CHALLENGE.goalDays, days: CHALLENGE.days, stamp })}
           style={{ width: w, height: h, transform: [{ rotate: '-3deg' }] }}>
           {/* a soft gold glow under the paper */}
-          <View style={{ position: 'absolute', left: -10, right: -10, top: -10, bottom: -10, borderRadius: 28, backgroundColor: 'rgba(255,214,107,0.10)' }} />
-          <View style={{ flex: 1, borderRadius: 14 * k, shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 18, shadowOffset: { width: 0, height: 12 }, elevation: 12, backgroundColor: '#f6e7b0' }}>
+          <View style={{ position: 'absolute', left: -10, right: -10, top: -10, bottom: -10, borderRadius: 28, backgroundColor: tc('rgba(255,214,107,0.10)') }} />
+          <View style={{ flex: 1, borderRadius: 14 * k, shadowColor: tc('#000'), shadowOpacity: 0.6, shadowRadius: 18, shadowOffset: { width: 0, height: 12 }, elevation: 12, backgroundColor: tc('#f6e7b0') }}>
             <View style={{ flex: 1, borderRadius: 14 * k, overflow: 'hidden' }}>
-              <LinearGradient colors={['#fff8dc', '#f1dc9a']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+              <LinearGradient colors={[tc('#fff8dc'), tc('#f1dc9a')]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
               {/* the fine rings printed on the paper */}
               <Svg width={w} height={h} style={{ position: 'absolute' }}>
                 {[30, 60, 90, 120, 150, 180].map((r, i) => (
                   <Circle key={r} cx={w * 0.91} cy={h * 0.85} r={r * k} fill="none" stroke={`rgba(122,84,20,${i % 2 === 0 ? 0.1 : 0.05})`} strokeWidth={14 * k} />
                 ))}
               </Svg>
-              <View style={{ position: 'absolute', left: 7 * k, right: 7 * k, top: 7 * k, bottom: 7 * k, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(122,84,20,0.35)', borderRadius: 9 * k }} />
+              <View style={{ position: 'absolute', left: 7 * k, right: 7 * k, top: 7 * k, bottom: 7 * k, borderWidth: 1.5, borderStyle: 'dashed', borderColor: tc('rgba(122,84,20,0.35)'), borderRadius: 9 * k }} />
 
               {/* who issues it, and the date it must be earned by */}
               <View style={{ position: 'absolute', left: 18 * k, top: 15 * k, ...(indic ? { right: 108 * k } : null) }}>
@@ -157,7 +158,7 @@ function Cheque({ payee, date, stamp, stampColor }: { payee: string; date: strin
                   </Text>
                 </View>
               </View>
-              <View style={{ position: 'absolute', right: 18 * k, top: 56 * k, width: 96 * k, height: 36 * k, borderWidth: 1.5, borderColor: INK, borderRadius: 6 * k, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.4)' }}>
+              <View style={{ position: 'absolute', right: 18 * k, top: 56 * k, width: 96 * k, height: 36 * k, borderWidth: 1.5, borderColor: INK, borderRadius: 6 * k, alignItems: 'center', justifyContent: 'center', backgroundColor: tc('rgba(255,255,255,0.4)') }}>
                 <DisplayText maxFontSizeMultiplier={1} numberOfLines={1} adjustsFontSizeToFit style={{ color: INK, fontSize: (indic ? 15 : 19) * k, paddingHorizontal: 4 * k }}>
                   {t('hm.certDays', { n: CHALLENGE.goalDays })}
                 </DisplayText>
@@ -198,7 +199,7 @@ function Cheque({ payee, date, stamp, stampColor }: { payee: string; date: strin
   );
 }
 
-const BRAND = '#3ddc68';
+const BRAND = tc('#3ddc68');
 const SLIDE_H = 64;
 const SLIDE_PAD = 6;
 const KNOB = SLIDE_H - SLIDE_PAD * 2;
@@ -276,13 +277,13 @@ function SlideToStart({ onComplete }: { onComplete: () => void }) {
       }}
       className="justify-center overflow-hidden rounded-full"
       style={{ height: SLIDE_H, padding: SLIDE_PAD }}>
-      <LinearGradient colors={['#1f9a43', '#0c5a23']} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} pointerEvents="none" />
+      <LinearGradient colors={[tc('#1f9a43'), tc('#0c5a23')]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} pointerEvents="none" />
       {/* the stretch already covered, in bright green */}
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: SLIDE_H / 2, backgroundColor: BRAND }, trail]} />
 
       {/* the finish flag at the far end */}
       <View pointerEvents="none" className="flex-row items-center justify-end" style={{ position: 'absolute', left: KNOB + SLIDE_PAD + 10, right: 18, top: 0, bottom: 0 }}>
-        <SymbolView name={{ ios: 'flag.checkered', android: 'sports_score', web: 'sports_score' }} tintColor="#ffffff" size={20} />
+        <SymbolView name={{ ios: 'flag.checkered', android: 'sports_score', web: 'sports_score' }} tintColor={tc('#ffffff')} size={20} />
       </View>
 
       <Animated.View pointerEvents="none" className="items-center justify-center" style={[{ position: 'absolute', left: KNOB, right: 44, top: 0, bottom: 0 }, hint]}>
@@ -300,8 +301,8 @@ function SlideToStart({ onComplete }: { onComplete: () => void }) {
       <Animated.View
         {...pan.panHandlers}
         className="items-center justify-center"
-        style={[{ width: KNOB, height: KNOB, borderRadius: KNOB / 2, backgroundColor: '#ffffff', shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 6 }, knob]}>
-        <SymbolView name={{ ios: 'figure.run', android: 'directions_run', web: 'directions_run' }} tintColor="#0c5a23" size={26} />
+        style={[{ width: KNOB, height: KNOB, borderRadius: KNOB / 2, backgroundColor: tc('#ffffff'), shadowColor: tc('#000'), shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 6 }, knob]}>
+        <SymbolView name={{ ios: 'figure.run', android: 'directions_run', web: 'directions_run' }} tintColor={tc('#0c5a23')} size={26} />
       </Animated.View>
     </View>
   );
@@ -324,10 +325,10 @@ function ChallengeTitle({ status, hot }: { status: string; hot: boolean }) {
           {CHALLENGE.days}
         </DisplayText>
         <View className="flex-1">
-          <DisplayText {...COMPACT_TEXT} numberOfLines={indic ? 1 : undefined} adjustsFontSizeToFit={indic} style={{ color: '#ffffff', fontSize: 19, lineHeight: 21, letterSpacing: indic ? 0 : 1 }}>
+          <DisplayText {...COMPACT_TEXT} numberOfLines={indic ? 1 : undefined} adjustsFontSizeToFit={indic} style={{ color: tc('#ffffff'), fontSize: 19, lineHeight: 21, letterSpacing: indic ? 0 : 1 }}>
             {t('hm.chDay')}
           </DisplayText>
-          <DisplayText {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit style={{ color: '#ffffff', fontSize: 19, lineHeight: 21, letterSpacing: indic ? 0 : 1 }}>
+          <DisplayText {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit style={{ color: tc('#ffffff'), fontSize: 19, lineHeight: 21, letterSpacing: indic ? 0 : 1 }}>
             {t('hm.chChallenge')}
           </DisplayText>
         </View>
@@ -387,13 +388,13 @@ function TodayHabits({ done, needed }: { done: Habit[]; needed: number }) {
         {HABITS.map((h) => {
           const on = done.includes(h.id);
           return (
-            <View key={h.id} className="flex-1 items-center rounded-2xl" style={{ paddingVertical: 8, gap: 4, borderWidth: 1.5, borderColor: on ? BRAND : 'rgba(255,255,255,0.14)' }}>
+            <View key={h.id} className="flex-1 items-center rounded-2xl" style={{ paddingVertical: 8, gap: 4, borderWidth: 1.5, borderColor: on ? BRAND : tc('rgba(255,255,255,0.14)') }}>
               <SymbolView
                 name={on ? { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' } : { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }}
                 tintColor={on ? BRAND : MUTED}
                 size={18}
               />
-              <Text {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit className="font-bold" style={{ color: on ? '#ffffff' : MUTED, fontSize: 11.5 }}>
+              <Text {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit className="font-bold" style={{ color: on ? tc('#ffffff') : MUTED, fontSize: 11.5 }}>
                 {t(h.label)}
               </Text>
             </View>
@@ -478,7 +479,7 @@ export function OfferCard({ refreshKey }: { refreshKey?: string }) {
   return (
     <View className="mx-5 mb-6" style={{ paddingTop: 8 }}>
       <ChallengeTitle status={status} hot={!!entry && !over && !paused} />
-      <DisplayText {...COMPACT_TEXT} accessibilityRole="header" style={{ color: '#ffffff', fontSize: indic ? 25 : 31, lineHeight: 37, letterSpacing: indic ? 0 : -0.8, marginTop: 18 }}>
+      <DisplayText {...COMPACT_TEXT} accessibilityRole="header" style={{ color: tc('#ffffff'), fontSize: indic ? 25 : 31, lineHeight: 37, letterSpacing: indic ? 0 : -0.8, marginTop: 18 }}>
         {reached ? t('hm.headEarned') : t('hm.headYours')}
       </DisplayText>
       <Text {...COMPACT_TEXT} style={{ color: MUTED, fontSize: 14, lineHeight: 20, marginTop: 6 }}>
@@ -496,7 +497,7 @@ export function OfferCard({ refreshKey }: { refreshKey?: string }) {
       <Cheque payee={user.name} date={entry ? shortDate(entry.endsOn, format.locale) : null} stamp={stamp} stampColor={reached ? STAMP_GREEN : STAMP_RED} />
 
       {error ? (
-        <Text {...COMPACT_TEXT} accessibilityRole="alert" className="mb-3 text-center text-sm font-semibold" style={{ color: '#ff7a7a' }}>
+        <Text {...COMPACT_TEXT} accessibilityRole="alert" className="mb-3 text-center text-sm font-semibold" style={{ color: tc('#ff7a7a') }}>
           {error}
         </Text>
       ) : null}
@@ -522,7 +523,7 @@ export function OfferCard({ refreshKey }: { refreshKey?: string }) {
               </Text>
             </Pressable>
           )}
-          <Text {...COMPACT_TEXT} className="text-center" style={{ color: 'rgba(255,255,255,0.45)', fontSize: 11.5, marginTop: 10 }}>
+          <Text {...COMPACT_TEXT} className="text-center" style={{ color: tc('rgba(255,255,255,0.45)'), fontSize: 11.5, marginTop: 10 }}>
             {others}
           </Text>
         </>
@@ -551,7 +552,7 @@ export function OfferCard({ refreshKey }: { refreshKey?: string }) {
                 {reached ? t('hm.stCompleted') : t('hm.toGo', { n: rules.goalDays - active, left: leftWords })}
               </Text>
             </View>
-            <View className="overflow-hidden" style={{ height: 8, borderRadius: 4, marginTop: 8, backgroundColor: 'rgba(255,255,255,0.1)' }}>
+            <View className="overflow-hidden" style={{ height: 8, borderRadius: 4, marginTop: 8, backgroundColor: tc('rgba(255,255,255,0.1)') }}>
               <View style={{ height: 8, borderRadius: 4, width: `${share * 100}%`, backgroundColor: GOLD }} />
             </View>
           </View>

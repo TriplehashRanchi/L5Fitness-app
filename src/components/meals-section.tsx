@@ -8,9 +8,10 @@ import { ConfirmSheet } from '@/components/confirm-sheet';
 import { formatTime, type FormatOptions } from '@/lib/datetime';
 import { type Meal } from '@/lib/fitness-api';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const MUTED = '#8fa396';
+const BRAND = tc('#3ddc68');
+const MUTED = tc('#8fa396');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 /** Today's meals, each with its photo, and a button to add one. */
@@ -53,7 +54,7 @@ export function MealsSection({
           accessibilityRole="button"
           accessibilityLabel={t('acc.addAMeal')}
           className="flex-row items-center gap-1.5 rounded-full bg-brand px-4 py-2 active:opacity-80">
-          <SymbolView name={{ ios: 'camera.fill', android: 'photo_camera', web: 'photo_camera' }} tintColor="#050a07" size={14} />
+          <SymbolView name={{ ios: 'camera.fill', android: 'photo_camera', web: 'photo_camera' }} tintColor={tc('#050a07')} size={14} />
           <Text {...COMPACT_TEXT} className="text-xs font-bold text-ink">
             {t('meal.title')}
           </Text>
@@ -67,7 +68,7 @@ export function MealsSection({
           <Pressable
             onPress={() => router.push('/add-meal')}
             accessibilityRole="button"
-            className="items-center rounded-2xl border border-white/10 bg-card px-6 py-8 active:opacity-80">
+            className="items-center rounded-2xl border border-white-a10 bg-card px-6 py-8 active:opacity-80">
             <SymbolView name={{ ios: 'fork.knife', android: 'restaurant', web: 'restaurant' }} tintColor={BRAND} size={26} />
             <Text className="mt-3 text-center text-base font-bold text-white">{t('acc.noMeals')}</Text>
             <Text className="mt-1 text-center text-sm text-muted">{t('acc.noMealsSub')}</Text>
@@ -100,7 +101,7 @@ export function MealsSection({
                   {formatTime(new Date(meal.eatenAt), format)}
                 </Text>
                 {meal.note ? (
-                  <Text {...COMPACT_TEXT} className="mt-0.5 text-xs text-white/80" numberOfLines={2}>
+                  <Text {...COMPACT_TEXT} className="mt-0.5 text-xs text-white-a80" numberOfLines={2}>
                     {meal.note}
                   </Text>
                 ) : null}

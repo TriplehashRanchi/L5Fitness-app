@@ -5,6 +5,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 
 import { ExerciseFigure } from '@/components/active-workout/exercise-figure';
 import type { Pose } from '@/components/active-workout/exercise-info';
+import { tc } from '@/lib/theme';
 
 /**
  * Two photos per move: where it starts and where it ends.
@@ -43,7 +44,7 @@ export function ExercisePhoto({ pose, width, radius = 14, animate = false }: { p
   const photos = PHOTOS[pose];
   if (!photos) {
     return (
-      <View accessible={false} className="items-center justify-center" style={{ width, height, borderRadius: radius, backgroundColor: 'rgba(61,220,104,0.07)' }}>
+      <View accessible={false} className="items-center justify-center" style={{ width, height, borderRadius: radius, backgroundColor: tc('rgba(61,220,104,0.07)') }}>
         <ExerciseFigure pose={pose} height={height * 0.9} animate={animate} />
       </View>
     );
@@ -54,7 +55,7 @@ export function ExercisePhoto({ pose, width, radius = 14, animate = false }: { p
       source={photos[moving ? (end ? 1 : 0) : 1]}
       contentFit="cover"
       transition={moving ? 250 : 0}
-      style={{ width, height, borderRadius: radius, backgroundColor: '#111' }}
+      style={{ width, height, borderRadius: radius, backgroundColor: tc('#111') }}
     />
   );
 }

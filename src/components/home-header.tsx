@@ -19,10 +19,11 @@ import { blobPath } from '@/lib/blob-path';
 import { addDays, formatWeekday, getWeekDays, greetingKey, isSameDay, type CalendarDay } from '@/lib/datetime';
 import type { Key } from '@/lib/i18n';
 import { useLanguage, useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
-const BRAND = '#3ddc68';
+const BRAND = tc('#3ddc68');
 
 /** "Kunal Kumar" -> "Kunal"; an email-like name keeps the part before the @. Empty when there is no name. */
 function firstName(name: string) {
@@ -75,8 +76,8 @@ function NotificationBell({ unread, onPress }: { unread: number; onPress: () => 
           height: 46,
           borderRadius: 23,
           borderWidth: 1,
-          borderColor: has ? 'rgba(61,220,104,0.55)' : 'rgba(255,255,255,0.1)',
-          backgroundColor: has ? 'rgba(61,220,104,0.16)' : '#0b1a11',
+          borderColor: has ? tc('rgba(61,220,104,0.55)') : tc('rgba(255,255,255,0.1)'),
+          backgroundColor: has ? tc('rgba(61,220,104,0.16)') : tc('#0b1a11'),
         }}>
         <Animated.View style={bellStyle}>
           <SymbolView
@@ -85,7 +86,7 @@ function NotificationBell({ unread, onPress }: { unread: number; onPress: () => 
                 ? { ios: 'bell.badge.fill', android: 'notifications_active', web: 'notifications_active' }
                 : { ios: 'bell', android: 'notifications_none', web: 'notifications_none' }
             }
-            tintColor={has ? BRAND : 'white'}
+            tintColor={has ? BRAND : tc('white')}
             size={20}
           />
         </Animated.View>
@@ -93,7 +94,7 @@ function NotificationBell({ unread, onPress }: { unread: number; onPress: () => 
       {has ? (
         <View
           className="absolute items-center justify-center"
-          style={{ right: -3, top: -3, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: BRAND, borderWidth: 2, borderColor: '#000000' }}>
+          style={{ right: -3, top: -3, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, backgroundColor: BRAND, borderWidth: 2, borderColor: tc('#000000') }}>
           <Text {...COMPACT_TEXT} className="font-black text-ink" style={{ fontSize: 10, lineHeight: 13 }}>
             {unread > 9 ? '9+' : unread}
           </Text>
@@ -148,7 +149,7 @@ export function WeekArrows({ onStep }: { onStep: (step: number) => void }) {
   return (
     <View style={{ width: R * 2 + D, height: R * 2 }}>
       <Svg width={R * 2 + D} height={R * 2} style={{ position: 'absolute' }} pointerEvents="none">
-        <Path d={blobPath(2, R, D, 10)} fill="#e9ebea" />
+        <Path d={blobPath(2, R, D, 10)} fill={tc('#e9ebea')} />
       </Svg>
       {lobes.map((b, i) => (
         <Pressable
@@ -158,7 +159,7 @@ export function WeekArrows({ onStep }: { onStep: (step: number) => void }) {
           accessibilityLabel={t(b.label)}
           style={{ position: 'absolute', left: i * D + (i === 0 ? 0 : 0), top: 0, width: R * 2, height: R * 2, alignItems: 'center', justifyContent: 'center' }}
           className="active:opacity-60">
-          <SymbolView name={b.icon} tintColor="#1c241f" size={22} weight="light" />
+          <SymbolView name={b.icon} tintColor={tc('#1c241f')} size={22} weight="light" />
         </Pressable>
       ))}
     </View>

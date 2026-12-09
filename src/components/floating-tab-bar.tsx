@@ -5,12 +5,13 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { blobPath } from '@/lib/blob-path';
 import { useT } from '@/providers/language-provider';
 import { useProfile } from '@/providers/profile-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const INK = '#050a07';
-const PILL_BG = '#ffffff';
-const BUTTON_BG = '#e9ebea';
-const ICON = '#1c241f';
+const BRAND = tc('#3ddc68');
+const INK = tc('#050a07');
+const PILL_BG = tc('#ffffff');
+const BUTTON_BG = tc('#e9ebea');
+const ICON = tc('#1c241f');
 
 const ICON_SIZE = 24;
 const STROKE = 1.7;

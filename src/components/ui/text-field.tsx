@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 type Props = TextInputProps & {
   label: string;
@@ -25,22 +26,22 @@ export function TextField({ label, icon, error, secure, ref, onFocus, onBlur, ..
   const [hidden, setHidden] = useState(true);
   const t = useT();
 
-  const border = error ? 'border-red-400' : focused ? 'border-[#3ddc68]' : 'border-[#78ffa0]/20';
+  const border = error ? 'border-red-400' : focused ? 'border-brand' : 'border-brand-light-a20';
 
   return (
     <View className="gap-2">
-      <Text maxFontSizeMultiplier={1.4} className="pl-1 text-sm font-semibold text-white/80">
+      <Text maxFontSizeMultiplier={1.4} className="pl-1 text-sm font-semibold text-white-a80">
         {label}
       </Text>
-      <View className={`h-14 flex-row items-center gap-3 rounded-xl border bg-[#0b1a11] px-5 ${border}`}>
-        <SymbolView name={icon} size={18} tintColor={focused ? '#3ddc68' : '#8fa396'} />
+      <View className={`h-14 flex-row items-center gap-3 rounded-xl border bg-card px-5 ${border}`}>
+        <SymbolView name={icon} size={18} tintColor={focused ? tc('#3ddc68') : tc('#8fa396')} />
         <TextInput
           ref={ref}
           {...input}
           secureTextEntry={secure ? hidden : input.secureTextEntry}
-          placeholderTextColor="#6f8577"
-          selectionColor="#3ddc68"
-          cursorColor="#3ddc68"
+          placeholderTextColor={tc('#6f8577')}
+          selectionColor={tc('#3ddc68')}
+          cursorColor={tc('#3ddc68')}
           maxFontSizeMultiplier={1.4}
           onFocus={(e) => {
             setFocused(true);
@@ -65,7 +66,7 @@ export function TextField({ label, icon, error, secure, ref, onFocus, onBlur, ..
                   : { ios: 'eye.slash', android: 'visibility_off', web: 'visibility_off' }
               }
               size={18}
-              tintColor="#8fa396"
+              tintColor={tc('#8fa396')}
             />
           </Pressable>
         ) : null}

@@ -22,14 +22,15 @@ import { playDrinkSound, playUndoSound } from '@/lib/sounds';
 import { formatWater, waterPercent } from '@/lib/water';
 import { useLanguage, useT } from '@/providers/language-provider';
 import { useProfile } from '@/providers/profile-provider';
+import { tc } from '@/lib/theme';
 
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.2 } as const;
-const WATER = '#38e1f5';
-const CAL = '#ffb347';
-const BURN = '#ff7a59';
+const WATER = tc('#38e1f5');
+const CAL = tc('#ffb347');
+const BURN = tc('#ff7a59');
 /** What a logged meal counts as when nobody has written its calories: an ordinary portion of each kind. */
 const TYPICAL_KCAL: Record<string, number> = { breakfast: 350, lunch: 600, snack: 200, dinner: 600 };
-const INK = '#050a07';
+const INK = tc('#050a07');
 
 /** Width of the water and calories columns either side of the body. */
 const SIDE = 94;
@@ -77,7 +78,7 @@ function Stat({
       style={{ alignItems: right ? 'flex-end' : 'flex-start' }}>
       <View className="flex-row items-center gap-1.5" style={{ flexDirection: right ? 'row-reverse' : 'row' }}>
         <SymbolView name={ICON[icon]} tintColor={color} size={13} />
-        <Text {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit className={`shrink text-[10px] font-bold uppercase text-white/60 ${english ? 'tracking-[1px]' : ''}`}>
+        <Text {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit className={`shrink text-[10px] font-bold uppercase text-white-a60 ${english ? 'tracking-[1px]' : ''}`}>
           {title}
         </Text>
       </View>
@@ -86,7 +87,7 @@ function Stat({
           {value}
         </DisplayText>
         {unit ? (
-          <DisplayText {...COMPACT_TEXT} style={{ fontSize: 12, lineHeight: 16 }} className="text-white/70">
+          <DisplayText {...COMPACT_TEXT} style={{ fontSize: 12, lineHeight: 16 }} className="text-white-a70">
             {unit}
           </DisplayText>
         ) : null}
@@ -109,17 +110,17 @@ function Figure({ label, value, color, strong }: { label: string; value: string;
       className="items-end justify-center rounded-xl border px-2.5"
       style={{
         height: 44,
-        borderColor: strong ? `${color}8c` : 'rgba(255,255,255,0.12)',
-        backgroundColor: strong ? `${color}1f` : 'rgba(255,255,255,0.04)',
+        borderColor: strong ? `${color}8c` : tc('rgba(255,255,255,0.12)'),
+        backgroundColor: strong ? `${color}1f` : tc('rgba(255,255,255,0.04)'),
       }}>
-      <Text {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit className={`text-[9px] font-bold uppercase text-white/55 ${english ? 'tracking-[1px]' : ''}`}>
+      <Text {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit className={`text-[9px] font-bold uppercase text-white-a55 ${english ? 'tracking-[1px]' : ''}`}>
         {label}
       </Text>
       <View className="flex-row items-baseline gap-1">
         <Text {...COMPACT_TEXT} numberOfLines={1} className="text-[13px] font-black" style={{ color, lineHeight: 16 }}>
           {value}
         </Text>
-        <Text {...COMPACT_TEXT} className="text-[9px] font-semibold text-white/50">
+        <Text {...COMPACT_TEXT} className="text-[9px] font-semibold text-white-a50">
           kcal
         </Text>
       </View>
@@ -145,11 +146,11 @@ function UndoPill({ enabled, onPress }: { enabled: boolean; onPress: () => void 
       style={{
         height: 30,
         borderStyle: 'dashed',
-        borderColor: enabled ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.12)',
-        backgroundColor: enabled ? 'rgba(255,255,255,0.08)' : 'transparent',
+        borderColor: enabled ? tc('rgba(255,255,255,0.45)') : tc('rgba(255,255,255,0.12)'),
+        backgroundColor: enabled ? tc('rgba(255,255,255,0.08)') : 'transparent',
         opacity: enabled ? 1 : 0.45,
       }}>
-      <SymbolView name={ICON.undo} tintColor="#ffffff" size={12} />
+      <SymbolView name={ICON.undo} tintColor={tc('#ffffff')} size={12} />
       <Text {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit className="shrink text-[11px] font-bold text-white">
         {t('act.undo')}
       </Text>
@@ -205,7 +206,7 @@ function AmountWheel({ value, onChange }: { value: number; onChange: (ml: number
           borderRadius: 12,
           borderWidth: 1,
           borderColor: WATER,
-          backgroundColor: 'rgba(56,225,245,0.14)',
+          backgroundColor: tc('rgba(56,225,245,0.14)'),
         }}
       />
       <ScrollView
@@ -231,7 +232,7 @@ function AmountWheel({ value, onChange }: { value: number; onChange: (ml: number
                 {...COMPACT_TEXT}
                 numberOfLines={1}
                 className="font-bold"
-                style={{ fontSize: on ? 14 : 12, color: on ? WATER : 'rgba(255,255,255,0.45)' }}>
+                style={{ fontSize: on ? 14 : 12, color: on ? WATER : tc('rgba(255,255,255,0.45)') }}>
                 {ml} ml
               </Text>
             </Pressable>
@@ -239,8 +240,8 @@ function AmountWheel({ value, onChange }: { value: number; onChange: (ml: number
         })}
       </ScrollView>
       {/* amounts fade out above and below the band */}
-      <LinearGradient pointerEvents="none" colors={['#000000', 'rgba(0,0,0,0)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: ROW * 0.7 }} />
-      <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0)', '#000000']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: ROW * 0.7 }} />
+      <LinearGradient pointerEvents="none" colors={[tc('#000000'), tc('rgba(0,0,0,0)')]} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: ROW * 0.7 }} />
+      <LinearGradient pointerEvents="none" colors={[tc('rgba(0,0,0,0)'), tc('#000000')]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: ROW * 0.7 }} />
     </View>
   );
 }
@@ -286,7 +287,7 @@ function AddButton({
         {busy ? <ActivityIndicator color={INK} size="small" /> : <SymbolView name={ICON[icon]} tintColor={INK} size={16} weight="bold" />}
       </View>
       <View className={english ? 'flex-1' : 'items-center self-stretch'}>
-        <Text {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit className={`text-[9px] font-bold uppercase text-white/55 ${english ? 'tracking-[1px]' : ''}`}>
+        <Text {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit className={`text-[9px] font-bold uppercase text-white-a55 ${english ? 'tracking-[1px]' : ''}`}>
           {t('meal.add')}
         </Text>
         <Text {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit className="text-[12px] font-black" style={{ color, lineHeight: english ? 15 : 18 }}>
@@ -376,7 +377,7 @@ export function BodyHero({
           label={t(bmiValue ? 'act.avatarBmiA11y' : 'act.avatarA11y', { percent: waterPct, bmi: bmiValue ?? '' })}
         />
         {bmiValue ? (
-          <Text {...COMPACT_TEXT} className="mt-1 text-[11px] font-semibold text-white/60">
+          <Text {...COMPACT_TEXT} className="mt-1 text-[11px] font-semibold text-white-a60">
             {t('act.bmiLine', { value: bmiValue, band: t(bmiCategory(bmiValue).key) })}
           </Text>
         ) : null}
@@ -440,7 +441,7 @@ export function BodyHero({
         }>
         <Figure label={t('act.meals')} value={fmt(eaten)} color={CAL} />
         <Figure label={t('act.steps')} value={fmt(fromSteps)} color={BURN} />
-        <Figure label={t('act.total')} value={fmt(totalKcal)} color="#ffffff" strong />
+        <Figure label={t('act.total')} value={fmt(totalKcal)} color={tc('#ffffff')} strong />
       </Column>
     </View>
   );

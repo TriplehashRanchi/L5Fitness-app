@@ -7,10 +7,11 @@ import { fmtKg } from '@/lib/body';
 import type { Key } from '@/lib/i18n';
 import type { WeightEntry } from '@/lib/wellness-api';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const INK = '#050a07';
-const MUTED = '#8fa396';
+const BRAND = tc('#3ddc68');
+const INK = tc('#050a07');
+const MUTED = tc('#8fa396');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const H = 150;
 const PAD_X = 10;
@@ -166,11 +167,11 @@ export function WeightChart({ history, targetKg, locale }: { history: WeightEntr
               ) : null}
               {/* Dots only while there is room between them. */}
               {entries.length <= 35
-                ? entries.map((e, i) => (i === at ? null : <Circle key={e.id} cx={x(i)} cy={y(e.weightKg)} r={3} fill="#000000" stroke={BRAND} strokeWidth={2} />))
+                ? entries.map((e, i) => (i === at ? null : <Circle key={e.id} cx={x(i)} cy={y(e.weightKg)} r={3} fill={tc('#000000')} stroke={BRAND} strokeWidth={2} />))
                 : null}
-              <Line x1={x(at)} x2={x(at)} y1={0} y2={H} stroke="#ffffff" strokeWidth={1} opacity={0.35} />
+              <Line x1={x(at)} x2={x(at)} y1={0} y2={H} stroke={tc('#ffffff')} strokeWidth={1} opacity={0.35} />
               <Circle cx={x(at)} cy={y(here.weightKg)} r={10} fill={BRAND} opacity={0.28} />
-              <Circle cx={x(at)} cy={y(here.weightKg)} r={5} fill="#ffffff" stroke={BRAND} strokeWidth={2} />
+              <Circle cx={x(at)} cy={y(here.weightKg)} r={5} fill={tc('#ffffff')} stroke={BRAND} strokeWidth={2} />
             </Svg>
             {targetKg != null ? (
               <Text {...COMPACT_TEXT} className="absolute text-muted" style={{ fontSize: 11, left: 0, top: Math.max(0, y(targetKg) - 16) }}>
@@ -216,8 +217,8 @@ export function WeightChart({ history, targetKg, locale }: { history: WeightEntr
                 accessibilityRole="tab"
                 accessibilityState={{ selected: on }}
                 className="flex-1 items-center justify-center active:opacity-70"
-                style={{ minHeight: 34, paddingHorizontal: 4, borderRadius: 17, borderWidth: 1, borderColor: on ? BRAND : 'rgba(255,255,255,0.18)', backgroundColor: on ? BRAND : 'rgba(255,255,255,0.05)' }}>
-                <Text {...COMPACT_TEXT} style={{ fontSize: 12, fontWeight: '800', color: on ? INK : '#ffffff' }} numberOfLines={1} adjustsFontSizeToFit>
+                style={{ minHeight: 34, paddingHorizontal: 4, borderRadius: 17, borderWidth: 1, borderColor: on ? BRAND : tc('rgba(255,255,255,0.18)'), backgroundColor: on ? BRAND : tc('rgba(255,255,255,0.05)') }}>
+                <Text {...COMPACT_TEXT} style={{ fontSize: 12, fontWeight: '800', color: on ? INK : tc('#ffffff') }} numberOfLines={1} adjustsFontSizeToFit>
                   {t(r.label)}
                 </Text>
               </Pressable>

@@ -1,4 +1,5 @@
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { tc } from '@/lib/theme';
 
 /**
  * The mark of L5 Coach, the AI assistant: a glossy green ball (lit from the top left, darker at the
@@ -22,23 +23,23 @@ export function CoachLogo({ size }: { size: number }) {
     <Svg width={size} height={size} viewBox="0 0 100 100" accessible={false}>
       <Defs>
         <RadialGradient id="coachBall" cx="34%" cy="26%" r="78%">
-          <Stop offset="0" stopColor="#c9ffd9" />
-          <Stop offset="0.32" stopColor="#4fe67a" />
-          <Stop offset="0.68" stopColor="#1fae4a" />
-          <Stop offset="1" stopColor="#0a5f26" />
+          <Stop offset="0" stopColor={tc('#c9ffd9')} />
+          <Stop offset="0.32" stopColor={tc('#4fe67a')} />
+          <Stop offset="0.68" stopColor={tc('#1fae4a')} />
+          <Stop offset="1" stopColor={tc('#0a5f26')} />
         </RadialGradient>
         <LinearGradient id="coachRim" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0.45" stopColor="#000000" stopOpacity={0} />
-          <Stop offset="1" stopColor="#000000" stopOpacity={0.38} />
+          <Stop offset="0.45" stopColor={tc('#000000')} stopOpacity={0} />
+          <Stop offset="1" stopColor={tc('#000000')} stopOpacity={0.38} />
         </LinearGradient>
         <LinearGradient id="coachGloss" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#ffffff" stopOpacity={0.75} />
-          <Stop offset="1" stopColor="#ffffff" stopOpacity={0} />
+          <Stop offset="0" stopColor={tc('#ffffff')} stopOpacity={0.75} />
+          <Stop offset="1" stopColor={tc('#ffffff')} stopOpacity={0} />
         </LinearGradient>
         <LinearGradient id="coachSteel" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#ffffff" />
-          <Stop offset="0.55" stopColor="#eaf7ee" />
-          <Stop offset="1" stopColor="#b5d8c1" />
+          <Stop offset="0" stopColor={tc('#ffffff')} />
+          <Stop offset="0.55" stopColor={tc('#eaf7ee')} />
+          <Stop offset="1" stopColor={tc('#b5d8c1')} />
         </LinearGradient>
       </Defs>
 
@@ -48,7 +49,7 @@ export function CoachLogo({ size }: { size: number }) {
 
       {/* the dumbbell, tilted, with its shadow falling on the ball */}
       <G rotation={-32} origin="49, 55">
-        <G translateY={4.5} fill="#053a17" opacity={0.5}>
+        <G translateY={4.5} fill={tc('#053a17')} opacity={0.5}>
           {dumbbell}
         </G>
         <G fill="url(#coachSteel)">{dumbbell}</G>
@@ -58,8 +59,8 @@ export function CoachLogo({ size }: { size: number }) {
       <Ellipse cx={40} cy={25} rx={25} ry={12} fill="url(#coachGloss)" rotation={-18} origin="40, 25" />
 
       {/* the AI spark, and a small one beside it */}
-      <Path d="M78 6 C79.6 15.5 84.5 20.4 94 22 C84.5 23.6 79.6 28.5 78 38 C76.4 28.5 71.5 23.6 62 22 C71.5 20.4 76.4 15.5 78 6 Z" fill="#ffffff" />
-      <Path d="M93 37 C93.6 40.6 95.4 42.4 99 43 C95.4 43.6 93.6 45.4 93 49 C92.4 45.4 90.6 43.6 87 43 C90.6 42.4 92.4 40.6 93 37 Z" fill="#ffffff" />
+      <Path d="M78 6 C79.6 15.5 84.5 20.4 94 22 C84.5 23.6 79.6 28.5 78 38 C76.4 28.5 71.5 23.6 62 22 C71.5 20.4 76.4 15.5 78 6 Z" fill={tc('#ffffff')} />
+      <Path d="M93 37 C93.6 40.6 95.4 42.4 99 43 C95.4 43.6 93.6 45.4 93 49 C92.4 45.4 90.6 43.6 87 43 C90.6 42.4 92.4 40.6 93 37 Z" fill={tc('#ffffff')} />
     </Svg>
   );
 }

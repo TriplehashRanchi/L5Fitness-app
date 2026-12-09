@@ -18,8 +18,9 @@ import { dayCounts } from '@/lib/day-plan';
 import { withDeviceSteps } from '@/lib/today-tasks';
 import { DAILY_STEP_GOAL } from '@/lib/steps/summary';
 import { useLanguage, useT } from '@/providers/language-provider';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
+const BRAND = tc('#3ddc68');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const BAR = 44;
 
@@ -35,7 +36,7 @@ function TodaySkeleton() {
   return (
     <Animated.View style={style} accessibilityLabel={t('hm.loadingPlan')} accessibilityRole="progressbar">
       {[220, 170, 280, 160, 250].map((h, i) => (
-        <View key={i} className="mx-5 mb-4 rounded-2xl" style={{ height: h * 0.5, backgroundColor: 'rgba(255,255,255,0.05)' }} />
+        <View key={i} className="mx-5 mb-4 rounded-2xl" style={{ height: h * 0.5, backgroundColor: tc('rgba(255,255,255,0.05)') }} />
       ))}
     </Animated.View>
   );
@@ -63,8 +64,8 @@ export default function TodayPlanScreen() {
   const dietitian = data?.coaching.dietitianName;
 
   return (
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
       <ScrollView
         className="flex-1"
         contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40, width: '100%', maxWidth: 840, alignSelf: 'center' }}
@@ -78,7 +79,7 @@ export default function TodayPlanScreen() {
             accessibilityLabel={t('common.back')}
             className="items-center justify-center rounded-full bg-card active:opacity-70"
             style={{ width: BAR, height: BAR }}>
-            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor="white" size={16} />
+            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={tc('white')} size={16} />
           </Pressable>
           <View className="flex-1">
             <DisplayText {...COMPACT_TEXT} accessibilityRole="header" className="text-[24px] tracking-tight text-white" numberOfLines={1} adjustsFontSizeToFit={indic} style={indic ? { lineHeight: 34 } : undefined}>
@@ -103,7 +104,7 @@ export default function TodayPlanScreen() {
         </View>
 
         {message ? (
-          <View accessibilityRole="alert" className="mx-5 mb-4 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3">
+          <View accessibilityRole="alert" className="mx-5 mb-4 rounded-2xl border border-accent-a40 bg-accent-a10 px-4 py-3">
             <Text {...COMPACT_TEXT} className="text-sm font-semibold text-white">
               {message}
             </Text>

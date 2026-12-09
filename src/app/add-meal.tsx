@@ -28,6 +28,7 @@ import { suggestFromPhoto, type PlateItem } from '@/lib/foods-api';
 import { useLanguage } from '@/providers/language-provider';
 import { ApiError, messageFrom, NetworkError } from '@/lib/http';
 import { checkPendingPhoto, markCameraDone, markCameraOpening, takeRecoveredPhoto } from '@/lib/pending-photo';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
 type ImagePickerModule = typeof import('expo-image-picker');
 
@@ -48,12 +49,12 @@ function loadPicker(): ImagePickerModule | null {
   return picker;
 }
 
-const BRAND = '#3ddc68';
+const BRAND = tc('#3ddc68');
 /** A neutral grey for buttons and the note box, where the green card colour used to be. */
-const SOFT = 'rgba(255,255,255,0.08)';
-const HAIRLINE = 'rgba(255,255,255,0.07)';
-const MUTED = '#8fa396';
-const INK = '#050a07';
+const SOFT = tc('rgba(255,255,255,0.08)');
+const HAIRLINE = tc('rgba(255,255,255,0.07)');
+const MUTED = tc('#8fa396');
+const INK = tc('#050a07');
 /** A small picture for each meal, so the four choices can be told apart at a glance. */
 const MEAL_ICON: Record<MealType, SymbolViewProps['name']> = {
   breakfast: { ios: 'sunrise.fill', android: 'wb_twilight', web: 'wb_twilight' },
@@ -243,14 +244,14 @@ export default function AddMealScreen() {
         accessibilityLabel={t(camera ? 'acc.takeA11y' : 'acc.chooseA11y')}
         className="flex-1 items-center justify-center active:opacity-80"
         style={{ minHeight: 112, paddingHorizontal: 8, paddingVertical: 10, borderRadius: 26, gap: 10, backgroundColor: primary ? BRAND : SOFT }}>
-        <View className="items-center justify-center" style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: primary ? 'rgba(5,10,7,0.12)' : 'rgba(255,255,255,0.08)' }}>
+        <View className="items-center justify-center" style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: primary ? tc('rgba(5,10,7,0.12)') : tc('rgba(255,255,255,0.08)') }}>
           <SymbolView
             name={camera ? { ios: 'camera.fill', android: 'photo_camera', web: 'photo_camera' } : { ios: 'photo.on.rectangle', android: 'photo_library', web: 'photo_library' }}
-            tintColor={primary ? INK : '#ffffff'}
+            tintColor={primary ? INK : tc('#ffffff')}
             size={20}
           />
         </View>
-        <Text maxFontSizeMultiplier={1.3} className="text-center text-sm font-bold" style={{ color: primary ? INK : '#ffffff' }}>
+        <Text maxFontSizeMultiplier={1.3} className="text-center text-sm font-bold" style={{ color: primary ? INK : tc('#ffffff') }}>
           {camera ? t('meal.takePhoto') : t('meal.choosePhoto')}
         </Text>
       </Pressable>
@@ -261,8 +262,8 @@ export default function AddMealScreen() {
 
   return (
     // A plain black page like Steps and Today's plan: no green haze, no green cards.
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
       <KeyboardAvoidingView className="flex-1" behavior="padding">
         <KeyboardScroll avoid={false}
           keyboardShouldPersistTaps="handled"
@@ -281,7 +282,7 @@ export default function AddMealScreen() {
               accessibilityLabel={t('common.close')}
               className="h-11 w-11 items-center justify-center rounded-full active:opacity-70"
               style={{ backgroundColor: SOFT }}>
-              <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} tintColor="white" size={16} />
+              <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} tintColor={tc('white')} size={16} />
             </Pressable>
           </View>
 
@@ -307,8 +308,8 @@ export default function AddMealScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={t('acc.changePhoto')}
                     className="flex-row items-center rounded-full active:opacity-70"
-                    style={{ gap: 6, minHeight: 40, paddingHorizontal: 14, backgroundColor: 'rgba(0,0,0,0.72)' }}>
-                    <SymbolView name={{ ios: 'arrow.triangle.2.circlepath', android: 'autorenew', web: 'autorenew' }} tintColor="white" size={14} />
+                    style={{ gap: 6, minHeight: 40, paddingHorizontal: 14, backgroundColor: tc('rgba(0,0,0,0.72)') }}>
+                    <SymbolView name={{ ios: 'arrow.triangle.2.circlepath', android: 'autorenew', web: 'autorenew' }} tintColor={tc('white')} size={14} />
                     <Text maxFontSizeMultiplier={1.3} className="text-[13px] font-bold text-white">
                       {t('acc.change')}
                     </Text>
@@ -343,7 +344,7 @@ export default function AddMealScreen() {
                   accessibilityLabel={t(`meal.${type}`)}
                   accessibilityState={{ selected }}
                   className="flex-1 items-center justify-center active:opacity-80"
-                  style={{ minHeight: 72, paddingHorizontal: 2, paddingVertical: 8, borderRadius: 20, gap: 6, backgroundColor: selected ? '#ffffff' : SOFT }}>
+                  style={{ minHeight: 72, paddingHorizontal: 2, paddingVertical: 8, borderRadius: 20, gap: 6, backgroundColor: selected ? tc('#ffffff') : SOFT }}>
                   <SymbolView name={MEAL_ICON[type]} tintColor={selected ? INK : MUTED} size={18} />
                   <Text maxFontSizeMultiplier={1.2} numberOfLines={english ? 1 : 2} adjustsFontSizeToFit className="text-center text-[12px] font-bold" style={{ color: selected ? INK : MUTED }}>
                     {t(`meal.${type}`)}
@@ -366,7 +367,7 @@ export default function AddMealScreen() {
                 accessibilityRole="button"
                 className="mt-4 flex-row items-center justify-center rounded-full active:opacity-80"
                 style={{ gap: 8, minHeight: 46, backgroundColor: SOFT }}>
-                {suggesting ? <ActivityIndicator color="white" size="small" /> : <SymbolView name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }} tintColor="white" size={15} />}
+                {suggesting ? <ActivityIndicator color={tc('white')} size="small" /> : <SymbolView name={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }} tintColor={tc('white')} size={15} />}
                 <Text maxFontSizeMultiplier={1.3} className="text-sm font-bold text-white">
                   {suggesting ? t('meal.suggesting') : t('meal.suggest')}
                 </Text>
@@ -389,7 +390,7 @@ export default function AddMealScreen() {
               value={note}
               onChangeText={setNote}
               placeholder={t('meal.notePlaceholder')}
-              placeholderTextColor="#6f8577"
+              placeholderTextColor={tc('#6f8577')}
               selectionColor={BRAND}
               cursorColor={BRAND}
               maxLength={200}
@@ -403,7 +404,7 @@ export default function AddMealScreen() {
           </View>
 
           {error ? (
-            <View accessibilityRole="alert" className="mx-5 mt-4 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3">
+            <View accessibilityRole="alert" className="mx-5 mt-4 rounded-2xl border border-accent-a40 bg-accent-a10 px-4 py-3">
               <Text className="text-sm text-white">{error}</Text>
               {needsSettings ? (
                 <Pressable onPress={() => Linking.openSettings()} hitSlop={8} accessibilityRole="button">

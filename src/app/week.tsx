@@ -14,10 +14,11 @@ import { splitHighlight, type Translate } from '@/lib/i18n';
 import { getWeek, tickAction, type WeekAction, type WeekCard } from '@/lib/progress-api';
 import { goBack } from '@/lib/navigation';
 import { useLanguage, useT } from '@/providers/language-provider';
+import { tc, STATUS_BAR } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
-const MUTED = '#8fa396';
-const HAIRLINE = 'rgba(255,255,255,0.07)';
+const BRAND = tc('#3ddc68');
+const MUTED = tc('#8fa396');
+const HAIRLINE = tc('rgba(255,255,255,0.07)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 const DAY_MS = 86_400_000;
 
@@ -85,13 +86,13 @@ function ActionRow({ action, canTick, onTick, busy }: { action: WeekAction; canT
             accessibilityLabel={t('care.weekTickA11y', { title: action.title })}
             className="items-center justify-center rounded-full active:opacity-80"
             style={{ minHeight: 40, maxWidth: '50%', paddingHorizontal: 16, paddingVertical: 6, backgroundColor: BRAND }}>
-            {busy ? <ActivityIndicator color="#050a07" size="small" /> : <Text {...COMPACT_TEXT} className="font-black" style={{ color: '#050a07', fontSize: 14, textAlign: 'center' }}>{t('care.weekDoneToday')}</Text>}
+            {busy ? <ActivityIndicator color={tc('#050a07')} size="small" /> : <Text {...COMPACT_TEXT} className="font-black" style={{ color: tc('#050a07'), fontSize: 14, textAlign: 'center' }}>{t('care.weekDoneToday')}</Text>}
           </Pressable>
         ) : null}
       </View>
       <View className="flex-row" style={{ gap: 6, marginTop: 10 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {Array.from({ length: action.targetCount }, (_, i) => (
-          <View key={i} style={{ flex: 1, maxWidth: 44, height: 6, borderRadius: 3, backgroundColor: i < done ? BRAND : 'rgba(255,255,255,0.12)' }} />
+          <View key={i} style={{ flex: 1, maxWidth: 44, height: 6, borderRadius: 3, backgroundColor: i < done ? BRAND : tc('rgba(255,255,255,0.12)') }} />
         ))}
       </View>
     </View>
@@ -126,11 +127,11 @@ function TrendBars({ trend, locale }: { trend: WeekCard['weight']['trend']; loca
               className="flex-1 items-center justify-end"
               style={{ height: '100%' }}>
               {x.avg == null ? (
-                <View style={{ width: '100%', height: 4, borderRadius: 2, backgroundColor: on ? '#ffffff' : 'rgba(255,255,255,0.1)' }} />
+                <View style={{ width: '100%', height: 4, borderRadius: 2, backgroundColor: on ? tc('#ffffff') : tc('rgba(255,255,255,0.1)') }} />
               ) : (
-                <View style={{ width: '100%', height: 14 + ((x.avg - lo) / Math.max(0.1, hi - lo)) * 60, borderRadius: 6, backgroundColor: on ? BRAND : 'rgba(61,220,104,0.35)' }} />
+                <View style={{ width: '100%', height: 14 + ((x.avg - lo) / Math.max(0.1, hi - lo)) * 60, borderRadius: 6, backgroundColor: on ? BRAND : tc('rgba(61,220,104,0.35)') }} />
               )}
-              <Text {...COMPACT_TEXT} style={{ fontSize: 10, marginTop: 4, color: on ? '#ffffff' : MUTED, fontWeight: on ? '800' : '400' }}>
+              <Text {...COMPACT_TEXT} style={{ fontSize: 10, marginTop: 4, color: on ? tc('#ffffff') : MUTED, fontWeight: on ? '800' : '400' }}>
                 {short(x.weekStart, locale)}
               </Text>
             </Pressable>
@@ -190,23 +191,23 @@ export default function WeekScreen() {
   const percent = card && card.agreed.total ? Math.round((card.agreed.completed / card.agreed.total) * 100) : null;
 
   return (
-    <View className="flex-1" style={{ backgroundColor: '#000000' }}>
-      <StatusBar style="light" />
+    <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
+      <StatusBar style={STATUS_BAR} />
       <ScrollView
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} tintColor={BRAND} colors={[BRAND]} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
         contentContainerStyle={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 40, width: '100%', maxWidth: 840, alignSelf: 'center' }}>
         <View className="flex-row items-center gap-3 px-5 pb-2">
-          <Pressable onPress={() => goBack(router)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-11 w-11 items-center justify-center rounded-full border border-white/10 active:opacity-70">
-            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor="white" size={16} />
+          <Pressable onPress={() => goBack(router)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.back')} className="h-11 w-11 items-center justify-center rounded-full border border-white-a10 active:opacity-70">
+            <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={tc('white')} size={16} />
           </Pressable>
           <DisplayText className="flex-1 text-[30px] font-bold tracking-tight text-white">{t('care.weekTitle')}</DisplayText>
         </View>
 
         {/* Which week: arrows go back through past weeks and forward to this one. */}
         <View className="flex-row items-center justify-between px-5" style={{ paddingVertical: 10 }}>
-          <Pressable onPress={() => setWeekStart((s) => shift(s, -7))} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('care.weekEarlier')} className="h-10 w-10 items-center justify-center rounded-full bg-white/10 active:opacity-70">
-            <SymbolView name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }} tintColor="white" size={14} />
+          <Pressable onPress={() => setWeekStart((s) => shift(s, -7))} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('care.weekEarlier')} className="h-10 w-10 items-center justify-center rounded-full bg-white-a10 active:opacity-70">
+            <SymbolView name={{ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' }} tintColor={tc('white')} size={14} />
           </Pressable>
           <Text {...COMPACT_TEXT} className="flex-1 px-2 text-center font-bold text-white" style={{ fontSize: 16 }}>
             {t(weekStart === thisWeek ? 'care.weekRangeCurrent' : 'care.weekRange', { from: short(weekStart, format.locale), to: short(shift(weekStart, 6), format.locale) })}
@@ -217,14 +218,14 @@ export default function WeekScreen() {
             hitSlop={10}
             accessibilityRole="button"
             accessibilityLabel={t('care.weekLater')}
-            className="h-10 w-10 items-center justify-center rounded-full bg-white/10 active:opacity-70"
+            className="h-10 w-10 items-center justify-center rounded-full bg-white-a10 active:opacity-70"
             style={{ opacity: weekStart >= thisWeek ? 0.3 : 1 }}>
-            <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor="white" size={14} />
+            <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor={tc('white')} size={14} />
           </Pressable>
         </View>
 
         {error ? (
-          <View accessibilityRole="alert" className="mx-5 mb-3 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-3">
+          <View accessibilityRole="alert" className="mx-5 mb-3 rounded-2xl border border-accent-a40 bg-accent-a10 px-4 py-3">
             <Text className="text-sm text-white">{error}</Text>
           </View>
         ) : null}
@@ -245,7 +246,7 @@ export default function WeekScreen() {
                   <Text {...COMPACT_TEXT} className="text-center text-muted" style={{ fontSize: 14, marginTop: 2 }}>
                     {card.isCurrent && card.daysLeft > 0 ? t(card.daysLeft === 1 ? 'care.weekAgreedDayLeft' : 'care.weekAgreedDaysLeft', { n: card.daysLeft }) : t('care.weekAgreedDone')}
                   </Text>
-                  <View className="overflow-hidden rounded-full bg-white/10" style={{ height: 8, width: '100%', marginTop: 16 }}>
+                  <View className="overflow-hidden rounded-full bg-white-a10" style={{ height: 8, width: '100%', marginTop: 16 }}>
                     <View className="rounded-full bg-brand" style={{ height: 8, width: `${percent}%` }} />
                   </View>
                 </>

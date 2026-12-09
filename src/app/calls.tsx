@@ -8,9 +8,10 @@ import { useDeviceClock } from '@/hooks/use-device-clock';
 import { messageFrom } from '@/lib/http';
 import { bookCall, cancelCall, getCalls, getLive, rsvpLive, unrsvpLive, type CallSlot, type Calls, type LiveSession } from '@/lib/together-api';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
-const HAIRLINE = 'rgba(255,255,255,0.07)';
+const HAIRLINE = tc('rgba(255,255,255,0.07)');
 const MINUTE = 60_000;
 
 /** Calls with your dietitian, and live group sessions. */

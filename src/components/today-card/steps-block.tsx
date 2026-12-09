@@ -4,6 +4,7 @@ import { TextInput, View } from 'react-native';
 import { Bar, ErrorLine, PillButton, Section, TextLink } from '@/components/today-card/ui';
 import type { StepsStatus } from '@/lib/steps/types';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
 const WALK = { ios: 'figure.walk', android: 'directions_walk', web: 'directions_walk' } as const;
 
@@ -66,12 +67,12 @@ export function StepsBlock({
               autoFocus
               editable={!saving}
               placeholder={t('hm.stepsToday')}
-              placeholderTextColor="#8fa396"
+              placeholderTextColor={tc('#8fa396')}
               onSubmitEditing={save}
               returnKeyType="done"
               maxFontSizeMultiplier={1.3}
               accessibilityLabel={t('hm.stepsToday')}
-              className="min-h-11 flex-1 rounded-full border border-white/10 bg-card-2 px-4 text-base text-white"
+              className="min-h-11 flex-1 rounded-full border border-white-a10 bg-card-2 px-4 text-base text-white"
             />
             <PillButton primary label={t('common.save')} accessibilityLabel={t('hm.saveSteps')} busy={saving} onPress={save} />
             <PillButton

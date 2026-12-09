@@ -10,8 +10,9 @@ import { messageFrom } from '@/lib/http';
 import { splitHighlight } from '@/lib/i18n';
 import { badgeWords, getMilestones, type Badge, type Milestones } from '@/lib/together-api';
 import { useT } from '@/providers/language-provider';
+import { tc } from '@/lib/theme';
 
-const BRAND = '#3ddc68';
+const BRAND = tc('#3ddc68');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 // One symbol for each kind of badge (the server names them in SF Symbol words; Android and web get a close match).
@@ -39,8 +40,8 @@ function BadgeTile({ b, fresh }: { b: Badge; fresh: boolean }) {
       accessibilityLabel={`${words.title}. ${state} ${words.how}`}
       className="flex-row items-center"
       style={{ gap: 14, paddingVertical: 12, opacity: earned ? 1 : 0.6 }}>
-      <View className="items-center justify-center rounded-full" style={{ width: 52, height: 52, backgroundColor: earned ? 'rgba(61,220,104,0.18)' : 'rgba(255,255,255,0.08)' }}>
-        <SymbolView name={ICON[b.icon] ?? ICON.sparkles} tintColor={earned ? BRAND : '#8fa396'} size={24} />
+      <View className="items-center justify-center rounded-full" style={{ width: 52, height: 52, backgroundColor: earned ? tc('rgba(61,220,104,0.18)') : tc('rgba(255,255,255,0.08)') }}>
+        <SymbolView name={ICON[b.icon] ?? ICON.sparkles} tintColor={earned ? BRAND : tc('#8fa396')} size={24} />
       </View>
       <View className="flex-1">
         <View className="flex-row items-center" style={{ gap: 8 }}>
@@ -49,7 +50,7 @@ function BadgeTile({ b, fresh }: { b: Badge; fresh: boolean }) {
           </Text>
           {fresh ? (
             <View className="rounded-full px-2 py-0.5" style={{ backgroundColor: BRAND }}>
-              <Text {...COMPACT_TEXT} className="font-black" style={{ color: '#050a07', fontSize: 11 }}>
+              <Text {...COMPACT_TEXT} className="font-black" style={{ color: tc('#050a07'), fontSize: 11 }}>
                 {t('care.milestonesNew')}
               </Text>
             </View>
@@ -59,7 +60,7 @@ function BadgeTile({ b, fresh }: { b: Badge; fresh: boolean }) {
           {words.how}
         </Text>
         {!earned && b.have != null && b.goal ? (
-          <View className="overflow-hidden rounded-full bg-white/10" style={{ height: 5, marginTop: 8 }}>
+          <View className="overflow-hidden rounded-full bg-white-a10" style={{ height: 5, marginTop: 8 }}>
             <View className="rounded-full bg-brand" style={{ height: 5, width: `${Math.round((b.have / b.goal) * 100)}%` }} />
           </View>
         ) : null}
