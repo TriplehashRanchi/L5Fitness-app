@@ -95,6 +95,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       const screen = data?.screen;
       // A message from their dietitian opens that chat straight away (the Chat tab is now a list of chats).
       if (screen === 'diet' && data?.kind === 'message' && roleRef.current === 'member') router.navigate('/chat/dietitian');
+      else if (data?.kind === 'leaderboard' && roleRef.current === 'member') router.navigate('/leaderboard' as Href);
       else if (screen && screen !== 'inbox' && screen in ROUTES) router.navigate(ROUTES[screen]);
       else openInbox();
       N.clearLastNotificationResponseAsync().catch(() => {});

@@ -43,6 +43,7 @@ const LOOK: Record<Kind, { colour: string; icon: Sym }> = {
   session: { colour: tc('#38bdf8'), icon: { ios: "video.fill", android: "videocam", web: "videocam" } },
   checkin: { colour: tc('#c084fc'), icon: { ios: "heart.text.square.fill", android: "favorite", web: "favorite" } },
   care: { colour: tc('#fbbf24'), icon: { ios: "person.fill", android: "person", web: "person" } },
+  leaderboard: { colour: BRAND, icon: { ios: "trophy.fill", android: "emoji_events", web: "emoji_events" } },
   general: { colour: MUTED, icon: { ios: "bell.fill", android: "notifications", web: "notifications" } },
 };
 /** The filter chips, in this order, each shown only when something of that kind is in the list. */
@@ -53,6 +54,7 @@ const CHIP_KINDS: { kind: Kind; label: Key }[] = [
   { kind: "session", label: "care.notifKindSession" },
   { kind: "checkin", label: "care.notifKindCheckin" },
   { kind: "care", label: "care.notifKindCare" },
+  { kind: "leaderboard", label: "lb.notifKind" },
 ];
 
 /** A server from before `kind` leaves it out: a chat message is still known by its screen. */
@@ -305,6 +307,7 @@ function Inbox({ onClose }: { onClose: () => void }) {
       if (kind === "plan") return { label: t("care.notifSeePlan"), href: "/month" as Href };
       if (kind === "session") return { label: t("care.notifSeeCalls"), href: "/calls" as Href };
       if (kind === "checkin") return { label: t("care.notifDoCheckIn"), href: "/check-in" as Href };
+      if (kind === "leaderboard") return { label: t("lb.notifOpen"), href: "/leaderboard" as Href };
     }
     const href = GO[n.screen];
     return href ? { label: t("care.notifOpen"), href } : null;

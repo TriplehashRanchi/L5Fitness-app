@@ -16,6 +16,7 @@ import { BodyHero } from '@/components/body-hero';
 import { HomeHeader } from '@/components/home-header';
 import { planCopy } from '@/lib/plan-copy';
 import { GoalsTile, StepsTile } from '@/components/home-summary-card';
+import { LeaderboardCard } from '@/components/leaderboard-card';
 import { OfferCard } from '@/components/offer-card';
 import { OutboxBanner } from '@/components/outbox-banner';
 import { PauseBanner } from '@/components/pause-banner';
@@ -425,6 +426,9 @@ export default function HomeScreen() {
 
         {/* The challenge offer closes the page. It is for members: it sends them to their dietitian. */}
         {role === 'member' ? <OfferCard refreshKey={busy ? 'saving' : `${data?.water.totalMl}:${data?.diet?.done}`} /> : null}
+
+        {/* The way into the weekly Leaderboard closes Home, after the challenge card: its name and this week.s top three. */}
+        {role === 'member' ? <LeaderboardCard refreshKey={`${data?.water.totalMl}:${data?.diet?.done}`} /> : null}
 
       </ScrollView>
 
