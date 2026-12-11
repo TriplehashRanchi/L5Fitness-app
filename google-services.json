@@ -14,11 +14,35 @@
       },
       "oauth_client": [
         {
+          "client_id": "189281864438-63epltfe003ov9cv908vqskvbmhpn8ai.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.level5fitness.app",
+            "certificate_hash": "6d0ebfdcc73ee0568304a08012e16d4fd5c78cfb"
+          }
+        },
+        {
+          "client_id": "189281864438-hvojfto9218j0ocif7vqpitjesr9d5t7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.level5fitness.app",
+            "certificate_hash": "c4f1a95ccd762d2600dd1b6b04a1f30d2bc6c267"
+          }
+        },
+        {
           "client_id": "189281864438-j447mkhnssnbohrlbod02q61g10d34cu.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.level5fitness.app",
             "certificate_hash": "05a023c5f2aa4591b7ed505e77066049888b6a20"
+          }
+        },
+        {
+          "client_id": "189281864438-sud8nfqunhs7k496ip969u9gu1g0fhtl.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.level5fitness.app",
+            "certificate_hash": "e6f6d0a7acf50732d7b9937aa2deeb2a593126ee"
           }
         },
         {

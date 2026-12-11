@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: MARK_SIZE,
     height: MARK_SIZE,
-    borderRadius: MARK_SIZE * 0.22, // the logo is a rounded square
+    borderRadius: MARK_SIZE / 2, // circles pulse out from the bare L5 mark
     borderWidth: 2,
     borderColor: LIME,
   },
