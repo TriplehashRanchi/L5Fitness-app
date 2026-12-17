@@ -20,6 +20,8 @@ export type ChatMessage = {
   name?: string | null;
   /** In a community group: what kind of person wrote it. */
   from?: 'member' | 'dietitian' | 'admin';
+  /** In a community group: a short one-way code of a member who wrote it, so a blocked member can be hidden (never their id). */
+  senderKey?: string | null;
 };
 
 /**
@@ -27,7 +29,7 @@ export type ChatMessage = {
  * `threadId` names the conversation for the live connection; `seenAt` is when the other side last read
  * one of my messages; `hasMore` says older messages exist (not given when asking for "after").
  */
-export type ChatPage = { threadId: string | null; messages: ChatMessage[]; seenAt: string | null; hasMore?: boolean };
+export type ChatPage = { threadId: string | null; messages: ChatMessage[]; seenAt: string | null; hasMore?: boolean; /** Members this person blocked (their senderKey): a member's group chat sends it. */ blocked?: string[] };
 export type MyChat = ChatPage & { coaching: CoachingStatus; dietitian: { name: string; image: string | null } | null };
 
 /** Which part to load: the newest page (nothing), what came after a time, or the page before a time. */
@@ -79,6 +81,14 @@ const myGroupPath = (gid: string) => `/me/community-groups/${encodeURIComponent(
 export const getMyGroupChat = (gid: string, w?: ChatWindow) => api<GroupPage>(`${myGroupPath(gid)}${part(w)}`);
 export const sendMyGroupMessage = (gid: string, body: string, clientId: string) => post(myGroupPath(gid), body, clientId);
 export const deleteMyGroupMessage = (id: string) => api<void>(`/me/community/chat/${encodeURIComponent(id)}`, { method: 'DELETE' });
+
+/** Report and block in a community chat (App Store rule for user-written content). */
+export type ReportReason = 'abuse' | 'spam' | 'sexual' | 'unsafe' | 'other';
+export const reportMessage = (id: string, reason: ReportReason) => api<{ ok: true }>(`/me/community/chat/${encodeURIComponent(id)}/report`, { method: 'POST', body: { reason } });
+export const blockWriter = (id: string) => api<{ blocked: { key: string; name: string | null } }>(`/me/community/chat/${encodeURIComponent(id)}/block`, { method: 'POST' });
+export type BlockedPerson = { id: string; name: string | null; key: string; createdAt: string };
+export const getMyBlocks = () => api<{ blocks: BlockedPerson[] }>('/me/community/blocks');
+export const unblockPerson = (id: string) => api<void>(`/me/community/blocks/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 const staffPath = (id: string) => `/dietitian/community/${encodeURIComponent(id)}`;
 const staffGroupChatPath = (gid: string) => `/dietitian/community/groups/${encodeURIComponent(gid)}/chat`;

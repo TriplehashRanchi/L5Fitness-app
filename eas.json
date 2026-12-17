@@ -15,6 +15,11 @@
     },
     "production": {
       "autoIncrement": true
+    },
+    "ios-test": {
+      "extends": "production",
+      "distribution": "internal",
+      "environment": "production"
     }
   }
 }

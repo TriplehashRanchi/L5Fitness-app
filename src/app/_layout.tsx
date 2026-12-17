@@ -122,6 +122,7 @@ function RootNavigator() {
             <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} /* i18n-ignore: a route name */ />
             <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
             <Stack.Screen name="theme" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="blocked" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
             <Stack.Screen name="today-plan" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
             <Stack.Screen name="steps" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
             <Stack.Screen name="explore" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />

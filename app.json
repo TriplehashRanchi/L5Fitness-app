@@ -8,7 +8,11 @@
     "scheme": "l5fitnessapp",
     "userInterfaceStyle": "dark",
     "ios": {
-      "infoPlist": {},
+      "bundleIdentifier": "com.level5fitness.app",
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      },
       "usesAppleSignIn": true
     },
     "android": {

@@ -465,6 +465,16 @@ export default function SettingsScreen() {
           />
         </Section>
 
+        {/* Community safety: members this person blocked in community chats. */}
+        <Section title={t('ch.safety')}>
+          <Row
+            icon={{ ios: 'person.slash', android: 'block', web: 'block' }}
+            title={t('ch.blocked')}
+            onPress={() => router.push('/blocked')}
+            last
+          />
+        </Section>
+
         <Section title={t('acc.dailyGoals')}>
           {settings ? (
             <>

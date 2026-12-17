@@ -11,15 +11,18 @@ import { DisplayText } from '@/components/display-text';
 import { useDeviceClock } from '@/hooks/use-device-clock';
 import {
   deleteGroupMessage,
+  blockWriter,
   deleteMyGroupMessage,
   getGroupChat,
   getMyGroupChat,
+  reportMessage,
   sendGroupMessage,
   sendMyGroupMessage,
   type CannotWrite,
   type ChatMessage,
   type ChatWindow,
   type GroupInfo,
+  type ReportReason,
 } from '@/lib/chat-api';
 import { dayLabel, formatTime, getZonedParts, toDayKey } from '@/lib/datetime';
 import { ApiError } from '@/lib/http';
@@ -73,6 +76,8 @@ export default function CommunityChatScreen() {
   const send = useCallback((body: string, clientId: string) => (staff ? sendGroupMessage(id, body, clientId) : sendMyGroupMessage(id, body, clientId)), [staff, id]);
   const canDelete = useCallback((m: ChatMessage) => staff || m.mine, [staff]);
   const onDelete = useCallback((m: ChatMessage) => (staff ? deleteGroupMessage(m.id) : deleteMyGroupMessage(m.id)), [staff]);
+  const onReport = useCallback((m: ChatMessage, reason: ReportReason) => reportMessage(m.id, reason).then(() => undefined), []);
+  const onBlock = useCallback((m: ChatMessage) => blockWriter(m.id).then(() => undefined), []);
   /** To the community this group is in: its page for a member, managing it for staff. */
   const openAbout = () => {
     if (!group) return;
@@ -134,6 +139,8 @@ export default function CommunityChatScreen() {
           send={send}
           canDelete={canDelete}
           onDelete={onDelete}
+          onReport={staff ? undefined : onReport}
+          onBlock={staff ? undefined : onBlock}
           readOnlyNote={readOnlyNote}
           bottomInset={insets.bottom}
           emptyTitle={t('ch.groupEmpty')}

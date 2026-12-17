@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>189281864438-d6hgqf97i12hj55h5llkp39m50kq1d61.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.189281864438-d6hgqf97i12hj55h5llkp39m50kq1d61</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>189281864438-63epltfe003ov9cv908vqskvbmhpn8ai.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyBYrQ3V7GUZdNpSOK22Ss7GlVK2-uYbJDk</string>
+	<key>GCM_SENDER_ID</key>
+	<string>189281864438</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.level5fitness.app</string>
+	<key>PROJECT_ID</key>
+	<string>level5fitness</string>
+	<key>STORAGE_BUCKET</key>
+	<string>level5fitness.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:189281864438:ios:9938b5d7a090fbb24efad7</string>
+</dict>
+</plist>

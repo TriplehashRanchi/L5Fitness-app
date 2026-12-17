@@ -5,10 +5,11 @@ import { ActivityIndicator, AppState, FlatList, Keyboard, KeyboardAvoidingView, 
 
 import { Avatar } from '@/components/avatar';
 import { ConfirmSheet } from '@/components/confirm-sheet';
+import { ReportSheet } from '@/components/chat/report-sheet';
 import { EmergencySheet } from '@/components/emergency-sheet';
 import { useDeviceClock } from '@/hooks/use-device-clock';
 import { useForegroundReload } from '@/hooks/use-foreground-reload';
-import { newMessageId, type ChatMessage, type LoadChat, type SendChat } from '@/lib/chat-api';
+import { newMessageId, type ChatMessage, type LoadChat, type ReportReason, type SendChat } from '@/lib/chat-api';
 import { urgencyOf, type Urgency } from '@/lib/emergency';
 import { dayLabel, formatTime, getZonedParts, toDayKey } from '@/lib/datetime';
 import { ApiError, messageFrom } from '@/lib/http';
@@ -93,6 +94,8 @@ export function ChatThread({
   note,
   canDelete,
   onDelete,
+  onReport,
+  onBlock,
   readOnlyNote,
   readOnlyAction,
 }: {
@@ -116,6 +119,9 @@ export function ChatThread({
   /** Which messages the person holding the phone may remove (by holding them). */
   canDelete?: (m: ChatMessage) => boolean;
   onDelete?: (m: ChatMessage) => Promise<void>;
+  /** A member can report someone else's message, or block who wrote it (holding the message). Given only in a community group. */
+  onReport?: (m: ChatMessage, reason: ReportReason) => Promise<void>;
+  onBlock?: (m: ChatMessage) => Promise<void>;
   /** Writing is not possible here (announcements only, muted, no chat): this note takes the place of the box. */
   readOnlyNote?: string | null;
   /** A button under that note (for example: open the community's page). */
@@ -143,6 +149,10 @@ export function ChatThread({
   const [theyType, setTheyType] = useState(false);
   const [removing, setRemoving] = useState<ChatMessage | null>(null);
   const [removeBusy, setRemoveBusy] = useState(false);
+  /** The message the member is reporting or blocking the writer of. */
+  const [acting, setActing] = useState<ChatMessage | null>(null);
+  /** Members this person blocked (their senderKey): their new messages are not shown. */
+  const blockedRef = useRef<Set<string>>(new Set());
 
   const newest = useRef<string | undefined>(undefined);
   const busy = useRef(false);
@@ -171,7 +181,8 @@ export function ChatThread({
   }, []);
 
   /** Adds what the server sent, without ever showing a message twice. */
-  const merge = useCallback((incoming: ChatMessage[]) => {
+  const merge = useCallback((all: ChatMessage[]) => {
+    const incoming = blockedRef.current.size ? all.filter((m) => !(m.senderKey && blockedRef.current.has(m.senderKey))) : all;
     if (!incoming.length) return;
     setMessages((prev) => {
       const ids = new Set((prev ?? []).map((m) => m.id));
@@ -191,6 +202,7 @@ export function ChatThread({
       const after = newest.current;
       const page = await load(after ? { after } : undefined);
       if (!mounted.current) return;
+      if (page.blocked) blockedRef.current = new Set(page.blocked);
       if (!after) {
         setMessages((prev) => prev ?? []);
         setHasMore(!!page.hasMore);
@@ -429,6 +441,23 @@ export function ChatThread({
     }
   };
 
+  /** Reported: the server hides it for this member too; here it goes at once. */
+  const report = async (m: ChatMessage, reason: ReportReason) => {
+    if (!onReport) return;
+    await onReport(m, reason);
+    if (mounted.current) setMessages((prev) => (prev ? prev.filter((x) => x.id !== m.id) : prev));
+  };
+  /** Blocked: nothing more from this member is shown, now or when it arrives. */
+  const block = async (m: ChatMessage) => {
+    if (!onBlock) return;
+    await onBlock(m);
+    const key = m.senderKey;
+    if (key) {
+      blockedRef.current.add(key);
+      if (mounted.current) setMessages((prev) => (prev ? prev.filter((x) => x.senderKey !== key) : prev));
+    }
+  };
+
   /** In a group: who wrote it, as shown above their messages. */
   const senderName = (m: ChatMessage) =>
     m.from === 'admin' ? t('ch.staffTeam') : m.from === 'dietitian' ? `${m.name ?? t('ch.staffDietitian')} · ${t('ch.staffDietitian')}` : (m.name ?? t('ch.formerMember'));
@@ -554,6 +583,8 @@ export function ChatThread({
             // In a group, the name sits over the first message of each run from someone else.
             const startsRun = !older || sender(older) !== sender(item) || startsDay;
             const deletable = !item.state && !!onDelete && !!canDelete?.(item);
+            // Someone else's message in a community group can be reported (and its writer blocked).
+            const reportable = !deletable && !item.mine && !item.state && !!onReport && !!onBlock;
             const seen = item.mine && !item.state && !!seenAt && seenAt >= item.createdAt;
             const refused = item.state === 'failed' && !passing(item.reason);
             return (
@@ -577,13 +608,13 @@ export function ChatThread({
                       </Text>
                     ) : null}
                     <Pressable
-                      disabled={!deletable}
-                      onLongPress={deletable ? () => setRemoving(item) : undefined}
+                      disabled={!deletable && !reportable}
+                      onLongPress={deletable ? () => setRemoving(item) : reportable ? () => setActing(item) : undefined}
                       delayLongPress={350}
                       accessible
                       accessibilityLabel={group && !item.mine ? t('ch.wrote', { name: senderName(item), text: item.body }) : t(item.mine ? 'care.chatYouWrote' : 'care.chatTheyWrote', { text: item.body })}
-                      accessibilityActions={deletable ? [{ name: 'delete', label: t('ch.delete') }] : undefined}
-                      onAccessibilityAction={deletable ? () => setRemoving(item) : undefined}
+                      accessibilityActions={deletable ? [{ name: 'delete', label: t('ch.delete') }] : reportable ? [{ name: 'report', label: t('ch.report') }] : undefined}
+                      onAccessibilityAction={deletable ? () => setRemoving(item) : reportable ? () => setActing(item) : undefined}
                       style={{
                         maxWidth: '82%',
                         paddingHorizontal: 14,
@@ -669,6 +700,14 @@ export function ChatThread({
       </View>
       )}
       <EmergencySheet kind={urgent} onClose={() => setUrgent(null)} />
+      <ReportSheet
+        message={acting}
+        name={acting ? (acting.name ?? t('ch.thisMember')) : ''}
+        canBlock={!!acting && acting.from === 'member' && !!acting.senderKey}
+        onReport={report}
+        onBlock={block}
+        onClose={() => setActing(null)}
+      />
       <ConfirmSheet
         visible={!!removing}
         title={t('ch.deleteQ')}

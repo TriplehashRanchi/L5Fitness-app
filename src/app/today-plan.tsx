@@ -147,6 +147,9 @@ export default function TodayPlanScreen() {
             />
           </>
         ) : null}
+        <Text {...COMPACT_TEXT} className="mt-8 px-5 text-xs leading-5 text-muted">
+          {t('care.planNote')}
+        </Text>
       </ScrollView>
     </View>
   );
