@@ -12,6 +12,7 @@ import { dayCounts } from '@/lib/day-plan';
 import { MEAL_LABEL_KEY, type DayItem, type MealType, type MyDay } from '@/lib/fitness-api';
 import { splitHighlight } from '@/lib/i18n';
 import { emptyPlanCopy } from '@/lib/plan-copy';
+import { eatenTitle, midKcal, swapFor } from '@/lib/ate';
 import { calorieSummary, nextTask } from '@/lib/today-tasks';
 import { formatWater } from '@/lib/water';
 import { SLOT_KEY, SLOT_ORDER } from '@/lib/wellness-api';
@@ -202,7 +203,7 @@ function MealsSection({
   const { t, language } = useLanguage();
   const indic = language !== 'en';
   const slots = SLOT_ORDER.map((slot) => ({ slot, items: day.diet.items.filter((i) => i.mealSlot === slot) })).filter((s) => s.items.length > 0);
-  const { planned, ticked } = calorieSummary(day.diet.items);
+  const { planned, ticked } = calorieSummary(day.diet.items, day.meals);
   const icon = { ios: 'fork.knife', android: 'restaurant', web: 'restaurant' } as const;
   if (slots.length === 0) {
     return (
@@ -229,6 +230,9 @@ function MealsSection({
           </Text>
           {items.map((item, i) => {
             const busy = pending.has(item.id);
+            const swap = swapFor(item, day.meals);
+            const kcal = swap ? midKcal(swap) : item.calories;
+            const title = swap ? eatenTitle(swap) || t('ate.else') : item.title;
             return (
               <Pressable
                 key={item.id}
@@ -236,23 +240,23 @@ function MealsSection({
                 disabled={busy || !canTick}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: item.done, busy }}
-                accessibilityLabel={[`${t(SLOT_KEY[slot])} ${item.title}`, item.calories ? t('hm.calories', { n: item.calories }) : null, t(item.done ? 'hm.doneLower' : 'hm.notDone')].filter(Boolean).join(', ')}
+                accessibilityLabel={[`${t(SLOT_KEY[slot])} ${title}`, swap ? t('ate.insteadOf', { title: item.title }) : null, kcal ? t('hm.calories', { n: kcal }) : null, t(item.done ? 'hm.doneLower' : 'hm.notDone')].filter(Boolean).join(', ')}
                 className="flex-row items-center active:opacity-70"
                 style={{ gap: 12, minHeight: 56, paddingVertical: 8, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: HAIRLINE }}>
                 <Tick done={item.done} />
                 <View className="flex-1">
-                  <Text {...COMPACT_TEXT} className={`font-semibold ${item.done ? 'text-muted line-through' : 'text-white'}`} style={{ fontSize: 16 }}>
-                    {item.title}
+                  <Text {...COMPACT_TEXT} className={`font-semibold ${swap ? 'text-white' : item.done ? 'text-muted line-through' : 'text-white'}`} style={{ fontSize: 16 }}>
+                    {title}
                   </Text>
-                  {item.details ? (
+                  {swap || item.details ? (
                     <Text {...COMPACT_TEXT} className="text-muted" style={{ fontSize: 13, lineHeight: 19, marginTop: 1 }}>
-                      {item.details}
+                      {swap ? t('ate.insteadOf', { title: item.title }) : item.details}
                     </Text>
                   ) : null}
                 </View>
-                {item.calories ? (
+                {kcal ? (
                   <Text {...COMPACT_TEXT} className="font-semibold text-muted" style={{ fontSize: 12 }}>
-                    {item.calories} kcal
+                    {t('mo.kcal', { n: kcal })}
                   </Text>
                 ) : null}
               </Pressable>

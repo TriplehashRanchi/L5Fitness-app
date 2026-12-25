@@ -81,6 +81,10 @@ export type Meal = {
   kcalMax?: number | null;
   proteinMin?: number | null;
   proteinMax?: number | null;
+  /** The planned item this was eaten instead of (older servers leave these two out). */
+  replacesItemId?: string | null;
+  /** Eaten on top of the day's plan. */
+  isExtra?: boolean;
 };
 
 /** The name of each meal: show it with `t(MEAL_LABEL_KEY[type])`. */
@@ -241,7 +245,15 @@ export async function createMeal(input: {
   mealType: MealType;
   note?: string;
   uploadId?: string;
-  items?: { foodId: string; portionId: string; count: number; oil?: string; coconut?: string }[];
+  items?: (
+    | { foodId: string; portionId: string; count: number; oil?: string; coconut?: string }
+    // A food outside the library, with the range for one unit.
+    | { name: string; unit: string; count: number; kcal: [number, number]; protein: [number, number] }
+  )[];
+  /** A planned item this was eaten instead of: it is ticked in the same step. */
+  replacesItemId?: string;
+  /** Eaten on top of the plan. */
+  extra?: boolean;
   eatenAt: string;
   day: string;
 }) {
@@ -327,7 +339,7 @@ export type MyDay = {
   diet: { total: number; done: number; items: DayItem[] };
   water: { totalMl: number; goalMl: number };
   steps: { value: number | null; goal: number };
-  meals: { id: string; mealType: MealType; note: string | null; eatenAt: string; photoUrl: string | null }[];
+  meals: Meal[];
   workouts: { id: string; title: string; startedAt: string; durationMin: number; calories: number }[];
 };
 

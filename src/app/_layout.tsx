@@ -136,6 +136,7 @@ function RootNavigator() {
             <Stack.Screen name="chat/groups" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
             <Stack.Screen name="ai" options={{ animation: 'slide_from_bottom' }} /* i18n-ignore: a route name */ />
             <Stack.Screen name="add-meal" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="ate" options={{ animation: 'slide_from_bottom' }} /* i18n-ignore: a route name */ />
             <Stack.Screen name="week" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
             <Stack.Screen name="report/[days]" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
             <Stack.Screen name="calls" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />

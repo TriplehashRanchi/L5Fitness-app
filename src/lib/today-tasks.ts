@@ -1,5 +1,6 @@
 import { dayCounts } from '@/lib/day-plan';
-import type { DayItem, MyDay } from '@/lib/fitness-api';
+import { extrasOf, midKcal, swapFor } from '@/lib/ate';
+import type { DayItem, Meal, MyDay } from '@/lib/fitness-api';
 import type { Key } from '@/lib/i18n';
 import { SLOT_ORDER } from '@/lib/wellness-api';
 
@@ -32,15 +33,19 @@ export function nextTask(day: MyDay): NextTask | null {
   return null;
 }
 
-/** Calories of the planned meals, and of those ticked (items without calories are left out of both). */
-export function calorieSummary(items: DayItem[]) {
+/**
+ * Calories of the planned meals, and of what was eaten: the ticked ones (what was really eaten, when that was
+ * something else) and anything extra. Items without calories are left out.
+ */
+export function calorieSummary(items: DayItem[], meals: Meal[] = []) {
   let planned = 0;
   let ticked = 0;
   for (const i of items) {
-    if (!i.calories) continue;
-    planned += i.calories;
-    if (i.done) ticked += i.calories;
+    planned += i.calories ?? 0;
+    const swap = swapFor(i, meals);
+    if (i.done) ticked += (swap ? midKcal(swap) : i.calories) ?? 0;
   }
+  for (const m of extrasOf(meals)) ticked += midKcal(m) ?? 0;
   return { planned, ticked };
 }
 

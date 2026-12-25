@@ -50,6 +50,9 @@ const en = {
   'lb.cardKicker': "Weekly leaderboard",
   'lb.cardToPass': "{n} pts to pass {name}",
   'lb.cardDefend': "You are on top. Defend your spot!",
+  'lb.cardAhead': "{n} pts ahead of {name}",
+  'lb.cardLevel': "Level with {name}",
+  'lb.cardJoin': "Get on the board this week",
   'lb.cardFirst': "Nobody has scored yet. Be the first on the podium!",
   'lb.cardCta': "See full leaderboard",
   'lb.raceKicker': "This week's race",
@@ -60,6 +63,7 @@ const en = {
   'lb.moveUp': "Up {n}",
   'lb.moveDown': "Down {n}",
   'lb.moveSame': "No change",
+  'lb.notYet': "Yet to score",
   'lb.boardKicker': "This week · {name}",
 };
 
@@ -110,6 +114,9 @@ const ml = {
   'lb.cardKicker': "ആഴ്ചയിലെ ലീഡർബോർഡ്",
   'lb.cardToPass': "{name}-നെ മറികടക്കാൻ {n} പോയിന്റ്",
   'lb.cardDefend': "നിങ്ങൾ ഒന്നാമതാണ്. സ്ഥാനം നിലനിർത്തൂ!",
+  'lb.cardAhead': "{name}-നേക്കാൾ {n} പോയിന്റ് മുന്നിൽ",
+  'lb.cardLevel': "{name}-നൊപ്പം ഒപ്പത്തിനൊപ്പം",
+  'lb.cardJoin': "ഈ ആഴ്ച ബോർഡിൽ കയറൂ",
   'lb.cardFirst': "ഇതുവരെ ആരും പോയിന്റ് നേടിയിട്ടില്ല. പോഡിയത്തിൽ ആദ്യം എത്തൂ!",
   'lb.cardCta': "മുഴുവൻ ലീഡർബോർഡ് കാണുക",
   'lb.raceKicker': "ഈ ആഴ്ചയിലെ മത്സരം",
@@ -120,6 +127,7 @@ const ml = {
   'lb.moveUp': "{n} മുകളിലേക്ക്",
   'lb.moveDown': "{n} താഴേക്ക്",
   'lb.moveSame': "മാറ്റമില്ല",
+  'lb.notYet': "ഇതുവരെ പോയിന്റ് ഇല്ല",
   'lb.boardKicker': "ഈ ആഴ്ച · {name}",
 } satisfies Same;
 
@@ -168,6 +176,9 @@ const ta = {
   'lb.cardKicker': "வாராந்திர லீடர்போர்டு",
   'lb.cardToPass': "{name}-ஐ முந்த {n} புள்ளிகள்",
   'lb.cardDefend': "நீங்கள் முதலிடத்தில். இடத்தைக் காப்பாற்றுங்கள்!",
+  'lb.cardAhead': "{name}-ஐ விட {n} புள்ளிகள் முன்னிலை",
+  'lb.cardLevel': "{name} உடன் சமநிலை",
+  'lb.cardJoin': "இந்த வாரம் பட்டியலில் இடம்பெறுங்கள்",
   'lb.cardFirst': "இன்னும் யாரும் புள்ளி பெறவில்லை. மேடையில் முதலில் வாருங்கள்!",
   'lb.cardCta': "முழு லீடர்போர்டைப் பார்",
   'lb.raceKicker': "இந்த வாரப் பந்தயம்",
@@ -178,6 +189,7 @@ const ta = {
   'lb.moveUp': "{n} மேலே",
   'lb.moveDown': "{n} கீழே",
   'lb.moveSame': "மாற்றமில்லை",
+  'lb.notYet': "இன்னும் புள்ளி இல்லை",
   'lb.boardKicker': "இந்த வாரம் · {name}",
 } satisfies Same;
 
@@ -226,6 +238,9 @@ const kn = {
   'lb.cardKicker': "ವಾರದ ಲೀಡರ್‌ಬೋರ್ಡ್",
   'lb.cardToPass': "{name} ಅವರನ್ನು ಹಿಂದಿಕ್ಕಲು {n} ಅಂಕ",
   'lb.cardDefend': "ನೀವು ಮೊದಲಿಗರು. ನಿಮ್ಮ ಸ್ಥಾನ ಉಳಿಸಿಕೊಳ್ಳಿ!",
+  'lb.cardAhead': "{name} ಅವರಿಗಿಂತ {n} ಅಂಕ ಮುಂದೆ",
+  'lb.cardLevel': "{name} ಜೊತೆ ಸಮಬಲ",
+  'lb.cardJoin': "ಈ ವಾರ ಪಟ್ಟಿಗೆ ಸೇರಿ",
   'lb.cardFirst': "ಇನ್ನೂ ಯಾರೂ ಅಂಕ ಗಳಿಸಿಲ್ಲ. ವೇದಿಕೆಗೆ ಮೊದಲು ಬನ್ನಿ!",
   'lb.cardCta': "ಪೂರ್ತಿ ಲೀಡರ್‌ಬೋರ್ಡ್ ನೋಡಿ",
   'lb.raceKicker': "ಈ ವಾರದ ಓಟ",
@@ -236,6 +251,7 @@ const kn = {
   'lb.moveUp': "{n} ಮೇಲೆ",
   'lb.moveDown': "{n} ಕೆಳಗೆ",
   'lb.moveSame': "ಬದಲಾವಣೆ ಇಲ್ಲ",
+  'lb.notYet': "ಇನ್ನೂ ಅಂಕ ಇಲ್ಲ",
   'lb.boardKicker': "ಈ ವಾರ · {name}",
 } satisfies Same;
 
@@ -284,6 +300,9 @@ const te = {
   'lb.cardKicker': "వారపు లీడర్‌బోర్డ్",
   'lb.cardToPass': "{name}ని దాటడానికి {n} పాయింట్లు",
   'lb.cardDefend': "మీరు మొదటి స్థానంలో ఉన్నారు. మీ స్థానాన్ని కాపాడుకోండి!",
+  'lb.cardAhead': "{name} కంటే {n} పాయింట్లు ముందు",
+  'lb.cardLevel': "{name}తో సమానం",
+  'lb.cardJoin': "ఈ వారం బోర్డులోకి రండి",
   'lb.cardFirst': "ఇంకా ఎవరూ పాయింట్లు సాధించలేదు. పోడియంపై మొదట మీరే రండి!",
   'lb.cardCta': "పూర్తి లీడర్‌బోర్డ్ చూడండి",
   'lb.raceKicker': "ఈ వారం రేస్",
@@ -294,6 +313,7 @@ const te = {
   'lb.moveUp': "{n} పైకి",
   'lb.moveDown': "{n} కిందికి",
   'lb.moveSame': "మార్పు లేదు",
+  'lb.notYet': "ఇంకా పాయింట్లు లేవు",
   'lb.boardKicker': "ఈ వారం · {name}",
 } satisfies Same;
 

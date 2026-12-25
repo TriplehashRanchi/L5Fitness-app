@@ -9,10 +9,11 @@ import { DIET_AFTER_PROFILE_KEY } from '@/components/complete-profile-button';
 import { DisplayText } from '@/components/display-text';
 import { DAY_BONUS, POINTS_EACH } from '@/components/today-card/quest-card';
 import { dayCounts } from '@/lib/day-plan';
-import { MEAL_LABEL_KEY, type DayItem, type MealType, type MyDay } from '@/lib/fitness-api';
+import { MEAL_LABEL_KEY, type DayItem, type Meal, type MealType, type MyDay } from '@/lib/fitness-api';
 import { confirmHaptic } from '@/lib/haptics';
 import { splitHighlight } from '@/lib/i18n';
 import { emptyPlanCopy } from '@/lib/plan-copy';
+import { eatenTitle, midKcal, swapFor, swapPointsLost } from '@/lib/ate';
 import { calorieSummary, orderedItems, progressLineKey } from '@/lib/today-tasks';
 import { formatWater } from '@/lib/water';
 import { SLOT_KEY, type MealSlot } from '@/lib/wellness-api';
@@ -113,7 +114,7 @@ function Hero({ day, percent, title, action }: { day: MyDay; percent: number; ti
   const indic = language !== 'en';
   const counts = dayCounts(day);
   const complete = counts.total > 0 && counts.done >= counts.total;
-  const points = counts.done * POINTS_EACH + (complete ? DAY_BONUS : 0);
+  const points = counts.done * POINTS_EACH - swapPointsLost(day.diet.items, day.meals, POINTS_EACH) + (complete ? DAY_BONUS : 0);
   const size = 112;
   const stroke = 13;
   const r = (size - stroke) / 2;
@@ -222,10 +223,13 @@ function WorkoutRow({ day, busy, onToggle, onStart }: { day: MyDay; busy?: boole
 }
 
 /** One planned meal: the member's own photo of that meal (or the meal's icon), its name, and a tick. */
-function MealRow({ item, photo, busy, canTick, onToggle }: { item: DayItem; photo: string | null; busy: boolean; canTick: boolean; onToggle: () => void }) {
+function MealRow({ item, swap, photo, busy, canTick, onToggle }: { item: DayItem; /** what was eaten instead */ swap: Meal | null; photo: string | null; busy: boolean; canTick: boolean; onToggle: () => void }) {
   const { t, language } = useLanguage();
   const slot = t(SLOT_KEY[item.mealSlot]);
-  const head = item.calories ? `${slot} · ${item.calories} kcal` : slot;
+  const kcal = swap ? midKcal(swap) : item.calories;
+  const title = swap ? eatenTitle(swap) || t('ate.else') : item.title;
+  const detail = swap ? t('ate.insteadOf', { title: item.title }) : item.details;
+  const head = kcal ? `${slot} · ${t('mo.kcal', { n: kcal })}` : slot;
   return (
     <View className="flex-row items-center" style={{ gap: 12, paddingVertical: 8, paddingHorizontal: 6, borderRadius: 18, backgroundColor: item.done ? C.doneRow : 'transparent' }}>
       {photo ? (
@@ -240,11 +244,11 @@ function MealRow({ item, photo, busy, canTick, onToggle }: { item: DayItem; phot
           {head}
         </Text>
         <Text {...COMPACT_TEXT} numberOfLines={2} className="font-semibold" style={{ fontSize: 15, marginTop: 1, color: item.done ? C.muted : C.ink }}>
-          {item.title}
+          {title}
         </Text>
-        {item.details ? (
+        {detail ? (
           <Text {...COMPACT_TEXT} numberOfLines={1} style={{ fontSize: 12, marginTop: 1, color: C.muted }}>
-            {item.details}
+            {detail}
           </Text>
         ) : null}
       </View>
@@ -252,7 +256,7 @@ function MealRow({ item, photo, busy, canTick, onToggle }: { item: DayItem; phot
         done={item.done}
         busy={busy}
         disabled={!canTick}
-        label={[`${slot} ${item.title}`, item.calories ? t('hm.calories', { n: item.calories }) : null, t(item.done ? 'hm.doneLower' : 'hm.notDone')].filter(Boolean).join(', ')}
+        label={[`${slot} ${title}`, kcal ? t('hm.calories', { n: kcal }) : null, t(item.done ? 'hm.doneLower' : 'hm.notDone')].filter(Boolean).join(', ')}
         onPress={onToggle}
       />
     </View>
@@ -263,7 +267,7 @@ function MealRow({ item, photo, busy, canTick, onToggle }: { item: DayItem; phot
 function MealsCard({ day, locale, pending, canTick, onToggle }: { day: MyDay; locale: string; pending: Set<string>; canTick: boolean; onToggle: (i: DayItem) => void }) {
   const t = useT();
   const items = orderedItems(day.diet.items);
-  const { planned, ticked } = calorieSummary(day.diet.items);
+  const { planned, ticked } = calorieSummary(day.diet.items, day.meals);
   const photoFor = (slot: MealSlot) => {
     const type: MealType = slot === 'supplement' ? 'snack' : slot;
     return day.meals.find((m) => m.mealType === type && m.photoUrl)?.photoUrl ?? null;
@@ -317,7 +321,7 @@ function MealsCard({ day, locale, pending, canTick, onToggle }: { day: MyDay; lo
           ) : null}
           <View style={{ marginTop: 10, gap: 2 }}>
             {items.map((item) => (
-              <MealRow key={item.id} item={item} photo={photoFor(item.mealSlot)} busy={pending.has(item.id)} canTick={canTick} onToggle={() => onToggle(item)} />
+              <MealRow key={item.id} item={item} swap={swapFor(item, day.meals)} photo={swapFor(item, day.meals)?.photoUrl ?? photoFor(item.mealSlot)} busy={pending.has(item.id)} canTick={canTick} onToggle={() => onToggle(item)} />
             ))}
           </View>
         </>

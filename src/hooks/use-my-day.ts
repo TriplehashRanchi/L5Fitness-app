@@ -2,6 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 
 import { useForegroundReload } from '@/hooks/use-foreground-reload';
+import { unlinkMeal } from '@/lib/ate';
 import { addWater, getMyDay, undoWater, type DayItem, type MyDay } from '@/lib/fitness-api';
 import { dayCounts } from '@/lib/day-plan';
 import { messageFrom } from '@/lib/http';
@@ -60,7 +61,9 @@ export function useMyDay(day: string) {
     setStored((prev) => {
       if (prev.day !== day || !prev.data) return prev;
       const items = prev.data.diet.items.map((i) => (i.id === id ? { ...i, done } : i));
-      const next = { ...prev.data, diet: { ...prev.data.diet, items, done: items.filter((i) => i.done).length } };
+      // An untick also cuts the tie with whatever was eaten instead.
+      const meals = done ? prev.data.meals : unlinkMeal(prev.data.meals, id);
+      const next = { ...prev.data, meals, diet: { ...prev.data.diet, items, done: items.filter((i) => i.done).length } };
       return { ...prev, data: { ...next, percent: dayCounts(next).percent } };
     });
 

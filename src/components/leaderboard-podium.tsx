@@ -1,187 +1,144 @@
-import { SymbolView } from 'expo-symbols';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Text, View } from 'react-native';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withDelay,
-  withRepeat,
-  withSequence,
-  withTiming,
-  type SharedValue,
-} from 'react-native-reanimated';
-import Svg, { Polygon } from 'react-native-svg';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Avatar } from '@/components/avatar';
+import { DisplayText } from '@/components/display-text';
 import { METAL, type Place } from '@/components/medal';
 import type { LeaderboardRow } from '@/lib/leaderboard-api';
-import { tc } from '@/lib/theme';
+import { IS_LIGHT, tc } from '@/lib/theme';
 import { useT } from '@/providers/language-provider';
 
-// The podium stands on the theme colour (the hero of the Leaderboard page and the Home card), so its words are
-// in INK. Gold, silver and bronze keep their own colours in every theme.
+// The pillars are the page's own colour, so they look like the page itself rising into the coloured hero.
+const PILLAR = tc('#000000');
 const INK = tc('#050a07');
 const WHITE = tc('#ffffff');
-const BLOCK = { 1: tc('#050a07'), 2: tc('#0b1a11'), 3: tc('#0b1a11') } as const;
-const BLOCK_TOP = { 1: tc('#12251a'), 2: tc('#12251a'), 3: tc('#12251a') } as const;
-const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
+const MUTED = tc('#8fa396');
+const COMPACT_TEXT = { maxFontSizeMultiplier: 1.2 } as const;
 
-/** Sizes for the full page and for the smaller Home card. */
-const SIZES = {
-  big: { avatar: { 1: 84, 2: 64, 3: 64 }, block: { 1: 118, 2: 86, 3: 64 }, number: { 1: 58, 2: 44, 3: 38 }, crown: 30, name: 15, top: 12 },
-  small: { avatar: { 1: 62, 2: 48, 3: 48 }, block: { 1: 70, 2: 50, 3: 36 }, number: { 1: 38, 2: 28, 3: 24 }, crown: 24, name: 13, top: 0 },
-} as const;
+const HEIGHT = { 1: 284, 2: 240, 3: 212 } as const;
+const NUMBER = { 1: 76, 2: 54, 3: 40 } as const;
+/** Space between a pillar's edge and the picture in its round top. */
+const RIM = 7;
+const GAP = 10;
+const CROWN = 30;
+const RISE_MS = 520;
 
-/** The light top face of a block, seen a little from above: a wide trapezium. */
-function BlockTop({ place, height }: { place: Place; height: number }) {
+/** Gold, silver or bronze, deep enough to read on the pillar (white in the White look). */
+const metalOf = (place: Place) => (IS_LIGHT ? METAL[place].dark : METAL[place].mid);
+
+/** Dark on the coloured hero; `gold` for a dark page. */
+export function Crown({ size, gold }: { size: number; gold?: boolean }) {
+  const fill = gold ? metalOf(1) : INK;
   return (
-    <Svg width="100%" height={height} viewBox="0 0 100 10" preserveAspectRatio="none">
-      <Polygon points={place === 1 ? '8,0 92,0 100,10 0,10' : '10,0 90,0 100,10 0,10'} fill={BLOCK_TOP[place]} />
+    <Svg width={size} height={size * 0.8} viewBox="0 0 30 24" accessible={false}>
+      <Path d="M3 19 L1.5 6.5 L9 12 L15 2.5 L21 12 L28.5 6.5 L27 19 Z" fill={fill} stroke={fill} strokeWidth={2} strokeLinejoin="round" />
+      <Circle cx={15} cy={14.5} r={2} fill={gold ? INK : METAL[1].mid} />
     </Svg>
   );
 }
 
-/** One place: crown (only #1), picture, name, points, then the numbered block it stands on. */
-function Spot({ place, row, size, go }: { place: Place; row: LeaderboardRow | null; size: 'big' | 'small'; go: SharedValue<number> }) {
+/** Counts up to `to` after `delay`. */
+export function useCountUp(to: number, delay: number, playKey?: string) {
+  const reduce = useReducedMotion();
+  const [n, setN] = useState(reduce ? to : 0);
+  useEffect(() => {
+    let frame = 0;
+    const start = Date.now() + (reduce ? -10_000 : delay);
+    const step = () => {
+      const p = Math.min(1, Math.max(0, (Date.now() - start) / 600));
+      setN(Math.round(to * (1 - (1 - p) ** 3)));
+      if (p < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [to, delay, playKey, reduce]);
+  return n;
+}
+
+/** One person on a pillar: picture in the round top, name, points, and the place as a big metal number. */
+function Pillar({ row, width, order, playKey }: { row: LeaderboardRow; width: number; order: number; playKey?: string }) {
   const t = useT();
-  const s = SIZES[size];
-  const first = place === 1;
-  const a = s.avatar[place];
-  const name = row ? (row.you ? t('lb.you') : (row.name ?? t('lb.member'))) : '—';
-  // Blocks rise first (#1, #2, #3), then the pictures pop on top of them.
-  const order = { 1: 0, 2: 1, 3: 2 }[place];
-  const rise = useAnimatedStyle(() => {
-    const p = Math.min(1, Math.max(0, go.value * 1.6 - order * 0.15));
-    return { transform: [{ scaleY: p }], opacity: p > 0 ? 1 : 0 };
-  });
-  const pop = useAnimatedStyle(() => {
-    const p = Math.min(1, Math.max(0, go.value * 2 - 0.8 - order * 0.2));
-    // A small overshoot, so it lands with a bounce.
-    const scale = p < 0.7 ? (p / 0.7) * 1.12 : 1.12 - ((p - 0.7) / 0.3) * 0.12;
-    return { transform: [{ scale }], opacity: p > 0 ? 1 : 0 };
-  });
-  const crown = useCrownBob(first);
+  const reduce = useReducedMotion();
+  const place = Math.min(3, Math.max(1, row.rank)) as Place;
+  const height = HEIGHT[place];
+  const delay = 120 + order * 140;
+  const name = row.you ? t('lb.you') : (row.name ?? t('lb.member'));
+  // A pillar is narrow: a long name shows its first word there (the screen reader still says all of it).
+  const short = name.length > 11 ? name.split(' ')[0] : name;
+  const points = useCountUp(row.points, delay + 200, playKey);
+
+  const up = useSharedValue(reduce ? 1 : 0);
+  useEffect(() => {
+    if (reduce) {
+      up.value = 1;
+      return;
+    }
+    up.value = 0;
+    up.value = withDelay(delay, withTiming(1, { duration: RISE_MS, easing: Easing.out(Easing.cubic) }));
+  }, [playKey, reduce, delay, up]);
+  const rise = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - up.value) * (height + CROWN) }] }));
 
   return (
-    <View
-      className="items-center"
-      style={{ flex: first ? 1.1 : 1 }}
-      accessible
-      accessibilityLabel={row ? t('lb.rowA11y', { rank: place, name, n: row.points }) : String(place)}>
-      {first ? (
-        <Animated.View style={crown}>
-          <SymbolView name={{ ios: 'crown.fill', android: 'workspace_premium', web: 'workspace_premium' }} tintColor={METAL[1].mid} size={s.crown} />
-        </Animated.View>
-      ) : null}
-      <Animated.View style={pop}>
-        <View
-          className="items-center justify-center rounded-full"
-          style={{ width: a + 8, height: a + 8, borderWidth: first ? 4 : 3, borderColor: row ? (first ? METAL[1].mid : WHITE) : tc('rgba(5,10,7,0.25)'), backgroundColor: first ? INK : 'transparent' }}>
-          {row ? (
-            <Avatar name={row.name ?? t('lb.member')} image={row.image} size={a} />
-          ) : (
-            <View className="items-center justify-center rounded-full" style={{ width: a, height: a, backgroundColor: tc('rgba(5,10,7,0.18)') }}>
-              <Text className="font-black" style={{ fontSize: a / 3, color: INK }}>
-                ?
-              </Text>
-            </View>
-          )}
+    <Animated.View accessible accessibilityLabel={t('lb.rowA11y', { rank: row.rank, name, n: row.points })} style={[{ width, alignItems: 'center' }, rise]}>
+      {place === 1 ? (
+        <View style={{ height: CROWN }}>
+          <Crown size={32} />
         </View>
-      </Animated.View>
-      <Text {...COMPACT_TEXT} numberOfLines={1} className="font-black" style={{ marginTop: 6, fontSize: first ? s.name + 1 : s.name, color: INK, maxWidth: '94%' }}>
-        {name}
-      </Text>
-      {row ? (
-        size === 'big' ? (
-          <View className="rounded-full" style={{ marginTop: 4, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: INK }}>
-            <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 12, color: first ? METAL[1].mid : WHITE }}>
-              {t('lb.pts', { n: row.points })}
-            </Text>
-          </View>
-        ) : (
-          <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 12, color: INK }}>
-            {row.points}
-          </Text>
-        )
       ) : null}
-      <Animated.View style={[{ width: '100%', marginTop: size === 'big' ? 10 : 6, transformOrigin: 'bottom' }, rise]}>
-        {s.top ? <BlockTop place={place} height={s.top} /> : null}
-        <View
-          className="items-center"
-          style={{
-            height: s.block[place],
-            paddingTop: size === 'big' ? 8 : 4,
-            backgroundColor: BLOCK[place],
-            borderTopLeftRadius: s.top ? 0 : 12,
-            borderTopRightRadius: s.top ? 0 : 12,
-          }}>
-          <Text allowFontScaling={false} className="font-black" style={{ fontSize: s.number[place], lineHeight: s.number[place] * 1.05, color: METAL[place].mid }}>
-            {place}
-          </Text>
+      <View className="items-center" style={{ width, height, padding: RIM, borderTopLeftRadius: width / 2, borderTopRightRadius: width / 2, backgroundColor: PILLAR }}>
+        <Avatar name={row.name ?? t('lb.member')} image={row.image} size={width - RIM * 2} letterSize={32} />
+        <Text {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="font-bold" style={{ marginTop: 8, fontSize: short.length > 9 ? 14 : 15, color: WHITE, maxWidth: '100%' }}>
+          {short}
+        </Text>
+        <Text {...COMPACT_TEXT} numberOfLines={1} style={{ marginTop: 1, fontSize: 13, color: MUTED, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
+          {t('lb.pts', { n: points })}
+        </Text>
+        <View className="flex-1 justify-center">
+          <DisplayText allowFontScaling={false} style={{ fontSize: NUMBER[place], lineHeight: NUMBER[place] * 1.1, color: metalOf(place) }}>
+            {String(row.rank)}
+          </DisplayText>
         </View>
-      </Animated.View>
-    </View>
+      </View>
+    </Animated.View>
   );
 }
 
-/** The crown floats up and down a little, for ever (still when the phone asks for less motion). */
-function useCrownBob(on: boolean) {
-  const reduce = useReducedMotion();
-  const y = useSharedValue(0);
-  useEffect(() => {
-    if (!on || reduce) return;
-    y.value = withRepeat(withSequence(withTiming(-4, { duration: 900, easing: Easing.inOut(Easing.quad) }), withTiming(0, { duration: 900, easing: Easing.inOut(Easing.quad) })), -1);
-  }, [on, reduce, y]);
-  return useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
-}
-
 /**
- * The top three on a podium: 2nd, 1st, 3rd, each standing on a numbered block. `playKey` replays the blocks
- * rising and the pictures popping (for example each time the board loads).
+ * The top three as pillars: 2nd, 1st, 3rd. The height follows the rank, so people level on points stand equally
+ * high. Only people who scored get a pillar (no empty places). `playKey` plays the entrance again.
  */
-export function Podium({ rows, size, playKey }: { rows: LeaderboardRow[]; size: 'big' | 'small'; playKey?: string }) {
-  const reduce = useReducedMotion();
-  const go = useSharedValue(reduce ? 1 : 0);
-  useEffect(() => {
-    if (reduce) {
-      go.value = 1;
-      return;
-    }
-    go.value = 0;
-    go.value = withDelay(100, withTiming(1, { duration: 1400, easing: Easing.out(Easing.cubic) }));
-  }, [playKey, reduce, go]);
+export function Podium({ rows, playKey }: { rows: LeaderboardRow[]; playKey?: string }) {
+  const [room, setRoom] = useState(0);
+  const width = Math.min(124, Math.floor((room - GAP * 2) / 3));
+  // Last place first, the winner at the end.
+  const spots = [1, 0, 2].filter((i) => rows[i]).map((i) => ({ row: rows[i], order: rows.length - 1 - i }));
   return (
-    <View className="flex-row items-end">
-      <Spot place={2} row={rows[1] ?? null} size={size} go={go} />
-      <Spot place={1} row={rows[0] ?? null} size={size} go={go} />
-      <Spot place={3} row={rows[2] ?? null} size={size} go={go} />
+    <View onLayout={(e) => setRoom(e.nativeEvent.layout.width)} className="flex-row items-end justify-center" style={{ gap: GAP, minHeight: HEIGHT[1] + CROWN, overflow: 'hidden' }}>
+      {room > 0 ? spots.map(({ row, order }) => <Pillar key={`${playKey}:${order}`} row={row} width={width} order={order} playKey={playKey} />) : null}
     </View>
   );
 }
 
 // ── Confetti ───────────────────────────────────────────────────────────────────────────────────
 
-/** Confetti colours: a picture, so raw gold and white plus the ink. */
-const BITS = ['#ffcc33', '#ffffff', '#050a07', '#fff3b0', '#ffcc33', '#ffffff'];
-
 function Bit({ i, height, rounds }: { i: number; height: number; rounds: number }) {
   const p = useSharedValue(0);
   const left = `${(i * 37 + 7) % 97}%` as const;
   const duration = 2600 + (i % 4) * 400;
   useEffect(() => {
-    p.value = withDelay((i * 370) % 2800, withRepeat(withTiming(1, { duration, easing: Easing.linear }), rounds, false));
+    p.value = withSequence(withTiming(0, { duration: 0 }), withDelay(700 + ((i * 370) % 2000), withRepeat(withTiming(1, { duration, easing: Easing.linear }), rounds, false)));
   }, [p, i, duration, rounds]);
   const style = useAnimatedStyle(() => ({
     opacity: p.value > 0 && p.value < 1 ? (p.value < 0.1 ? p.value * 10 : 1 - p.value * 0.9) : 0,
     transform: [{ translateY: -20 + p.value * (height + 20) }, { rotate: `${p.value * 600}deg` }],
   }));
-  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, left, width: 7, height: 11, borderRadius: 2, backgroundColor: i % 3 === 2 ? INK : BITS[i % BITS.length] }, style]} />;
+  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, left, width: 7, height: 11, borderRadius: 2, backgroundColor: [WHITE, METAL[1].light, INK][i % 3] }, style]} />;
 }
 
-/** Confetti falling over the hero for a few rounds, then it stops. Nothing when the phone asks for less motion. */
-export function Confetti({ height, count = 14, rounds = 3, playKey }: { height: number; count?: number; rounds?: number; playKey?: string }) {
+/** Confetti for a member who is in the top three: a short fall, then it stops. Nothing with reduced motion. */
+export function Confetti({ height, count = 16, rounds = 2, playKey }: { height: number; count?: number; rounds?: number; playKey?: string }) {
   const reduce = useReducedMotion();
   const bits = useMemo(() => Array.from({ length: count }, (_, i) => i), [count]);
   if (reduce) return null;

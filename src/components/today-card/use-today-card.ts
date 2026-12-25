@@ -1,6 +1,7 @@
 import { useCallback, useState, type Dispatch, type SetStateAction } from 'react';
 
-import { putSteps, type DayItem, type Home } from '@/lib/fitness-api';
+import { unlinkMeal } from '@/lib/ate';
+import { deleteMeal, putSteps, type DayItem, type Home, type Meal } from '@/lib/fitness-api';
 import { messageFrom } from '@/lib/http';
 import { tr } from '@/lib/i18n';
 import { SLOT_ORDER, tickItem, tickTraining, untickItem, untickTraining } from '@/lib/wellness-api';
@@ -22,7 +23,7 @@ export function useTodayCard(setData: Dispatch<SetStateAction<Home | null>>, tod
   const [stepsError, setStepsError] = useState<string | null>(null);
 
   const setItem = useCallback(
-    (id: string, done: boolean) => setData((prev) => (prev?.diet ? { ...prev, diet: withItemDone(prev.diet, id, done) } : prev)),
+    (id: string, done: boolean) => setData((prev) => (prev?.diet ? { ...prev, meals: done ? prev.meals : unlinkMeal(prev.meals, id), diet: withItemDone(prev.diet, id, done) } : prev)),
     [setData]
   );
 
@@ -46,6 +47,28 @@ export function useTodayCard(setData: Dispatch<SetStateAction<Home | null>>, tod
       }
     },
     [setItem]
+  );
+
+  /** Takes back something eaten instead of the plan (that planned meal is open again) or on top of it. True when removed. */
+  const [removing, setRemoving] = useState(false);
+  const removeEaten = useCallback(
+    async (meal: Meal) => {
+      setDietError(null);
+      setRemoving(true);
+      try {
+        await deleteMeal(meal.id);
+        setData((prev) => {
+          if (!prev) return prev;
+          const diet = prev.diet && meal.replacesItemId ? withItemDone(prev.diet, meal.replacesItemId, false) : prev.diet;
+          return { ...prev, diet, meals: prev.meals.filter((m) => m.id !== meal.id) };
+        });
+      } catch (e) {
+        setDietError(messageFrom(e));
+      } finally {
+        setRemoving(false);
+      }
+    },
+    [setData]
   );
 
   /** Ticks today's planned workout as done (or takes the tick back). */
@@ -93,5 +116,5 @@ export function useTodayCard(setData: Dispatch<SetStateAction<Home | null>>, tod
     [setData, todayKey]
   );
 
-  return { pending, dietError, toggleItem, workoutBusy, toggleWorkout, savingSteps, stepsError, saveSteps, clearStepsError: () => setStepsError(null) };
+  return { pending, dietError, toggleItem, removing, removeEaten, workoutBusy, toggleWorkout, savingSteps, stepsError, saveSteps, clearStepsError: () => setStepsError(null) };
 }

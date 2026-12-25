@@ -3,6 +3,7 @@ import { kn as coreKn } from './kn';
 import { ml as coreMl } from './ml';
 import { account } from './parts/account';
 import { activity } from './parts/activity';
+import { ate } from './parts/ate';
 import { care } from './parts/care';
 import { chats } from './parts/chats';
 import { home } from './parts/home';
@@ -17,14 +18,14 @@ import { te as coreTe } from './te';
 export type Language = 'en' | 'ml' | 'ta' | 'kn' | 'te';
 
 // The words are the core files plus one file per area in ./parts.
-const en = { ...coreEn, ...account.en, ...profile.en, ...home.en, ...activity.en, ...care.en, ...chats.en, ...wellbeing.en, ...month.en, ...theme.en, ...leaderboard.en };
+const en = { ...coreEn, ...account.en, ...profile.en, ...home.en, ...activity.en, ...care.en, ...chats.en, ...wellbeing.en, ...month.en, ...theme.en, ...leaderboard.en, ...ate.en };
 export type Key = keyof typeof en;
 export type Translate = (key: Key, vars?: Record<string, string | number>) => string;
 type Table = Partial<Record<Key, string>>;
-const ml: Table = { ...coreMl, ...account.ml, ...profile.ml, ...home.ml, ...activity.ml, ...care.ml, ...chats.ml, ...wellbeing.ml, ...month.ml, ...theme.ml, ...leaderboard.ml };
-const ta: Table = { ...coreTa, ...account.ta, ...profile.ta, ...home.ta, ...activity.ta, ...care.ta, ...chats.ta, ...wellbeing.ta, ...month.ta, ...theme.ta, ...leaderboard.ta };
-const kn: Table = { ...coreKn, ...account.kn, ...profile.kn, ...home.kn, ...activity.kn, ...care.kn, ...chats.kn, ...wellbeing.kn, ...month.kn, ...theme.kn, ...leaderboard.kn };
-const te: Table = { ...coreTe, ...account.te, ...profile.te, ...home.te, ...activity.te, ...care.te, ...chats.te, ...wellbeing.te, ...month.te, ...theme.te, ...leaderboard.te };
+const ml: Table = { ...coreMl, ...account.ml, ...profile.ml, ...home.ml, ...activity.ml, ...care.ml, ...chats.ml, ...wellbeing.ml, ...month.ml, ...theme.ml, ...leaderboard.ml, ...ate.ml };
+const ta: Table = { ...coreTa, ...account.ta, ...profile.ta, ...home.ta, ...activity.ta, ...care.ta, ...chats.ta, ...wellbeing.ta, ...month.ta, ...theme.ta, ...leaderboard.ta, ...ate.ta };
+const kn: Table = { ...coreKn, ...account.kn, ...profile.kn, ...home.kn, ...activity.kn, ...care.kn, ...chats.kn, ...wellbeing.kn, ...month.kn, ...theme.kn, ...leaderboard.kn, ...ate.kn };
+const te: Table = { ...coreTe, ...account.te, ...profile.te, ...home.te, ...activity.te, ...care.te, ...chats.te, ...wellbeing.te, ...month.te, ...theme.te, ...leaderboard.te, ...ate.te };
 
 /** The languages the app speaks. `native` is the language's name written in itself, so a reader can find theirs. */
 export const LANGUAGES: { code: Language; name: string; native: string }[] = [

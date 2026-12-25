@@ -74,6 +74,9 @@ export function TodayPlanCard({
         <QuestCard
           dateLabel={dateLabel}
           items={data.diet?.items ?? []}
+          meals={data.meals}
+          removing={card.removing}
+          onRemoveEaten={card.removeEaten}
           workout={data.plan}
           workoutDone={progress.workoutDone}
           workoutBusy={card.workoutBusy}

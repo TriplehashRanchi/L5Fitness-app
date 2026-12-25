@@ -98,3 +98,22 @@ export type Suggestion = { foodId: string; slug: string; name: string; portionId
 export const suggestFromPhoto = (uploadId: string) =>
   // seen: foods in the photo that are not in the food list (in the member's language); older servers leave it out.
   api<{ suggestions: Suggestion[]; seen?: string[] }>('/meals/suggest', { method: 'POST', body: { uploadId }, timeoutMs: 60_000 });
+
+// ── What was eaten, from a photo or from the member's own words ───────────────────────────────
+
+/** One food eaten. The numbers are for ONE unit. `foodId` is null for a food outside the library (the AI's estimate). */
+export type EatenFood = {
+  foodId: string | null;
+  portionId: string | null;
+  name: string;
+  unit: string;
+  count: number;
+  kcal: [number, number];
+  protein: [number, number];
+};
+export const analyzeEaten = (from: { uploadId: string } | { text: string }) =>
+  api<{ items: EatenFood[] }>('/meals/analyze', { method: 'POST', body: from, timeoutMs: 60_000 }).then((r) => r.items);
+
+/** The calories of what was eaten, worked out the way the server does when it is saved. */
+export const eatenKcal = (foods: EatenFood[]) =>
+  foods.reduce((sum, f) => ({ min: sum.min + round5(f.kcal[0] * f.count), max: sum.max + round5(f.kcal[1] * f.count) }), { min: 0, max: 0 });
