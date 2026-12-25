@@ -58,7 +58,7 @@ export function useCountUp(to: number, delay: number, playKey?: string) {
 }
 
 /** One person on a pillar: picture in the round top, name, points, and the place as a big metal number. */
-function Pillar({ row, width, order, playKey }: { row: LeaderboardRow; width: number; order: number; playKey?: string }) {
+function Pillar({ row, width, order, playKey, label }: { row: LeaderboardRow; width: number; order: number; playKey?: string; label?: (n: number) => string }) {
   const t = useT();
   const reduce = useReducedMotion();
   const place = Math.min(3, Math.max(1, row.rank)) as Place;
@@ -81,7 +81,7 @@ function Pillar({ row, width, order, playKey }: { row: LeaderboardRow; width: nu
   const rise = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - up.value) * (height + CROWN) }] }));
 
   return (
-    <Animated.View accessible accessibilityLabel={t('lb.rowA11y', { rank: row.rank, name, n: row.points })} style={[{ width, alignItems: 'center' }, rise]}>
+    <Animated.View accessible accessibilityLabel={label ? `${row.rank}. ${name}, ${label(row.points)}` : t('lb.rowA11y', { rank: row.rank, name, n: row.points })} style={[{ width, alignItems: 'center' }, rise]}>
       {place === 1 ? (
         <View style={{ height: CROWN }}>
           <Crown size={32} />
@@ -93,7 +93,7 @@ function Pillar({ row, width, order, playKey }: { row: LeaderboardRow; width: nu
           {short}
         </Text>
         <Text {...COMPACT_TEXT} numberOfLines={1} style={{ marginTop: 1, fontSize: 13, color: MUTED, fontWeight: '600', fontVariant: ['tabular-nums'] }}>
-          {t('lb.pts', { n: points })}
+          {label ? label(points) : t('lb.pts', { n: points })}
         </Text>
         <View className="flex-1 justify-center">
           <DisplayText allowFontScaling={false} style={{ fontSize: NUMBER[place], lineHeight: NUMBER[place] * 1.1, color: metalOf(place) }}>
@@ -107,16 +107,17 @@ function Pillar({ row, width, order, playKey }: { row: LeaderboardRow; width: nu
 
 /**
  * The top three as pillars: 2nd, 1st, 3rd. The height follows the rank, so people level on points stand equally
- * high. Only people who scored get a pillar (no empty places). `playKey` plays the entrance again.
+ * high. Only people who scored get a pillar (no empty places). `playKey` plays the entrance again; `label` writes the
+ * number when it is not points ("12 days" for an event).
  */
-export function Podium({ rows, playKey }: { rows: LeaderboardRow[]; playKey?: string }) {
+export function Podium({ rows, playKey, label }: { rows: LeaderboardRow[]; playKey?: string; label?: (n: number) => string }) {
   const [room, setRoom] = useState(0);
   const width = Math.min(124, Math.floor((room - GAP * 2) / 3));
   // Last place first, the winner at the end.
   const spots = [1, 0, 2].filter((i) => rows[i]).map((i) => ({ row: rows[i], order: rows.length - 1 - i }));
   return (
     <View onLayout={(e) => setRoom(e.nativeEvent.layout.width)} className="flex-row items-end justify-center" style={{ gap: GAP, minHeight: HEIGHT[1] + CROWN, overflow: 'hidden' }}>
-      {room > 0 ? spots.map(({ row, order }) => <Pillar key={`${playKey}:${order}`} row={row} width={width} order={order} playKey={playKey} />) : null}
+      {room > 0 ? spots.map(({ row, order }) => <Pillar key={`${playKey}:${order}`} row={row} width={width} order={order} playKey={playKey} label={label} />) : null}
     </View>
   );
 }

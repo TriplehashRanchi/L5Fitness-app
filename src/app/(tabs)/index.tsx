@@ -26,6 +26,7 @@ import { todayProgress } from '@/components/today-card/plan-progress';
 import { ActiveWorkoutCard } from '@/components/active-workout/active-workout-card';
 import { SHOW_WORKOUT, TodayCardSkeleton, TodayPlanCard } from '@/components/today-plan-card';
 import { AddMealBar } from '@/components/today/add-meal-bar';
+import { EventBar } from '@/components/today/event-bar';
 import { BottomTabInset } from '@/constants/theme';
 import { useDeviceClock } from '@/hooks/use-device-clock';
 import { useHome } from '@/hooks/use-home';
@@ -283,8 +284,14 @@ export default function HomeScreen() {
           onOffsetChange={setWeekOffset}
           onNotifications={() => openInbox(true)}
           onCoach={openCoach}
-          // Under the body and before the month: a clear way to log a meal (photo, or pick from the list).
-          afterHero={<AddMealBar diet={data?.diet} />}
+          // Under the body and before the month: the admin's event. With no event, the way to log a meal.
+          afterHero={
+            role === 'member' ? (
+              <EventBar refreshKey={String(refreshing)} otherwise={<AddMealBar diet={data?.diet} />} />
+            ) : (
+              <AddMealBar diet={data?.diet} />
+            )
+          }
           hero={
             <BodyHero
               data={data}

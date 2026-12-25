@@ -24,8 +24,17 @@ const BRAND = tc('#3ddc68');
 const INK = tc('#050a07');
 // A light pill on the black and grey backgrounds; on white a white card with a soft shadow and dark text.
 const CARD = IS_LIGHT ? '#ffffff' : tc('#f4f7f4');
-const SUB = IS_LIGHT ? '#77777c' : tc('#5d6d62');
-const TITLE = IS_LIGHT ? '#151517' : INK;
+export const SUB = IS_LIGHT ? '#77777c' : tc('#5d6d62');
+export const TITLE = IS_LIGHT ? '#151517' : INK;
+/** The light surface, shared with the event card that takes this place on Home. */
+export const CARD_LOOK = {
+  backgroundColor: CARD, elevation: 3,
+  ...(IS_LIGHT
+    ? { borderWidth: 1, borderColor: 'rgba(0,0,0,0.06)', shadowColor: '#000000', shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } }
+    : { shadowColor: tc('#000'), shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }),
+} as const;
+
+const PILL = { ...CARD_LOOK, minHeight: 68, paddingLeft: 10, paddingRight: 8, gap: 12 } as const;
 
 type Slot = 'breakfast' | 'lunch' | 'snack' | 'dinner';
 const SLOT_KEY: Record<Slot, Key> = { breakfast: 'meal.breakfast', lunch: 'meal.lunch', snack: 'meal.snack', dinner: 'meal.dinner' };
@@ -37,7 +46,7 @@ const DIET_ICON: Record<DietType, string> = { vegetarian: '🥦', non_vegetarian
  * The round green button: a + that turns into a camera and back, every couple of seconds, with a soft ring
  * pulsing out behind it. Stays a still + when the phone asks for reduced motion.
  */
-function PlusCameraButton() {
+export function PlusCameraButton() {
   const reduce = useReducedMotion();
   const flip = useSharedValue(0);
   const ring = useSharedValue(0);
@@ -111,12 +120,7 @@ export function AddMealBar({ diet: day }: { diet?: Home['diet'] }) {
       accessibilityRole="button"
       accessibilityLabel={`${top}. ${title}. ${t('act.addMealA11y')}`}
       className="mt-4 flex-row items-center rounded-full active:opacity-85"
-      style={{
-        minHeight: 68, paddingLeft: 10, paddingRight: 8, gap: 12, backgroundColor: CARD, elevation: 3,
-        ...(IS_LIGHT
-          ? { borderWidth: 1, borderColor: 'rgba(0,0,0,0.06)', shadowColor: '#000000', shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } }
-          : { shadowColor: tc('#000'), shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } }),
-      }}>
+      style={PILL}>
       <View className="items-center justify-center rounded-full" style={{ width: 46, height: 46, backgroundColor: IS_LIGHT ? tc('rgba(61,220,104,0.12)') : tc('rgba(5,10,7,0.06)') }}>
         {dietType ? (
           <Text style={{ fontSize: 24 }} maxFontSizeMultiplier={1}>

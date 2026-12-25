@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { BottomSheet } from '@/components/bottom-sheet';
-import type { ChatMessage, ReportReason } from '@/lib/chat-api';
+import type { ReportReason } from '@/lib/chat-api';
 import { messageFrom } from '@/lib/http';
 import type { Key } from '@/lib/i18n';
 import { tc } from '@/lib/theme';
@@ -25,25 +25,27 @@ const REASONS: { id: ReportReason; key: Key }[] = [
 type Step = 'menu' | 'reason' | 'block' | 'done';
 
 /**
- * What a member can do with someone else's message in a community chat: report it to the team, or block
- * the person who wrote it (staff cannot be blocked). Both hide things on this phone straight away.
+ * What a member can do with someone else's message in a community chat, or photo in an event (`photo`): report it
+ * to the team, or block the person it is from (staff cannot be blocked). Both hide things on this phone straight away.
  */
-export function ReportSheet(props: SheetProps) {
+export function ReportSheet<M extends Reported>(props: SheetProps<M>) {
   // A new message starts the sheet over: each one is its own copy of the sheet, with its own steps.
   return <Sheet key={props.message?.id ?? 'none'} {...props} />;
 }
 
-type SheetProps = {
-  message: ChatMessage | null;
+type Reported = { id: string; body?: string };
+type SheetProps<M extends Reported> = {
+  message: M | null;
+  photo?: boolean;
   /** Who wrote it, as the chat shows them. */
   name: string;
   canBlock: boolean;
-  onReport: (m: ChatMessage, reason: ReportReason) => Promise<void>;
-  onBlock: (m: ChatMessage) => Promise<void>;
+  onReport: (m: M, reason: ReportReason) => Promise<void>;
+  onBlock: (m: M) => Promise<void>;
   onClose: () => void;
 };
 
-function Sheet({ message, name, canBlock, onReport, onBlock, onClose }: SheetProps) {
+function Sheet<M extends Reported>({ message, photo, name, canBlock, onReport, onBlock, onClose }: SheetProps<M>) {
   const t = useT();
   const [step, setStep] = useState<Step>('menu');
   const [busy, setBusy] = useState(false);
@@ -79,31 +81,32 @@ function Sheet({ message, name, canBlock, onReport, onBlock, onClose }: SheetPro
     </Pressable>
   );
 
-  const quoted = message ? (message.body.length > 90 ? `${message.body.slice(0, 87)}…` : message.body) : '';
-  const title = step === 'reason' ? t('ch.reportWhy') : step === 'block' ? t('ch.blockQ') : step === 'done' ? t('ch.thanks') : t('ch.reportMenuTitle');
+  const body = message?.body ?? '';
+  const quoted = body.length > 90 ? `${body.slice(0, 87)}…` : body;
+  const title = step === 'reason' ? t('ch.reportWhy') : step === 'block' ? t('ch.blockQ') : step === 'done' ? t('ch.thanks') : t(photo ? 'ev.photoMenu' : 'ch.reportMenuTitle');
 
   return (
-    <BottomSheet visible={!!message} title={title} subtitle={step === 'menu' || step === 'reason' ? quoted : undefined} onClose={onClose}>
+    <BottomSheet visible={!!message} title={title} subtitle={step === 'menu' || step === 'reason' ? quoted || undefined : undefined} onClose={onClose}>
       {message ? (
         <View>
           {step === 'menu' ? (
             <>
-              {row(t('ch.report'), () => setStep('reason'), { icon: { ios: 'flag', android: 'flag', web: 'flag' }, tone: 'bad', last: !canBlock })}
+              {row(t(photo ? 'ev.report' : 'ch.report'), () => setStep('reason'), { icon: { ios: 'flag', android: 'flag', web: 'flag' }, tone: 'bad', last: !canBlock })}
               {canBlock ? row(t('ch.block', { name }), () => setStep('block'), { icon: { ios: 'person.slash', android: 'block', web: 'block' }, tone: 'bad', last: true }) : null}
             </>
           ) : null}
           {step === 'reason'
             ? REASONS.map((r, i) =>
-                row(t(r.key), () => void run(() => onReport(message, r.id), t('ch.reportDone')), { last: i === REASONS.length - 1 })
+                row(t(r.key), () => void run(() => onReport(message, r.id), t(photo ? 'ev.reportDone' : 'ch.reportDone')), { last: i === REASONS.length - 1 })
               )
             : null}
           {step === 'block' ? (
             <View>
               <Text {...COMPACT_TEXT} className="text-sm leading-5 text-muted">
-                {t('ch.blockMsg', { name })}
+                {t(photo ? 'ev.blockMsg' : 'ch.blockMsg', { name })}
               </Text>
               <Pressable
-                onPress={() => void run(() => onBlock(message), t('ch.blockDone', { name }))}
+                onPress={() => void run(() => onBlock(message), t(photo ? 'ev.blockDone' : 'ch.blockDone', { name }))}
                 disabled={busy}
                 accessibilityRole="button"
                 className="mt-5 min-h-12 items-center justify-center rounded-full bg-accent active:opacity-80">

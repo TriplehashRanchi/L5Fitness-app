@@ -25,6 +25,8 @@ export function Screen({
   onRefresh,
   error,
   footer,
+  action,
+  longTitle,
 }: {
   title: string;
   intro?: string;
@@ -34,6 +36,10 @@ export function Screen({
   error?: string | null;
   /** Fixed at the bottom, over the content (for a main button). */
   footer?: ReactNode;
+  /** At the right of the title. */
+  action?: ReactNode;
+  /** A name someone typed, not one word of ours: smaller, on two lines. */
+  longTitle?: boolean;
 }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -51,11 +57,12 @@ export function Screen({
             <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={tc('white')} size={16} />
           </Pressable>
           <DisplayText
-            className="flex-1 text-[30px] font-bold tracking-tight text-white"
-            numberOfLines={language === 'en' ? 1 : 2}
+            className={`flex-1 font-bold tracking-tight text-white ${longTitle ? 'text-[22px]' : 'text-[30px]'}`}
+            numberOfLines={longTitle || language !== 'en' ? 2 : 1}
             adjustsFontSizeToFit={language !== 'en'}>
             {title}
           </DisplayText>
+          {action}
         </View>
         {intro ? (
           <Text {...COMPACT_TEXT} className="px-5 text-sm leading-5 text-muted">
