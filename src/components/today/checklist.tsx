@@ -24,7 +24,6 @@ const INK = tc('#050a07');
 const MUTED = tc('#8fa396');
 const WATER = tc('#38bdf8');
 const STEPS = tc('#fbbf24');
-const MEALS = tc('#fb923c');
 const HAIRLINE = tc('rgba(255,255,255,0.07)');
 const TRACK = tc('rgba(255,255,255,0.08)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
@@ -207,7 +206,7 @@ function MealsSection({
   const icon = { ios: 'fork.knife', android: 'restaurant', web: 'restaurant' } as const;
   if (slots.length === 0) {
     return (
-      <Section part="meals" first={first} icon={icon} color={MEALS} title={t('hm.meals')}>
+      <Section part="meals" first={first} icon={icon} color={BRAND} title={t('hm.meals')}>
         <Text {...COMPACT_TEXT} className="text-muted" style={{ fontSize: 14, lineHeight: 21 }}>
           {day.coaching.status === 'accepted'
             ? t('hm.noDietToday')
@@ -222,7 +221,7 @@ function MealsSection({
   }
   const allDone = day.diet.done >= day.diet.total;
   return (
-    <Section part="meals" first={first} icon={icon} color={MEALS} title={t('hm.meals')} status={t('hm.xOfY', { done: day.diet.done, total: day.diet.total })} done={allDone}>
+    <Section part="meals" first={first} icon={icon} color={BRAND} title={t('hm.meals')} status={t('hm.xOfY', { done: day.diet.done, total: day.diet.total })} done={allDone}>
       {slots.map(({ slot, items }, s) => (
         <View key={slot} style={{ marginTop: s === 0 ? 0 : 10 }}>
           <Text {...COMPACT_TEXT} className="font-bold uppercase text-muted" style={{ fontSize: 11, letterSpacing: indic ? 0 : 1, marginBottom: 2 }}>
@@ -267,7 +266,7 @@ function MealsSection({
       {planned > 0 ? (
         <View style={{ marginTop: 8, paddingTop: 12, borderTopWidth: 1, borderTopColor: HAIRLINE }}>
           <View className="overflow-hidden rounded-full" style={{ height: 6, backgroundColor: TRACK }}>
-            <View style={{ height: 6, borderRadius: 3, width: `${Math.min(100, (ticked / planned) * 100)}%`, backgroundColor: MEALS }} />
+            <View style={{ height: 6, borderRadius: 3, width: `${Math.min(100, (ticked / planned) * 100)}%`, backgroundColor: BRAND }} />
           </View>
           <Text {...COMPACT_TEXT} className="text-muted" style={{ fontSize: 12, marginTop: 6 }}>
             {splitHighlight(t('hm.eatenOf', { eaten: ticked.toLocaleString(locale), planned: planned.toLocaleString(locale) })).map((p, i) =>

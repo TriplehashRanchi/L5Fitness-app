@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { useRouter } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -20,7 +21,7 @@ import { SLOT_KEY, type MealSlot } from '@/lib/wellness-api';
 import { useLanguage, useT } from '@/providers/language-provider';
 import { tc } from '@/lib/theme';
 
-/** The Activity tab's colours: the app's own (black page, black cards with a thin line, brand green, the meal, water and steps colours). */
+/** The Activity tab's colours: the app's own (black page, black cards with a thin line, brand green for meals too, the water and steps colours). */
 export const THEME = {
   bg: tc('#000000'),
   card: tc('#000000'),
@@ -34,10 +35,6 @@ export const THEME = {
   ink: tc('#FFFFFF'),
   muted: tc('#8fa396'),
   outline: tc('rgba(143,163,150,0.5)'),
-  orange: tc('#fb923c'),
-  orangeIcon: tc('#fb923c'),
-  orangeText: tc('#fb923c'),
-  orangeTint: tc('rgba(251,146,60,0.15)'),
   steps: tc('#fbbf24'),
   stepsTint: tc('rgba(251,191,36,0.15)'),
   stepsTrack: tc('rgba(255,255,255,0.08)'),
@@ -235,8 +232,8 @@ function MealRow({ item, swap, photo, busy, canTick, onToggle }: { item: DayItem
       {photo ? (
         <Image source={{ uri: photo }} style={{ width: 48, height: 48, borderRadius: 24, opacity: item.done ? 0.8 : 1 }} contentFit="cover" transition={150} cachePolicy="memory-disk" accessibilityIgnoresInvertColors />
       ) : (
-        <View className="items-center justify-center" style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: item.done ? C.limeTint : C.orangeTint }}>
-          <SymbolView name={SLOT_ICON[item.mealSlot] ?? SLOT_ICON.snack} tintColor={item.done ? C.green : C.orangeIcon} size={20} />
+        <View className="items-center justify-center" style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: C.limeTint }}>
+          <SymbolView name={SLOT_ICON[item.mealSlot] ?? SLOT_ICON.snack} tintColor={C.green} size={20} />
         </View>
       )}
       <View className="flex-1">
@@ -266,8 +263,11 @@ function MealRow({ item, swap, photo, busy, canTick, onToggle }: { item: DayItem
 /** All the day's meals, straight on the page (no box): how many are eaten, the calories eaten, and one row per meal. */
 function MealsCard({ day, locale, pending, canTick, onToggle }: { day: MyDay; locale: string; pending: Set<string>; canTick: boolean; onToggle: (i: DayItem) => void }) {
   const t = useT();
+  const router = useRouter();
   const items = orderedItems(day.diet.items);
   const { planned, ticked } = calorieSummary(day.diet.items, day.meals);
+  // What the day allows (less after a day over), or the plan's own total from a server without the tracker.
+  const goal = day.calories?.target ?? planned;
   const photoFor = (slot: MealSlot) => {
     const type: MealType = slot === 'supplement' ? 'snack' : slot;
     return day.meals.find((m) => m.mealType === type && m.photoUrl)?.photoUrl ?? null;
@@ -285,17 +285,38 @@ function MealsCard({ day, locale, pending, canTick, onToggle }: { day: MyDay; lo
             </Text>
           ) : null}
         </View>
-        {planned > 0 ? (
-          <View className="items-end">
-            <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 18, color: C.orangeText }}>
-              {ticked.toLocaleString(locale)}
-            </Text>
-            <Text {...COMPACT_TEXT} style={{ fontSize: 12, color: C.muted }}>
-              {t('hm.ofKcal', { n: planned.toLocaleString(locale) })}
-            </Text>
-          </View>
+        {goal > 0 ? (
+          <Pressable
+            onPress={() => router.push('/calories')}
+            disabled={!day.calories}
+            hitSlop={8}
+            accessibilityRole={day.calories ? 'button' : 'text'}
+            accessibilityHint={day.calories ? t('cal.open') : undefined}
+            className="flex-row items-center active:opacity-70"
+            style={{ gap: 8 }}>
+            <View className="items-end">
+              <Text {...COMPACT_TEXT} className="font-bold" style={{ fontSize: 18, color: C.ink }}>
+                {ticked.toLocaleString(locale)}
+              </Text>
+              <Text {...COMPACT_TEXT} style={{ fontSize: 12, color: C.muted }}>
+                {t('hm.ofKcal', { n: goal.toLocaleString(locale) })}
+              </Text>
+            </View>
+            {day.calories ? <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor={C.muted} size={14} /> : null}
+          </Pressable>
         ) : null}
       </View>
+
+      {goal > 0 ? (
+        <View
+          className="overflow-hidden rounded-full"
+          style={{ height: 8, marginTop: 12, marginHorizontal: 6, backgroundColor: C.limeTint }}
+          accessible
+          accessibilityRole="progressbar"
+          accessibilityLabel={t('hm.eatenOf', { eaten: ticked.toLocaleString(locale), planned: goal.toLocaleString(locale) }).replace(/\{\/?hl\}/g, '')}>
+          <View style={{ height: 8, borderRadius: 4, width: `${Math.min(100, (ticked / goal) * 100)}%`, backgroundColor: C.lime }} />
+        </View>
+      ) : null}
 
       {items.length === 0 ? (
         <Text {...COMPACT_TEXT} style={{ fontSize: 14, lineHeight: 21, color: C.muted, paddingHorizontal: 6, paddingTop: 8, paddingBottom: 8 }}>
@@ -309,16 +330,6 @@ function MealsCard({ day, locale, pending, canTick, onToggle }: { day: MyDay; lo
         </Text>
       ) : (
         <>
-          {planned > 0 ? (
-            <View
-              className="overflow-hidden rounded-full"
-              style={{ height: 8, marginTop: 12, marginHorizontal: 6, backgroundColor: C.orangeTint }}
-              accessible
-              accessibilityRole="progressbar"
-              accessibilityLabel={t('hm.eatenOf', { eaten: ticked.toLocaleString(locale), planned: planned.toLocaleString(locale) }).replace(/\{\/?hl\}/g, '')}>
-              <View style={{ height: 8, borderRadius: 4, width: `${Math.min(100, (ticked / planned) * 100)}%`, backgroundColor: C.orange }} />
-            </View>
-          ) : null}
           <View style={{ marginTop: 10, gap: 2 }}>
             {items.map((item) => (
               <MealRow key={item.id} item={item} swap={swapFor(item, day.meals)} photo={swapFor(item, day.meals)?.photoUrl ?? photoFor(item.mealSlot)} busy={pending.has(item.id)} canTick={canTick} onToggle={() => onToggle(item)} />

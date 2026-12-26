@@ -108,7 +108,7 @@ export function Block({ title, status, children }: { title?: string; status?: st
 }
 
 /** The app's main green button. */
-export function PrimaryButton({ label, onPress, busy, disabled }: { label: string; onPress: () => void; busy?: boolean; disabled?: boolean }) {
+export function PrimaryButton({ label, onPress, busy, disabled, oneLine }: { label: string; onPress: () => void; busy?: boolean; disabled?: boolean; /** Never wraps: a long label gets smaller instead. */ oneLine?: boolean }) {
   const t = useT();
   return (
     <Pressable
@@ -118,7 +118,7 @@ export function PrimaryButton({ label, onPress, busy, disabled }: { label: strin
       accessibilityState={{ disabled: !!(busy || disabled) }}
       className="h-14 items-center justify-center rounded-full active:opacity-80"
       style={{ backgroundColor: disabled ? tc('rgba(255,255,255,0.1)') : BRAND }}>
-      <Text {...COMPACT_TEXT} className="px-4 text-center text-base font-black" style={{ color: disabled ? MUTED : tc('#050a07') }} numberOfLines={2} adjustsFontSizeToFit>
+      <Text {...COMPACT_TEXT} className="self-stretch px-4 text-center text-base font-black" style={{ color: disabled ? MUTED : tc('#050a07') }} numberOfLines={oneLine ? 1 : 2} adjustsFontSizeToFit>
         {busy ? t('prof.screen.wait') : label}
       </Text>
     </Pressable>

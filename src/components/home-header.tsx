@@ -1,6 +1,7 @@
+import { router, useFocusEffect } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { useEffect, type ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -15,20 +16,17 @@ import Svg, { Path } from 'react-native-svg';
 
 import { CoachLogo } from '@/components/coach-logo';
 import { DisplayText } from '@/components/display-text';
+import { FlameArt } from '@/components/flame-art';
 import { blobPath } from '@/lib/blob-path';
-import { addDays, formatWeekday, getWeekDays, greetingKey, isSameDay, type CalendarDay } from '@/lib/datetime';
+import { addDays, formatWeekday, getWeekDays, isSameDay, type CalendarDay } from '@/lib/datetime';
 import type { Key } from '@/lib/i18n';
+import { getScore, type Score } from '@/lib/leaderboard-api';
 import { useLanguage, useT } from '@/providers/language-provider';
 import { tc, IS_LIGHT } from '@/lib/theme';
 
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
 const BRAND = tc('#3ddc68');
-
-/** "Kunal Kumar" -> "Kunal"; an email-like name keeps the part before the @. Empty when there is no name. */
-function firstName(name: string) {
-  return name.trim().split('@')[0].split(/\s+/)[0];
-}
 
 /**
  * The bell on Home. Quiet when there is nothing new; with unread notifications it turns green,
@@ -105,7 +103,7 @@ function NotificationBell({ unread, onPress }: { unread: number; onPress: () => 
 }
 
 /**
- * The way into the AI coach, at the top right of Home: the coach's own mark (the AI pulse orb), on its own.
+ * The way into the AI coach, at the top right of Home: the coach's own mark (the dumbbell robot), on its own.
  */
 function CoachButton({ onPress }: { onPress: () => void }) {
   const t = useT();
@@ -117,8 +115,94 @@ function CoachButton({ onPress }: { onPress: () => void }) {
       accessibilityLabel={t('hm.askCoach')}
       className="items-center justify-center active:opacity-80"
       style={{ width: 46, height: 46 }}>
-      <CoachLogo size={50} />
+      <CoachLogo size={46} />
     </Pressable>
+  );
+}
+
+/** 950, 4,820, then 12.4k: short enough for the pill. On a very narrow phone 4.8k already. */
+function shortCount(n: number, locale: string, narrow: boolean) {
+  if (n < (narrow ? 1000 : 10_000)) return n.toLocaleString(locale);
+  return `${(Math.floor(n / 100) / 10).toLocaleString(locale)}k`;
+}
+
+/** One of the two round pills at the top left of Home: a picture and a number. */
+function ScorePill({ icon, text, label, shrinks, onPress }: { icon: ReactNode; text: string; label: string; shrinks?: boolean; onPress: () => void }) {
+  const { width } = useWindowDimensions();
+  // Both pills, the bell and the coach have to fit in one row.
+  const side = width < 350 ? 8 : 11;
+  return (
+    <Pressable
+      onPress={onPress}
+      hitSlop={{ top: 6, bottom: 6 }}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      className={`flex-row items-center justify-center rounded-full active:opacity-80 ${shrinks ? 'shrink' : ''}`}
+      style={{ height: 34, gap: 5, paddingHorizontal: side, borderWidth: 1, borderColor: tc('rgba(255,255,255,0.1)'), backgroundColor: tc('#0b1a11') }}>
+      {icon}
+      <Text maxFontSizeMultiplier={1.15} numberOfLines={1} adjustsFontSizeToFit={shrinks} className="shrink font-black text-white" style={{ fontSize: 14, fontVariant: ['tabular-nums'] }}>
+        {text}
+      </Text>
+    </Pressable>
+  );
+}
+
+/**
+ * The top of Home, which stays in place while the page scrolls: the streak and the XP at the left, the bell and the
+ * AI coach at the right. `refreshKey` changes when something was logged, so the numbers are asked for again.
+ */
+export function HomeTopBar({ unread, locale, refreshKey, onNotifications, onCoach }: {
+  unread: number;
+  locale: string;
+  refreshKey: string;
+  onNotifications: () => void;
+  /** Opens the AI coach. (The member's own profile is the Profile tab.) */
+  onCoach: () => void;
+}) {
+  const t = useT();
+  const { width } = useWindowDimensions();
+  /** Null until the first answer; a failed look keeps what is shown. */
+  const [score, setScore] = useState<Score | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      // A moment later, so what was just logged is saved first, and quick taps ask once.
+      const timer = setTimeout(() => {
+        getScore()
+          .then((next) => live && setScore(next))
+          .catch(() => undefined);
+      }, 600);
+      return () => {
+        live = false;
+        clearTimeout(timer);
+      };
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [refreshKey])
+  );
+  const streak = score?.streak ?? 0;
+  const xp = score ? t('hm.xp', { n: shortCount(score.xp, locale, width < 350) }) : '–';
+  return (
+    <View className="flex-row items-center justify-between px-5" style={{ gap: 12 }}>
+      <View className="flex-1 flex-row items-center" style={{ gap: 8 }}>
+        <ScorePill
+          icon={<View style={{ opacity: streak ? 1 : 0.4 }}><FlameArt width={13} /></View>}
+          text={score ? String(streak) : '–'}
+          label={score ? `${t('act.streak')}: ${t(streak === 1 ? 'care.streakOne' : 'care.streakMany', { n: streak })}` : t('act.streak')}
+          onPress={() => router.push('/streak' as never)}
+        />
+        <ScorePill
+          icon={<SymbolView name={{ ios: 'bolt.fill', android: 'bolt', web: 'bolt' }} tintColor={BRAND} size={15} />}
+          text={xp}
+          shrinks
+          label={score ? xp : t('lb.title')}
+          onPress={() => router.push('/leaderboard' as never)}
+        />
+      </View>
+      <View className="flex-row items-center gap-2.5">
+        <NotificationBell unread={unread} onPress={onNotifications} />
+        <CoachButton onPress={onCoach} />
+      </View>
+    </View>
   );
 }
 
@@ -159,33 +243,24 @@ export function WeekArrows({ onStep }: { onStep: (step: number) => void }) {
 }
 
 /**
- * Big title, month row with the joined previous/next pill, and the 7-day strip.
+ * The body, then the month row with the joined previous/next pill, and the 7-day strip.
  * The arrows only move the week that is shown; the plan and numbers below are always today's.
  */
 export function HomeHeader({
-  userName,
-  unread,
   today,
   firstWeekday,
   locale,
   offset,
   onOffsetChange,
-  onNotifications,
-  onCoach,
   hero,
   afterHero,
 }: {
-  userName: string;
-  unread: number;
   today: CalendarDay;
   firstWeekday: number;
   locale: string;
   offset: number;
   onOffsetChange: (offset: number) => void;
-  onNotifications: () => void;
-  /** Opens the AI coach. (The member's own profile is the Profile tab.) */
-  onCoach: () => void;
-  /** Shown under the greeting, above the calendar. */
+  /** Shown first, above the calendar. */
   hero?: ReactNode;
   /** Right under the hero, before the month row (the Add meal button). */
   afterHero?: ReactNode;
@@ -196,22 +271,7 @@ export function HomeHeader({
   const shownMonth = monthYear(days[3], locale);
 
   return (
-    <View className="px-5 pt-3">
-      <View className="flex-row items-center justify-between gap-4">
-        <View className="flex-1">
-          <Text {...COMPACT_TEXT} className="text-sm font-semibold text-muted" numberOfLines={1}>
-            {t(greetingKey(new Date().getHours()))}
-          </Text>
-          <DisplayText className="text-[32px] leading-10 tracking-tight text-white" numberOfLines={1}>
-            {firstName(userName) || t('hm.athlete')}
-          </DisplayText>
-        </View>
-        <View className="flex-row items-center gap-2.5">
-          <NotificationBell unread={unread} onPress={onNotifications} />
-          <CoachButton onPress={onCoach} />
-        </View>
-      </View>
-
+    <View className="px-5">
       {hero}
       {afterHero}
 

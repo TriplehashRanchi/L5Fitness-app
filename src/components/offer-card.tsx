@@ -10,11 +10,11 @@ import { ConfirmSheet } from '@/components/confirm-sheet';
 import { DisplayText } from '@/components/display-text';
 import { useDeviceClock } from '@/hooks/use-device-clock';
 import { getZonedParts, toDayKey } from '@/lib/datetime';
-import { getChallenge, startChallenge, type ChallengeState, type Habit } from '@/lib/challenge-api';
+import { getChallenge, startChallenge, type ChallengeState } from '@/lib/challenge-api';
 import { messageFrom } from '@/lib/http';
-import { splitHighlight, type Key } from '@/lib/i18n';
+import { splitHighlight } from '@/lib/i18n';
 import { useAuth } from '@/providers/auth-provider';
-import { useLanguage, useT } from '@/providers/language-provider';
+import { useLanguage } from '@/providers/language-provider';
 import { useProfile } from '@/providers/profile-provider';
 import { tc } from '@/lib/theme';
 
@@ -39,14 +39,6 @@ const CHALLENGE = {
   days: 90,
   goalDays: 75,
 } as const;
-
-/** The four daily habits, in the order shown under the certificate. */
-const HABITS: { id: Habit; label: Key }[] = [
-  { id: 'meal', label: 'hm.habitMeal' },
-  { id: 'water', label: 'hm.water' },
-  { id: 'move', label: 'hm.habitMove' },
-  { id: 'checkin', label: 'hm.habitCheckin' },
-];
 
 const dayToMs = (key: string) => {
   const [y, m, d] = key.split('-').map(Number);
@@ -371,44 +363,10 @@ function ChatButton({ label, onPress }: { label: string; onPress: () => void }) 
   );
 }
 
-/** The four habits with a tick on the ones done today. */
-function TodayHabits({ done, needed }: { done: Habit[]; needed: number }) {
-  const t = useT();
-  const counted = done.length >= needed;
-  const list = HABITS.map((h) => t(done.includes(h.id) ? 'hm.habitDone' : 'hm.habitNotDone', { habit: t(h.label) })).join(', ');
-  return (
-    <View
-      accessible
-      accessibilityLabel={t('hm.habitsA11y', { done: done.length, total: HABITS.length, list })}
-      style={{ marginTop: 14 }}>
-      <Text {...COMPACT_TEXT} className="font-semibold" style={{ color: counted ? tc('#ffffff') : MUTED, fontSize: 13 }}>
-        {counted ? t('hm.todayCounts') : t('hm.todayNeeded', { done: done.length, needed })}
-      </Text>
-      <View className="flex-row" style={{ gap: 6, marginTop: 8 }}>
-        {HABITS.map((h) => {
-          const on = done.includes(h.id);
-          return (
-            <View key={h.id} className="flex-1 items-center rounded-2xl" style={{ paddingVertical: 8, gap: 4, borderWidth: 1.5, borderColor: on ? BRAND : tc('rgba(255,255,255,0.14)') }}>
-              <SymbolView
-                name={on ? { ios: 'checkmark.circle.fill', android: 'check_circle', web: 'check_circle' } : { ios: 'circle', android: 'radio_button_unchecked', web: 'radio_button_unchecked' }}
-                tintColor={on ? BRAND : MUTED}
-                size={18}
-              />
-              <Text {...COMPACT_TEXT} numberOfLines={1} adjustsFontSizeToFit className="font-bold" style={{ color: on ? tc('#ffffff') : MUTED, fontSize: 11.5 }}>
-                {t(h.label)}
-              </Text>
-            </View>
-          );
-        })}
-      </View>
-    </View>
-  );
-}
-
 /**
  * The 90-day challenge, told with one object: a certificate already made out to the member. A stamp says
  * where they stand (LOCKED, then DAY 12 / 90, then EARNED), and under it are their habit days so far.
- * `refreshKey` changes when something is logged on Home, so today's ticks keep up.
+ * `refreshKey` changes when something is logged on Home, so the count keeps up.
  */
 export function OfferCard({ refreshKey }: { refreshKey?: string }) {
   const { t, language } = useLanguage();
@@ -479,10 +437,10 @@ export function OfferCard({ refreshKey }: { refreshKey?: string }) {
   return (
     <View className="mx-5 mb-6" style={{ paddingTop: 8 }}>
       <ChallengeTitle status={status} hot={!!entry && !over && !paused} />
-      <DisplayText {...COMPACT_TEXT} accessibilityRole="header" style={{ color: tc('#ffffff'), fontSize: indic ? 25 : 31, lineHeight: 37, letterSpacing: indic ? 0 : -0.8, marginTop: 18 }}>
+      <DisplayText {...COMPACT_TEXT} accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={{ color: tc('#ffffff'), fontSize: indic ? 20 : 23, lineHeight: 30, letterSpacing: indic ? 0 : -0.5, marginTop: 18 }}>
         {reached ? t('hm.headEarned') : t('hm.headYours')}
       </DisplayText>
-      <Text {...COMPACT_TEXT} style={{ color: MUTED, fontSize: 14, lineHeight: 20, marginTop: 6 }}>
+      <Text {...COMPACT_TEXT} numberOfLines={2} adjustsFontSizeToFit style={{ color: MUTED, fontSize: 13.5, lineHeight: 20, marginTop: 4 }}>
         {splitHighlight(t('hm.chRules', { n: rules.habitsNeeded, goal: rules.goalDays, days: rules.days, litres: rules.waterMl / 1000, steps: rules.steps.toLocaleString(format.locale) })).map((p, i) =>
           p.highlight ? (
             <Text key={i} className="font-bold text-white">
@@ -561,8 +519,6 @@ export function OfferCard({ refreshKey }: { refreshKey?: string }) {
             <Text {...COMPACT_TEXT} className="font-semibold" style={{ color: MUTED, fontSize: 13, marginTop: 14 }}>
               {t('hm.pausedRest')}
             </Text>
-          ) : !reached ? (
-            <TodayHabits done={entry.todayHabits} needed={rules.habitsNeeded} />
           ) : null}
 
           <ChatButton label={reached ? t('hm.planNext') : t('hm.messageDietitian')} onPress={toChat} />

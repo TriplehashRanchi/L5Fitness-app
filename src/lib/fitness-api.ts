@@ -250,6 +250,8 @@ export async function createMeal(input: {
     // A food outside the library, with the range for one unit.
     | { name: string; unit: string; count: number; kcal: [number, number]; protein: [number, number] }
   )[];
+  /** Foods the photo showed that the food list does not have: the server adds their calories. */
+  unlisted?: string[];
   /** A planned item this was eaten instead of: it is ticked in the same step. */
   replacesItemId?: string;
   /** Eaten on top of the plan. */
@@ -341,7 +343,23 @@ export type MyDay = {
   steps: { value: number | null; goal: number };
   meals: Meal[];
   workouts: { id: string; title: string; startedAt: string; durationMin: number; calories: number }[];
+  /** Eaten against the day's calories. Null (or missing, from an older server) while the tracker is off. */
+  calories?: CalorieDay | null;
 };
+
+/** One day of the calorie tracker. `target` is what the day allows; `lighter` when it is less than the usual `base`. */
+export type CalorieDay = {
+  day: string;
+  base: number | null;
+  target: number | null;
+  lighter: boolean;
+  eaten: number;
+  /** How many things eaten have no calories yet. */
+  unknown: number;
+};
+
+/** The `days` days up to `to`, oldest first; empty while the tracker is off. */
+export const getCalories = (to: string, days: number) => api<{ to: string; days: CalorieDay[] }>(`/me/calories?to=${to}&days=${days}`);
 
 /** `day` is a calendar day, YYYY-MM-DD. */
 export function getMyDay(day: string) {

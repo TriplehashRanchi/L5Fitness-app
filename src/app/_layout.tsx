@@ -148,6 +148,8 @@ function RootNavigator() {
             <Stack.Screen name="community/manage/[id]" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
             <Stack.Screen name="family" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
             <Stack.Screen name="measures" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="streak" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
+            <Stack.Screen name="calories" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
             <Stack.Screen name="milestones" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
             <Stack.Screen name="event/[id]" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />
             <Stack.Screen name="leaderboard" options={{ animation: 'slide_from_right' }} /* i18n-ignore: a route name */ />

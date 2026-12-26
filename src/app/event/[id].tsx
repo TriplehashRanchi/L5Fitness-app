@@ -7,7 +7,7 @@ import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native'
 import { Avatar } from '@/components/avatar';
 import { DisplayText } from '@/components/display-text';
 import { Confetti, Podium } from '@/components/leaderboard-podium';
-import { EventFeed, SendingPhoto } from '@/components/event-feed';
+import { CalendarKey, EventCalendar, Flame } from '@/components/event-calendar';
 import { EventInfo, EventMenu } from '@/components/event-info';
 import { MealCamera } from '@/components/meal-camera';
 import { Block, GhostButton, PrimaryButton, Screen } from '@/components/screen';
@@ -15,7 +15,7 @@ import { CheckDot } from '@/components/today-card/ui';
 import { useDeviceClock } from '@/hooks/use-device-clock';
 import { useForegroundReload } from '@/hooks/use-foreground-reload';
 import { useTakePhoto, type TakenPhoto } from '@/hooks/use-take-photo';
-import { addEventPhoto, getEvent, getEventFeed, joinEvent, leaveEvent, shortDay, type EventDetail, type EventPhoto, type EventResult } from '@/lib/events-api';
+import { addEventPhoto, getEvent, joinEvent, leaveEvent, shortDay, type EventDetail, type EventResult } from '@/lib/events-api';
 import { uploadPhoto } from '@/lib/fitness-api';
 import { confirmHaptic } from '@/lib/haptics';
 import { ApiError, messageFrom, NetworkError } from '@/lib/http';
@@ -24,13 +24,10 @@ import { useLanguage } from '@/providers/language-provider';
 
 const BRAND = tc('#3ddc68');
 const INK = tc('#050a07');
-const MUTED = tc('#8fa396');
 const LINE = tc('rgba(255,255,255,0.1)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 /** People listed before the rest is left out (the member's own row always shows). */
 const LISTED = 50;
-/** How often new photos are looked for while the page is open. */
-const FEED_EVERY_MS = 30_000;
 
 /** Photo errors already carry a clear sentence; server and network errors go through messageFrom. */
 const problemOf = (e: unknown) => (e instanceof ApiError || e instanceof NetworkError ? messageFrom(e) : e instanceof Error ? e.message : messageFrom(e));
@@ -98,8 +95,9 @@ function Results({ results, joined, myDays }: { results: EventResult[]; joined: 
 }
 
 /**
- * One event. Before joining: what it is. After: everyone's photos day by day like a group chat, with one line at the
- * bottom for today's photo (taken now, never from the gallery), and the rest behind the three dots. Then the results.
+ * One event. Before joining: what it is. After: a calendar of its days, filled on the
+ * days the member added a photo (their own days only, nobody else's), with one line at the bottom for today's
+ * photo (taken now, never from the gallery), and the rest behind the three dots. Then the results.
  * `shoot=1` (the camera on Home) opens the camera straight away.
  */
 export default function EventScreen() {
@@ -115,9 +113,8 @@ export default function EventScreen() {
   const [draft, setDraft] = useState<TakenPhoto | null>(null);
   /** The photo being saved, or one that could not be saved and can be tried again. */
   const [photo, setPhoto] = useState<TakenPhoto | null>(null);
-  const [feed, setFeed] = useState<{ today: string; photos: EventPhoto[]; hasMore: boolean } | null>(null);
-  const [tab, setTab] = useState<'everyone' | 'mine'>('everyone');
-  const [loadingMore, setLoadingMore] = useState(false);
+  const [flame, setFlame] = useState(false);
+  const endFlame = useCallback(() => setFlame(false), []);
   /** Already uploaded, so trying again does not upload it twice. */
   const uploaded = useRef<{ uri: string; id: string } | null>(null);
 
@@ -129,54 +126,12 @@ export default function EventScreen() {
       setError(messageFrom(e));
     }
   }, [id]);
-  const joined = !!data?.event.joined;
-  /** The newest photos; older ones already on the page stay below them. A failed look keeps what is shown. */
-  const loadFeed = useCallback(
-    async ({ fresh = false, quiet = false } = {}) => {
-      try {
-        const next = await getEventFeed(id);
-        setFeed((now) => {
-          const last = next.photos.at(-1);
-          if (fresh || !now || !last || !next.hasMore) return next;
-          const older = now.photos.filter((p) => p.createdAt < last.createdAt && !next.photos.some((n) => n.id === p.id));
-          return older.length ? { ...next, photos: [...next.photos, ...older], hasMore: now.hasMore } : next;
-        });
-      } catch (e) {
-        if (!quiet) setError(messageFrom(e));
-      }
-    },
-    [id]
-  );
   useFocusEffect(
     useCallback(() => {
       void load();
     }, [load])
   );
-  useFocusEffect(
-    useCallback(() => {
-      if (!joined) return;
-      void loadFeed();
-      const timer = setInterval(() => void loadFeed({ quiet: true }), FEED_EVERY_MS);
-      return () => clearInterval(timer);
-    }, [joined, loadFeed])
-  );
-  useForegroundReload(() => {
-    void load();
-    if (joined) void loadFeed();
-  });
-  const more = async () => {
-    const last = feed?.photos.at(-1);
-    if (!last || loadingMore) return;
-    setLoadingMore(true);
-    try {
-      const next = await getEventFeed(id, last.id);
-      setFeed((now) => now && { ...now, photos: [...now.photos, ...next.photos.filter((p) => !now.photos.some((n) => n.id === p.id))], hasMore: next.hasMore });
-    } catch (e) {
-      setError(messageFrom(e));
-    } finally {
-      setLoadingMore(false);
-    }
-  };
+  useForegroundReload(() => void load());
 
   const act = async (what: 'join' | 'leave', run: () => Promise<EventDetail>) => {
     if (busy) return;
@@ -196,20 +151,19 @@ export default function EventScreen() {
   const save = async (shot: TakenPhoto) => {
     setDraft(null);
     setPhoto(shot);
-    setTab('everyone');
     setBusy('photo');
     setError(null);
     try {
       if (uploaded.current?.uri !== shot.uri) uploaded.current = { uri: shot.uri, id: await uploadPhoto(shot.uri, shot.mimeType) };
       setData(await addEventPhoto(id, uploaded.current.id));
-      await loadFeed();
       confirmHaptic();
       setPhoto(null);
+      setFlame(true);
     } catch (e) {
       if (e instanceof ApiError && e.code === 'ALREADY_ADDED') {
-        // From another phone, meanwhile: show that one.
+        // From another phone, meanwhile: show that day as done.
         setPhoto(null);
-        await Promise.all([load(), loadFeed()]);
+        await load();
       }
       setError(problemOf(e));
     } finally {
@@ -232,17 +186,24 @@ export default function EventScreen() {
 
   const refresh = async () => {
     setRefreshing(true);
-    await Promise.all([load(), joined ? loadFeed({ fresh: true }) : null]);
+    await load();
     setRefreshing(false);
   };
 
   /** The one thing to do now, always in reach at the bottom. */
   const footer = !event || event.status === 'ended' ? null : !event.joined ? (
-    <PrimaryButton label={t('ev.joinBig')} busy={busy === 'join'} onPress={() => void act('join', () => joinEvent(id))} />
+    <PrimaryButton oneLine label={t('ev.joinBig')} busy={busy === 'join'} onPress={() => void act('join', () => joinEvent(id))} />
   ) : !open ? null : draft ? (
     <View className="flex-row items-center" style={{ gap: 12 }}>
       <View className="flex-1"><GhostButton label={t('ev.retake')} onPress={() => void take()} /></View>
       <View className="flex-1"><PrimaryButton label={t('ev.post')} onPress={() => void save(draft)} /></View>
+    </View>
+  ) : photo && busy !== 'photo' ? (
+    <PrimaryButton label={t('common.tryAgain')} onPress={() => void save(photo)} />
+  ) : photo ? (
+    <View accessible accessibilityLiveRegion="polite" className="flex-row items-center rounded-full" style={{ minHeight: 60, gap: 12, paddingHorizontal: 20, backgroundColor: tc('#1b1b1d') }}>
+      <ActivityIndicator color={BRAND} />
+      <Text {...COMPACT_TEXT} className="flex-1 text-base font-bold text-white">{t('ev.saving')}</Text>
     </View>
   ) : event.doneToday ? (
     <View accessible accessibilityLiveRegion="polite" className="flex-row items-center rounded-full" style={{ minHeight: 60, gap: 12, paddingHorizontal: 16, backgroundColor: tc('#1b1b1d') }}>
@@ -253,12 +214,10 @@ export default function EventScreen() {
     // One line, like the box to write in a chat: the words, and a round camera at the right.
     <Pressable
       onPress={() => void take()}
-      disabled={!!photo}
       accessibilityRole="button"
       accessibilityLabel={t('ev.addToday')}
-      accessibilityState={{ busy: busy === 'photo', disabled: !!photo }}
       className="flex-row items-center rounded-full active:opacity-80"
-      style={{ minHeight: 68, gap: 12, paddingLeft: 24, paddingRight: 6, backgroundColor: tc('#1b1b1d'), opacity: photo ? 0.5 : 1 }}>
+      style={{ minHeight: 68, gap: 12, paddingLeft: 24, paddingRight: 6, backgroundColor: tc('#1b1b1d') }}>
       <Text {...COMPACT_TEXT} numberOfLines={2} className="flex-1 text-base font-bold text-white">{t('ev.addToday')}</Text>
       <View className="items-center justify-center rounded-full" style={{ width: 56, height: 56, backgroundColor: BRAND }}>
         <SymbolView name={{ ios: 'camera.fill', android: 'photo_camera', web: 'photo_camera' }} tintColor={INK} size={24} />
@@ -308,60 +267,26 @@ export default function EventScreen() {
             ) : null}
 
             {event.joined && event.status !== 'upcoming' ? (
-              <View className="px-5" style={{ marginTop: 10 }}>
-                <View className="flex-row" accessibilityRole="tablist" style={{ gap: 22, marginBottom: 8, borderBottomWidth: 1, borderBottomColor: LINE }}>
-                  {(['everyone', 'mine'] as const).map((k) => (
-                    <Pressable key={k} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} className="min-h-11 justify-center active:opacity-60" style={{ borderBottomWidth: 2, borderBottomColor: tab === k ? BRAND : 'transparent' }}>
-                      <Text {...COMPACT_TEXT} className="text-base font-bold" style={{ color: tab === k ? tc('#ffffff') : MUTED }}>{t(k === 'mine' ? 'ev.myPhotos' : 'ev.everyone')}</Text>
-                    </Pressable>
-                  ))}
+              <View className="px-5" style={{ marginTop: 24 }}>
+                <View className="flex-row items-baseline justify-between" style={{ gap: 12, marginBottom: 16 }}>
+                  <DisplayText {...COMPACT_TEXT} className="flex-1 text-white" style={{ fontSize: 20, lineHeight: 28 }}>{t('ev.done', { n: event.myDays })}</DisplayText>
+                  <Text {...COMPACT_TEXT} className="text-sm text-muted">{t('ev.dayOf', { n: event.day, total: event.totalDays })}</Text>
                 </View>
-                {tab === 'everyone' && photo ? <SendingPhoto uri={photo.uri} failed={busy !== 'photo'} onRetry={() => void save(photo)} /> : null}
-                {tab === 'everyone' && !feed ? <ActivityIndicator color={BRAND} style={{ marginTop: 24 }} /> : null}
-                {(tab === 'mine' ? !data.entries.length : feed && !feed.photos.length && !photo) ? (
-                  <Text {...COMPACT_TEXT} className="py-8 text-center text-base text-muted">{t('ev.feedEmpty')}</Text>
-                ) : null}
-                {tab === 'everyone' && feed ? <EventFeed photos={feed.photos} today={feed.today} onChanged={() => void loadFeed({ fresh: true })} /> : null}
-                {tab === 'everyone' && feed?.hasMore ? (
-                  <View style={{ marginTop: 20 }}>
-                    <GhostButton label={t('act.showMore')} busy={loadingMore} onPress={() => void more()} />
-                  </View>
-                ) : null}
-                {tab === 'mine' ? (
-                    <View className="flex-row flex-wrap" style={{ marginHorizontal: -4, marginTop: 6 }}>
-                      {data.entries.map((e) => (
-                        <View key={e.day} style={{ width: '33.333%', padding: 4 }}>
-                          <Image
-                            source={{ uri: e.url, cacheKey: e.url.split('?')[0] }}
-                            style={{ width: '100%', aspectRatio: 1, borderRadius: 14, backgroundColor: tc('rgba(255,255,255,0.06)') }}
-                            contentFit="cover"
-                            cachePolicy="disk"
-                            recyclingKey={e.day}
-                            accessibilityLabel={t('ev.photoOf', { date: shortDay(e.day, format.locale) })}
-                            accessibilityIgnoresInvertColors
-                          />
-                          <Text {...COMPACT_TEXT} numberOfLines={1} className="mt-1 text-center text-xs" style={{ color: MUTED }}>
-                            {shortDay(e.day, format.locale)}
-                          </Text>
-                        </View>
-                      ))}
-                    </View>
-                ) : null}
+                <EventCalendar event={event} days={data.entries.map((e) => e.day)} />
+                <CalendarKey live={event.status === 'live'} />
+                {flame ? <Flame onDone={endFlame} /> : null}
               </View>
             ) : null}
           </>
         ) : null}
       </Screen>
-      {event ? (
+      {data && event ? (
         <EventMenu
           visible={menu}
           event={event}
           busy={busy === 'leave'}
-          onMyPhotos={() => {
-            setTab('mine');
-            setMenu(false);
-          }}
-        onLeave={() => void act('leave', () => leaveEvent(id))}
+          photos={data.entries}
+          onLeave={() => void act('leave', () => leaveEvent(id))}
           onClose={() => setMenu(false)}
         />
       ) : null}

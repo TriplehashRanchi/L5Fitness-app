@@ -34,19 +34,20 @@ export function nextTask(day: MyDay): NextTask | null {
 }
 
 /**
- * Calories of the planned meals, and of what was eaten: the ticked ones (what was really eaten, when that was
- * something else) and anything extra. Items without calories are left out.
+ * The day's planned calories, and those eaten: ticked items (or what was eaten instead), extras, and meals added
+ * on their own. A meal added at the time of a ticked item is its photo, so the larger of the two counts, not both.
+ * The same rule as the server's `eatenIn` (services/calories.js).
  */
 export function calorieSummary(items: DayItem[], meals: Meal[] = []) {
-  let planned = 0;
-  let ticked = 0;
-  for (const i of items) {
-    planned += i.calories ?? 0;
-    const swap = swapFor(i, meals);
-    if (i.done) ticked += (swap ? midKcal(swap) : i.calories) ?? 0;
-  }
-  for (const m of extrasOf(meals)) ticked += midKcal(m) ?? 0;
-  return { planned, ticked };
+  const sum = (list: (number | null | undefined)[]) => list.reduce<number>((n, kcal) => n + (kcal ?? 0), 0);
+  const swaps = items.flatMap((i) => swapFor(i, meals) ?? []);
+  const ticked = items.filter((i) => i.done && !swapFor(i, meals));
+  const own = meals.filter((m) => !m.isExtra && !swaps.includes(m));
+  const slots = new Set<string>([...ticked.map((i) => i.mealSlot), ...own.map((m) => m.mealType)]);
+  const bySlot = [...slots].map((slot) =>
+    Math.max(sum(ticked.filter((i) => i.mealSlot === slot).map((i) => i.calories)), sum(own.filter((m) => m.mealType === slot).map(midKcal)))
+  );
+  return { planned: sum(items.map((i) => i.calories)), ticked: sum(swaps.map(midKcal)) + sum(extrasOf(meals).map(midKcal)) + sum(bySlot) };
 }
 
 /** A short line for how far along the day is. Show it with `t(progressLineKey(percent))`. */

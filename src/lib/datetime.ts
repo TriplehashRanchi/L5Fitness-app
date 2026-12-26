@@ -158,14 +158,6 @@ export function formatLongDate(date: Date, { locale, timeZone }: FormatOptions) 
   );
 }
 
-/** Which greeting fits the hour. Show it with `t(greetingKey(hour))`. */
-export function greetingKey(hour: number) {
-  if (hour >= 5 && hour < 12) return 'common.goodMorning' as const;
-  if (hour >= 12 && hour < 17) return 'common.goodAfternoon' as const;
-  if (hour >= 17 && hour < 22) return 'common.goodEvening' as const;
-  return 'common.lateNight' as const;
-}
-
 /** Milliseconds until the next wall-clock minute starts. */
 export function msUntilNextMinute(now: Date) {
   return 60_000 - (now.getTime() % 60_000) + 50;

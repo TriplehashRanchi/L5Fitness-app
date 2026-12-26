@@ -16,10 +16,6 @@ export const en = {
   'common.back': 'Back',
   'common.today': 'Today',
   'common.yesterday': 'Yesterday',
-  'common.goodMorning': 'Good morning',
-  'common.goodAfternoon': 'Good afternoon',
-  'common.goodEvening': 'Good evening',
-  'common.lateNight': 'Late night grind',
 
   // Tabs
   'tabs.home': 'Home',
@@ -181,7 +177,7 @@ export const en = {
   'meal.suggesting': 'Looking at your photo…',
   'meal.suggested': 'Suggested from your photo. Check each one and change what is wrong.',
   'meal.suggestNone': 'No foods from our list were found in this photo. Pick your foods below.',
-  'meal.suggestSaw': 'Seen in the photo but not in our list: {names}. Pick the closest food below, or write it in the note.',
+  'meal.suggestSaw': 'Also in the photo: {names}. Their calories are added after you save.',
   'meal.note': 'Note',
   'meal.optional': '(optional)',
   'meal.notePlaceholder': 'Anything else about this meal',

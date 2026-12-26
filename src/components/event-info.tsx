@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import { useEffect, useState, type ReactNode } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -43,12 +44,37 @@ export function EventInfo({ event }: { event: Event }) {
   );
 }
 
-type MenuProps = { event: Event; busy: boolean; onMyPhotos: () => void; onLeave: () => void; onClose: () => void };
+type MenuProps = { event: Event; busy: boolean; photos: EventDetail['entries']; onLeave: () => void; onClose: () => void };
 
 /** What the three dots of an event the member is in open: about it, their own photos, and the way out (asked twice). */
 export function EventMenu({ visible, ...props }: MenuProps & { visible: boolean }) {
   // Made anew each time it opens, so it always starts at the choices.
   return visible ? <Menu {...props} /> : null;
+}
+
+/** The member's own photos in the event, which nobody else in it sees. */
+function MyPhotos({ photos }: { photos: EventDetail['entries'] }) {
+  const { t } = useLanguage();
+  const { format } = useDeviceClock();
+  if (!photos.length) return <Text {...COMPACT_TEXT} className="py-8 text-center text-base text-muted">{t('ev.feedEmpty')}</Text>;
+  return (
+    <View className="flex-row flex-wrap" style={{ marginHorizontal: -4 }}>
+      {photos.map((e) => (
+        <View key={e.day} style={{ width: '33.333%', padding: 4 }}>
+          <Image
+            source={{ uri: e.url, cacheKey: e.url.split('?')[0] }}
+            style={{ width: '100%', aspectRatio: 1, borderRadius: 14, backgroundColor: tc('rgba(255,255,255,0.06)') }}
+            contentFit="cover"
+            cachePolicy="disk"
+            recyclingKey={e.day}
+            accessibilityLabel={t('ev.photoOf', { date: shortDay(e.day, format.locale) })}
+            accessibilityIgnoresInvertColors
+          />
+          <Text {...COMPACT_TEXT} numberOfLines={1} className="mt-1 text-center text-xs text-muted">{shortDay(e.day, format.locale)}</Text>
+        </View>
+      ))}
+    </View>
+  );
 }
 
 type Icon = SymbolViewProps['name'];
@@ -109,21 +135,23 @@ function Dropdown({ onClose, children }: { onClose: () => void; children: ReactN
   );
 }
 
-function Menu({ event, busy, onMyPhotos, onLeave, onClose }: MenuProps) {
+function Menu({ event, busy, photos, onLeave, onClose }: MenuProps) {
   const { t } = useLanguage();
-  const [step, setStep] = useState<'menu' | 'info' | 'leave'>('menu');
+  const [step, setStep] = useState<'menu' | 'info' | 'photos' | 'leave'>('menu');
   if (step === 'menu')
     return (
       <Dropdown onClose={onClose}>
         <Row icon={{ ios: 'info.circle', android: 'info', web: 'info' }} label={t('ev.about')} onPress={() => setStep('info')} />
-        {event.status === 'upcoming' ? null : <Row icon={{ ios: 'photo.on.rectangle', android: 'photo_library', web: 'photo_library' }} label={t('ev.myPhotos')} onPress={onMyPhotos} />}
+        {event.status === 'upcoming' ? null : <Row icon={{ ios: 'photo.on.rectangle', android: 'photo_library', web: 'photo_library' }} label={t('ev.myPhotos')} onPress={() => setStep('photos')} />}
         {event.status === 'ended' ? null : <Row bad icon={{ ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout' }} label={t('ev.leave')} onPress={() => setStep('leave')} />}
       </Dropdown>
     );
   return (
-    <BottomSheet visible title={step === 'leave' ? t('ev.leaveQ') : event.title} onClose={onClose}>
+    <BottomSheet visible title={step === 'leave' ? t('ev.leaveQ') : step === 'photos' ? t('ev.myPhotos') : event.title} onClose={onClose}>
       {step === 'info' ? (
         <EventInfo event={event} />
+      ) : step === 'photos' ? (
+        <MyPhotos photos={photos} />
       ) : (
         <View style={{ gap: 18 }}>
           <Text {...COMPACT_TEXT} className="text-[15px] leading-[22px] text-white">{t('ev.leaveMsg')}</Text>

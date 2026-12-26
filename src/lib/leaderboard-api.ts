@@ -49,3 +49,11 @@ export const getLeaderboard = (o: { scope?: LeaderboardScope; community?: string
 
 export const setLeaderboardHidden = (hidden: boolean) =>
   api<{ hidden: boolean }>('/me/leaderboard', { method: 'PUT', body: { hidden } });
+
+/** The streak (days in a row with something finished), and every point ever earned. */
+export type Score = { streak: number; xp: number };
+export const getScore = () => api<Score>('/me/score');
+
+/** The Streak page. `days`: every day that counts, newest first (services/streak.js has the rule). */
+export type StreakDetail = { today: string; streak: number; best: number; days: string[] };
+export const getStreak = () => api<StreakDetail>('/me/streak');

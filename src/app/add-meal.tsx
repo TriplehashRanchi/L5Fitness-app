@@ -84,7 +84,7 @@ export default function AddMealScreen() {
   const [items, setItems] = useState<PlateItem[]>([]);
   const [suggesting, setSuggesting] = useState(false);
   // After 'Suggest from photo': how many foods it added, and what it saw that is not in the food list.
-  const [suggested, setSuggested] = useState<{ added: number; seen: string[] } | null>(null);
+  const [suggested, setSuggested] = useState<{ added: number; seen: string[]; uri: string } | null>(null);
   /** Is the photo-reading assistant switched on at the server? Asked once. */
   const [canSuggest, setCanSuggest] = useState(false);
   useEffect(() => {
@@ -204,6 +204,7 @@ export default function AddMealScreen() {
         note: note.trim() || undefined,
         uploadId,
         items: items.length ? items.map(({ foodId, portionId, count, oil, coconut }) => ({ foodId, portionId, count, oil, coconut })) : undefined,
+        unlisted: suggested && items.length && suggested.uri === photo?.uri ? suggested.seen : undefined,
         eatenAt: when.toISOString(),
         // The calendar day on the phone, so the meal lands on the right day in any time zone.
         day: toDayKey(getZonedParts(when, format.timeZone)),
@@ -227,7 +228,7 @@ export default function AddMealScreen() {
       const next: PlateItem[] = suggestions.map((s) => ({ foodId: s.foodId, portionId: s.portionId, count: s.count, oil: 'usual', coconut: 'usual' }));
       // What the member already added stays; a suggested food they already have is not added twice.
       setItems((now) => [...now, ...next.filter((n) => !now.some((x) => x.foodId === n.foodId))]);
-      setSuggested({ added: next.length, seen });
+      setSuggested({ added: next.length, seen, uri: photo.uri });
     } catch (e) {
       setError(messageFrom(e));
     } finally {

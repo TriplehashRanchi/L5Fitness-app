@@ -145,11 +145,7 @@ function ChatsList() {
             subtitle={coachSub}
             label={`${t('ch.ai')}. ${coachSub}`}
             onPress={() => router.push('/ai')}
-            picture={
-              <View className="items-center justify-center" style={{ width: PICTURE, height: PICTURE, borderRadius: PICTURE / 2, backgroundColor: tc('rgba(255,255,255,0.08)') }}>
-                <CoachLogo size={30} />
-              </View>
-            }
+            picture={<CoachLogo size={PICTURE} />}
           />
         </View>
 

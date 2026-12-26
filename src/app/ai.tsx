@@ -72,7 +72,7 @@ function Ripple({ size, delay, ms, reach }: { size: number; delay: number; ms: n
     p.value = withDelay(delay, withRepeat(withTiming(1, { duration: ms, easing: Easing.out(Easing.quad) }), -1));
   }, [delay, ms, p]);
   const style = useAnimatedStyle(() => ({ opacity: (1 - p.value) * 0.55, transform: [{ scale: 1 + p.value * reach }] }));
-  const d = size * 0.92;
+  const d = size;
   return (
     <Animated.View
       pointerEvents="none"
@@ -91,7 +91,7 @@ function Orb({ size, busy = false }: { size: number; busy?: boolean }) {
   const big = size >= 80;
   const ms = busy ? 1400 : 3200;
   const rings = reduced ? 0 : big ? 3 : busy ? 2 : 0;
-  const d = size * 0.92;
+  const d = size;
   return (
     <View style={{ width: size, height: size }}>
       {big ? (

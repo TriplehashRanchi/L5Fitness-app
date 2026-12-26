@@ -13,7 +13,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BodyHero } from '@/components/body-hero';
-import { HomeHeader } from '@/components/home-header';
+import { HomeHeader, HomeTopBar } from '@/components/home-header';
 import { planCopy } from '@/lib/plan-copy';
 import { GoalsTile, StepsTile } from '@/components/home-summary-card';
 import { LeaderboardCard } from '@/components/leaderboard-card';
@@ -89,7 +89,6 @@ export default function HomeScreen() {
       if (userId) loadWellbeingSeen(userId).then(setWellbeingSeen);
     }, [userId])
   );
-  const userName = session?.user.name ?? t('hm.athlete');
   const { unread, openInbox } = useNotifications();
   const openCoach = () => router.push('/ai' as never);
 
@@ -252,10 +251,20 @@ export default function HomeScreen() {
     <View className="flex-1" style={{ backgroundColor: tc('#000000') }}>
       <StatusBar style={STATUS_BAR} />
 
+      {/* Outside the scrolling part, so it stays in place; it also covers the page behind the status bar. */}
+      <View style={{ width: '100%', maxWidth: 840, alignSelf: 'center', paddingTop: topPadding, paddingBottom: 8, paddingLeft: insets.left, paddingRight: insets.right }}>
+        <HomeTopBar
+          unread={unread}
+          locale={format.locale}
+          refreshKey={`${refreshing}:${busy}:${data?.water.totalMl}:${data?.diet?.done}:${data?.checkedInToday}:${data?.plan?.done}:${data?.stats.workouts}`}
+          onNotifications={() => openInbox(true)}
+          onCoach={openCoach}
+        />
+      </View>
+
       <ScrollView
         className="flex-1"
         contentContainerStyle={{
-          paddingTop: topPadding,
           width: '100%',
           maxWidth: 840,
           alignSelf: 'center',
@@ -263,27 +272,22 @@ export default function HomeScreen() {
           paddingLeft: insets.left,
           paddingRight: insets.right,
         }}
-        scrollIndicatorInsets={{ top: insets.top, bottom: bottomPadding - 24 }}
+        scrollIndicatorInsets={{ bottom: bottomPadding - 24 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
             tintColor={BRAND}
             colors={[BRAND]}
-            progressViewOffset={topPadding}
           />
         }
         showsVerticalScrollIndicator={false}>
         <HomeHeader
-          userName={userName}
-          unread={unread}
           today={today}
           firstWeekday={firstWeekday}
           locale={format.locale}
           offset={weekOffset}
           onOffsetChange={setWeekOffset}
-          onNotifications={() => openInbox(true)}
-          onCoach={openCoach}
           // Under the body and before the month: the admin's event. With no event, the way to log a meal.
           afterHero={
             role === 'member' ? (
@@ -438,14 +442,6 @@ export default function HomeScreen() {
         {role === 'member' ? <LeaderboardCard refreshKey={`${data?.water.totalMl}:${data?.diet?.done}`} /> : null}
 
       </ScrollView>
-
-      {/* Solid strip behind status bar on mobile */}
-      {!isWeb ? (
-        <View
-          className="absolute left-0 right-0 top-0"
-          style={{ height: insets.top, pointerEvents: 'none', backgroundColor: tc('rgba(0,0,0,0.95)') }}
-        />
-      ) : null}
     </View>
   );
 }

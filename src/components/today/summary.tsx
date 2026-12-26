@@ -15,7 +15,6 @@ import { tc } from '@/lib/theme';
 const BRAND = tc('#3ddc68');
 const WATER = tc('#38bdf8');
 const STEPS = tc('#fbbf24');
-const MEALS = tc('#fb923c');
 const TRACK = tc('rgba(255,255,255,0.08)');
 const COMPACT_TEXT = { maxFontSizeMultiplier: 1.3 } as const;
 
@@ -149,7 +148,7 @@ export function DaySummary({
         )}
         <Stat
           icon={{ ios: 'fork.knife', android: 'restaurant', web: 'restaurant' }}
-          color={MEALS}
+          color={BRAND}
           value={day.diet.total > 0 ? `${day.diet.done}/${day.diet.total}` : '–'}
           label={t('hm.meals')}
           ratio={part(day.diet.done, day.diet.total)}
